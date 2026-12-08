@@ -1,0 +1,693 @@
+/* Fase 5, A Auditoria Final (identidade §9.7), o Cofre de Verificação (§9.8), a Fase 5 trancada e
+   o progresso em #/jogar. A composição vem de referencia/css/g6-fase5-cofre.css (cabeça, pipeline
+   de cinco etapas e rodapé; cadeado grande); o fim do arquivo é o que só existe no jogo vivo:
+   os controles das etapas, o mapa clicável e o campo do nome. Nenhum azul: quem joga é a pessoa. */
+
+/* ===========================================================================
+   1. Composição da Fase 5: faixa, cabeça, pipeline e rodapé
+   =========================================================================== */
+.tela-f5 {
+  grid-template-rows: auto 177px minmax(0, 1fr) auto;
+  row-gap: var(--e3);
+}
+
+.f5-cabeca {
+  grid-column: 1 / 8;
+  grid-row: 2;
+  min-height: 0;
+}
+
+.f5-momento {
+  grid-column: 8 / 13;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 0;
+}
+
+.f5-momento .callout {
+  align-self: stretch;
+}
+
+/* anúncio do Cofre aberto (evento cofre): ícone cadeado-aberto e o texto, logo abaixo do OBJETIVO */
+.f5-anuncio {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   2. Pipeline (identidade §5, diagrama de fios; §9.7): caixas com contorno de 2 px em --linha e
+      setas de 3 px em --mut; a etapa atual tem contorno de 3 px em tinta.
+   =========================================================================== */
+.f5-pipeline {
+  grid-column: 1 / 13;
+  grid-row: 3;
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.f5-etapa {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e2);
+  min-width: 0;
+  padding: 16px;
+  border: var(--fio) solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--bg);
+}
+
+.f5-etapa-lote { width: 210px; }
+.f5-etapa-ordenacao { width: 250px; }
+.f5-etapa-custodia { width: 200px; }
+.f5-etapa-rota { width: 410px; }
+.f5-etapa-relatorio { width: 300px; }
+
+/* a etapa de estado.etapa fica com a largura que sobra */
+.f5-etapa-ativa {
+  flex: 1 1 0;
+  padding: 15px;
+  border: var(--fio-destaque) solid var(--ink);
+}
+
+/* seta entre etapas: o ícone seta a 36 px tem traço de 3 px; o centro fica na altura do nome */
+.f5-seta {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  width: 36px;
+  padding-top: 12px;
+  color: var(--mut);
+}
+
+.f5-seta .icone {
+  width: 36px;
+  height: 36px;
+}
+
+/* cabeça da etapa: ícone (check quando feita), nome versal e, à direita, a situação da etapa atual */
+.f5-etapa-cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  align-self: stretch;
+  min-height: 24px;
+  color: var(--ink);
+}
+
+.f5-etapa-cabeca .sobretitulo {
+  color: var(--ink);
+}
+
+.f5-etapa-pendente .f5-etapa-cabeca,
+.f5-etapa-pendente .f5-etapa-cabeca .sobretitulo {
+  color: var(--ink-2);
+}
+
+.f5-etapa-situacao {
+  margin-left: auto;
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* textos curtos dentro das caixas: 22 px; abaixo de 26 px, nunca --mut */
+.f5-aguardando {
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.f5-valor {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.f5-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.f5-grupo {
+  gap: var(--e1);
+}
+
+/* rótulo de grupo dentro da etapa: ícone de 24 px e o sobretítulo */
+.f5-rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   3. Etapa de lote: um botão por lote, na ordem de estado.lotes (teclas 1 e 2), e embaixo a
+      situação da saída: "livre" ou o motivo dela (o mesmo arranjo das ações da Fase 2)
+   =========================================================================== */
+.f5-lotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.f5-lote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* os dois botões com a mesma caixa: o texto começa 20 px para dentro, na vertical da situação */
+.f5-lote .botao {
+  justify-content: flex-start;
+  min-width: 240px;
+  padding: 0 20px;
+}
+
+.f5-lote-situacao {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  padding-left: 20px;
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* saída que acabou de ser recusada: o ícone recusa em carmim antes do motivo, em tinta */
+.f5-lote-recusado .f5-lote-situacao {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.f5-lote-recusado .f5-lote-situacao .icone {
+  color: var(--recusa);
+}
+
+/* ===========================================================================
+   4. Etapa de ordenação: o algoritmo, o critério e o vetor ordenado (a peça da Fase 1 em linhas):
+      rótulo da evidência, id e zona/seção em texto; as linhas DIVERGENTE levam o rótulo E1…E6
+   =========================================================================== */
+.f5-vetor {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* colunas fixas: rótulo (E6 tem 27 px), id (VR-0107 em 600 tem 95 px) e zona/seção (73 px);
+   27 + 8 + 95 + 8 + 73 = 211 px nos 214 px da caixa */
+.f5-vetor li {
+  display: grid;
+  grid-template-columns: 27px 95px auto;
+  column-gap: 8px;
+}
+
+.f5-vetor-rotulo,
+.f5-vetor-ev .f5-vetor-id {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   5. Etapa de custódia: a lista dupla na vertical (elo de próximo e anterior), o arquivo e a fila
+      e a pilha vazias (a peça da Fase 2)
+   =========================================================================== */
+.f5-lista {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.f5-no {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  min-width: 96px;
+  height: 40px;
+  padding: 0 12px;
+  border: var(--fio) solid var(--linha);
+  border-radius: var(--raio);
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.f5-nos-linha {
+  display: flex;
+  gap: var(--e1);
+}
+
+.f5-nos-linha .f5-no {
+  min-width: 64px;
+  justify-content: center;
+}
+
+/* elo da lista dupla: próximo (para baixo) e anterior (para cima), traço de 3 px em --mut */
+.f5-elo {
+  display: block;
+  width: 28px;
+  height: 24px;
+  margin: 2px 0 2px 34px;
+  fill: none;
+  stroke: var(--mut);
+  stroke-width: var(--fio-destaque);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ===========================================================================
+   6. Etapa de rota: o mapa S3 compacto (s = 0,32; 374 x 228 px), a trilha, a energia, as pistas,
+      a cadeia com os locais e a chave de estado
+   =========================================================================== */
+.f5-mapa .mapa-aresta {
+  stroke-width: 2;
+}
+
+.f5-mapa .mapa-trilha {
+  stroke-width: 8;
+}
+
+.f5-mapa .vertice-disco {
+  stroke-width: 2;
+}
+
+.f5-mapa .vertice-letra {
+  font-size: var(--t-sobre);
+}
+
+/* prévia da etapa pendente: o mesmo mapa, sem trilha e sem ficha, com os locais em cinza */
+.f5-mapa-previa .vertice-disco {
+  stroke: var(--mut-2);
+}
+
+.f5-mapa-previa .vertice-letra {
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+
+.f5-ficha-letra {
+  font-size: var(--t-sobre);
+  font-weight: 700;
+  fill: var(--bg);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* cadeia e locais em duas linhas alinhadas: evidência em cima, local embaixo */
+.f5-cadeia {
+  display: grid;
+  grid-template-columns: auto repeat(4, 40px);
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: baseline;
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.f5-cadeia dt {
+  color: var(--ink-2);
+}
+
+.f5-cadeia dd {
+  font-weight: 600;
+}
+
+/* ===========================================================================
+   7. Relatório de encerramento (identidade §9.7): item a item, o ícone check (✓) ou recusa (✗), o
+      nome e o motivo embaixo; o veredito com o ponto do selo 5, preso ao pé da caixa
+   =========================================================================== */
+.f5-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.f5-item {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 10px;
+  align-items: start;
+  font-size: var(--t-nota);
+  line-height: 1.25;
+}
+
+.f5-item > .icone {
+  margin-top: 2px;
+}
+
+.f5-item-nome {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.f5-item-motivo {
+  grid-column: 2;
+  color: var(--ink-2);
+}
+
+.f5-veredito {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: var(--fio) solid var(--linha);
+}
+
+.f5-veredito-texto {
+  font-size: var(--t-corpo);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   8. Rodapé da Fase 5: Desfazer e Reiniciar (colunas 1 a 7) e o estado (colunas 8 a 12)
+   =========================================================================== */
+.f5-rodape {
+  display: grid;
+  grid-template-columns: repeat(12, var(--coluna));
+  column-gap: var(--calha);
+  align-items: center;
+}
+
+.f5-rodape .controles {
+  grid-column: 1 / 8;
+}
+
+.f5-estado {
+  grid-column: 8 / 13;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.f5-estado .decodificado-linha {
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   9. Telas trancadas e Cofre (identidade §5 e §9.8): o cadeado grande, centrado nas colunas 1 a 4,
+      e o texto a partir da coluna 5, os dois no meio do corpo
+   =========================================================================== */
+.tela-trava {
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: 0;
+}
+
+.trava-corpo {
+  grid-column: 1 / 13;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 552px minmax(0, 1fr);
+  column-gap: var(--calha);
+  align-items: center;
+  align-content: center;
+  min-height: 0;
+}
+
+/* figura do cadeado: o SVG e, por cima do corpo, o mostrador dos selos (só no Cofre) */
+.trava-figura {
+  justify-self: center;
+  display: grid;
+}
+
+.trava-figura > * {
+  grid-area: 1 / 1;
+}
+
+.trava-cadeado {
+  display: block;
+  width: 323px;
+  height: 374px;
+}
+
+/* traço do cadeado: 8 px a 17 px por unidade da grade de 24 */
+.trava-cadeado .svg-icone {
+  stroke-width: 0.4706;
+}
+
+/* mostrador do Cofre, dentro do corpo do cadeado (y 182 a 362 da figura, centro em 272 px): os
+   cinco selos em pontos de 32 px, cheio = ganho, e "<n> de 5 selos" embaixo, para os pontos não se
+   confundirem com outra coisa */
+.trava-mostrador {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  height: 180px;
+  margin-top: 182px;
+}
+
+.trava-selos {
+  display: flex;
+  gap: var(--e3);
+}
+
+.trava-selos .selo {
+  width: 32px;
+  height: 32px;
+  border-width: var(--fio-destaque);
+}
+
+.trava-contagem {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.trava-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e3);
+  min-width: 0;
+}
+
+/* lede do Cofre aberto: o domínio escreve a frase depois dos dois-pontos com inicial minúscula
+   ("os cinco selos ..."); a tela mostra o texto como veio e só põe a inicial em maiúscula */
+.trava-lede::first-letter {
+  text-transform: uppercase;
+}
+
+/* ===========================================================================
+   10. Jogo vivo: os controles da etapa atual, em tamanho compacto
+   =========================================================================== */
+.tela-f5:not([data-etapa='LOTE']) .f5-etapa-ativa {
+  gap: 12px;
+}
+
+.f5-mapa {
+  overflow: visible;
+  align-self: center;
+}
+
+.tela-f5[data-etapa='ROTA'] .f5-mapa .vertice {
+  cursor: pointer;
+}
+
+/* T18: o atalho do Cofre é um botão com a tecla, ao lado do anúncio. */
+.f5-cofre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e4);
+}
+
+.f5-instrucao {
+  font-size: var(--t-rotulo);
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.f5-etapa-lote .f5-instrucao {
+  font-size: var(--t-corpo);
+}
+
+.f5-etapa .botao {
+  min-height: 44px;
+  font-size: var(--t-nota);
+}
+
+.f5-etapa .f5-lote .botao {
+  min-height: 56px;
+  font-size: var(--t-rotulo);
+}
+
+.f5-escolhas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.f5-escolhas-linha {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+
+.f5-etapa .f5-escolhas .botao {
+  padding: 0 8px;
+}
+
+.f5-etapa .f5-escolhas .controle {
+  gap: 6px;
+}
+
+.f5-etapa .f5-vetor-colunas {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  grid-template-rows: repeat(6, auto);
+  grid-auto-flow: column;
+  column-gap: var(--e3);
+  line-height: 1.2;
+}
+
+.f5-vetor-colunas li {
+  grid-template-columns: 95px auto;
+}
+
+.f5-vetor-colunas .f5-vetor-rotulo {
+  display: none;
+}
+
+.f5-vetor li.f5-vetor-fora {
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--recusa);
+  padding-left: 8px;
+}
+
+.f5-nos-quebra {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.f5-etapa-ativa .f5-nos-quebra .f5-no {
+  min-width: 44px;
+  height: 36px;
+  padding: 0 8px;
+  font-size: var(--t-nota);
+}
+
+.f5-etapa-ativa .f5-grupo {
+  gap: 4px;
+}
+
+.f5-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
+}
+
+/* com a custódia ativa, a rota pendente cede o espaço do mapa a ela */
+.tela-f5[data-etapa='CUSTODIA'] .f5-etapa-rota {
+  width: 250px;
+}
+
+.tela-f5[data-etapa='CUSTODIA'] .f5-mapa-previa {
+  display: none;
+}
+
+.f5-lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--e2);
+  align-self: stretch;
+}
+
+.f5-acao {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  min-height: 48px;
+  align-items: center;
+  column-gap: var(--e1);
+}
+
+.f5-acao .f5-lote-situacao {
+  padding-left: 0;
+  white-space: normal;
+  font-size: var(--t-sobre);
+  line-height: 1.2;
+}
+
+.f5-saidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.f5-saida {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 56px;
+  height: 48px;
+  padding: 0 12px;
+  border: var(--fio) solid var(--ink);
+  border-radius: var(--raio);
+  background: var(--bg);
+  font-family: var(--fonte);
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.f5-saida[aria-disabled='true'] {
+  border-color: var(--linha);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* #/jogar: o campo do nome do progresso e a resposta da API */
+.confirmacao .campo {
+  width: 280px;
+  margin-left: 12px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: var(--fio) solid var(--ink);
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+}
+
+.jogar-mensagem {
+  margin-top: var(--e4);
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  color: var(--ink);
+}

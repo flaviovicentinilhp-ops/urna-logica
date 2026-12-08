@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Urna Lógica</title>
+<meta name="claude:search" content="Jogo educacional de lógica e estruturas de dados, em português. Em cinco fases, quem joga ordena registros, opera fila, pilha e lista, busca rotas num mapa e identifica rotações numa árvore AVL. Um resolvedor anima as buscas BFS e DFS passo a passo, numa tela clara de apresentação que roda inteira no navegador.">
+<link rel="icon" href="static/icones/escudo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/css/tokens.css">
+<link rel="stylesheet" href="static/css/sistema.css">
+<link rel="stylesheet" href="static/css/abertura.css">
+<link rel="stylesheet" href="static/css/casca.css">
+<link rel="stylesheet" href="static/css/fase1.css">
+<link rel="stylesheet" href="static/css/fase2.css">
+<link rel="stylesheet" href="static/css/fase3.css">
+<link rel="stylesheet" href="static/css/fase4.css">
+<link rel="stylesheet" href="static/css/fase5.css">
+<link rel="stylesheet" href="static/css/resultados.css">
+<link rel="stylesheet" href="static/css/resolver.css">
+<style>
+/* a tela de carregamento da versão online */
+.carregando { width: var(--palco-l); height: var(--palco-a); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 32px; background: var(--bg); color: var(--ink);
+  font-family: var(--fonte); text-align: center; }
+.carregando p { margin: 0; max-width: 1400px; }
+.carregando-titulo { font-size: 80px; font-weight: 700; }
+.carregando-nota { font-size: 36px; color: var(--mut); }
+</style>
+<script>
+// Um fragmento que não é rota do jogo abre o menu; e, se o jogo não chegar a abrir, a tela de
+// carregamento avisa.
+(() => {
+  if (location.hash && !location.hash.startsWith('#/')) {
+    try { history.replaceState(null, '', '#/'); } catch { location.hash = '#/'; }
+  }
+  const avisar = (texto) => {
+    const nota = document.getElementById('carregando-nota');
+    if (nota) nota.textContent = texto;
+  };
+  addEventListener('error', (evento) => {
+    if (evento.target?.tagName === 'SCRIPT') {
+      avisar('O jogo não carregou. Verifique a conexão e recarregue a página.');
+    }
+  }, true);
+  setTimeout(() => avisar('Está demorando mais que o normal. Verifique a conexão; se nada mudar, '
+    + 'recarregue a página.'), 30000);
+})();
+</script>
+<script type="module" src="static/js/app.js"></script>
+</head>
+<body>
+<!-- A tela atual é desenhada aqui pelo JavaScript, a partir do que a API devolve. -->
+<div class="quadro" id="quadro">
+<div class="carregando" role="status">
+<p class="carregando-titulo">Carregando o jogo…</p>
+<p class="carregando-nota" id="carregando-nota">O Python do jogo roda no seu navegador. A primeira carga baixa alguns megabytes.</p>
+</div>
+</div>
+<p class="so-leitor" id="anuncio" aria-live="polite"></p>
+<svg class="so-leitor" aria-hidden="true" focusable="false"><!-- Sprite das telas de referência: os mesmos traçados dos arquivos desta pasta, um <symbol> por ícone. Sem cor, traço nem preenchimento: quem usa (<use href="icones/simbolos.svg#nome">) define fill none, stroke currentColor, stroke-width 2 e pontas redondas pela classe .svg-icone de sistema.css. Origem de cada traçado no comentário do símbolo; licença dos derivados do Lucide em LICENSE-lucide.txt. -->
+<symbol id="ajuste" viewBox="0 0 24 24"><!-- ajuste.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+<symbol id="alvo" viewBox="0 0 24 24"><!-- alvo.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"/><path d="M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></symbol>
+<symbol id="banco" viewBox="0 0 24 24"><!-- banco.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M3 5a9 3 0 1 0 18 0a9 3 0 1 0 -18 0"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+<symbol id="cadeado-aberto" viewBox="0 0 24 24"><!-- cadeado-aberto.svg: Corpo igual ao de cadeado.svg (traçado derivado do Lucide, ISC; ver LICENSE-lucide.txt); alça levantada: desenho próprio do projeto, não copiado de outro conjunto --><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><path d="M7.5 11V5.5a4.5 4.5 0 0 1 9 0v1"/></symbol>
+<symbol id="cadeado" viewBox="0 0 24 24"><!-- cadeado.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="casa" viewBox="0 0 24 24"><!-- casa.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="chave" viewBox="0 0 24 24"><!-- chave.svg: Desenho próprio do projeto (direção A): chave da pista; grade 24, traço 2; não deriva de outro conjunto --><path d="M3 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M11 12h10"/><path d="M17 12v4"/><path d="M20.5 12v3"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><!-- check.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="commit" viewBox="0 0 24 24"><!-- commit.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M3 12h6"/><path d="M15 12h6"/></symbol>
+<symbol id="documento" viewBox="0 0 24 24"><!-- documento.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="engrenagem" viewBox="0 0 24 24"><!-- engrenagem.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></symbol>
+<symbol id="escudo" viewBox="0 0 24 24"><!-- escudo.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+<symbol id="estorno" viewBox="0 0 24 24"><!-- estorno.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+<symbol id="fila" viewBox="0 0 24 24"><!-- fila.svg: Desenho próprio do projeto (telas de referência): fila, três itens em linha e o sentido de saída; grade 24, traço 2; não deriva de outro conjunto --><path d="M2.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M9.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M16.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M3 17h17"/><path d="M17 14l3 3l-3 3"/></symbol>
+<symbol id="fim" viewBox="0 0 24 24"><!-- fim.svg: Desenho próprio do projeto (direção A): pular para o fim; grade 24, traço 2; não deriva de outro conjunto --><path d="M5 5.5v13l10-6.5z"/><path d="M19 5v14"/></symbol>
+<symbol id="grafico" viewBox="0 0 24 24"><!-- grafico.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="ja-explorado" viewBox="0 0 24 24"><!-- ja-explorado.svg: Desenho próprio do projeto (telas de referência): já explorado, um olho em duas curvas; grade 24, traço 2; não deriva de outro conjunto --><path d="M2 12Q12 1 22 12Q12 23 2 12z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></symbol>
+<symbol id="pausar" viewBox="0 0 24 24"><!-- pausar.svg: Desenho próprio do projeto (direção A): pausar; grade 24, traço 2; não deriva de outro conjunto --><path d="M8 5v14"/><path d="M16 5v14"/></symbol>
+<symbol id="pessoa" viewBox="0 0 24 24"><!-- pessoa.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M12 3a5 5 0 1 1 0 10a5 5 0 1 1 0-10"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+<symbol id="pilha" viewBox="0 0 24 24"><!-- pilha.svg: Desenho próprio do projeto (telas de referência): pilha, três pratos empilhados; grade 24, traço 2; não deriva de outro conjunto --><path d="M5.5 2.5h13a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 1 -1.5 1.5h-13a1.5 1.5 0 0 1 -1.5 -1.5v-2a1.5 1.5 0 0 1 1.5 -1.5z"/><path d="M5.5 9.5h13a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 1 -1.5 1.5h-13a1.5 1.5 0 0 1 -1.5 -1.5v-2a1.5 1.5 0 0 1 1.5 -1.5z"/><path d="M5.5 16.5h13a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 1 -1.5 1.5h-13a1.5 1.5 0 0 1 -1.5 -1.5v-2a1.5 1.5 0 0 1 1.5 -1.5z"/></symbol>
+<symbol id="recusa" viewBox="0 0 24 24"><!-- recusa.svg: Desenho próprio do projeto (telas de referência): recusa, círculo com xis; grade 24, traço 2; não deriva de outro conjunto --><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 9l6 6"/><path d="M15 9l-6 6"/></symbol>
+<symbol id="relogio" viewBox="0 0 24 24"><!-- relogio.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="reproduzir" viewBox="0 0 24 24"><!-- reproduzir.svg: Desenho próprio do projeto (direção A): reproduzir; grade 24, traço 2; não deriva de outro conjunto --><path d="M7 4.5v15l12.5-7.5z"/></symbol>
+<symbol id="seta" viewBox="0 0 24 24"><!-- seta.svg: Traçado derivado do Lucide (ISC); ver LICENSE-lucide.txt --><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></symbol>
+</svg>
+<noscript><p>O jogo precisa de JavaScript.</p></noscript>
+</body>
+</html>

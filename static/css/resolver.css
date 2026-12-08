@@ -1,0 +1,567 @@
+/* Resolver: a reprodução de uma busca e as duas lado a lado. Copiado das telas de referência
+   (referencia/css/g0-sistema.css e g4-s2-resolver.css) e completado com o que só existe no jogo
+   vivo: o selo pulsando, as sequências longas, a árvore em pontos, a custódia e a escolha do
+   cenário. O azul só aparece dentro de .algoritmo (identidade §1). */
+
+/* ===========================================================================
+   Resolver (#/resolver?cenario=s1&algoritmo=bfs&politica=exata[&passo=19]&movimento=0).
+   Faixa de uma linha; lateral de 5 colunas e palco de 7 (AD-020: "A BFS achou A-B-D-F" mede
+   638,2 px a 68 px e a manchete iria para 3 linhas em 552 px) com o mapa, o passo decodificado e a
+   árvore; embaixo, a ordem de visita e a fila em toda a largura, a régua de passos e os controles.
+   Nada muda de lugar entre os quadros da reprodução: placar, passo decodificado, árvore, régua e
+   controles têm a mesma caixa no passo 19 e no fim (medido no DOM).
+   =========================================================================== */
+.tela-resolver {
+  row-gap: var(--e3);
+}
+
+/* Lateral: manchete (2 linhas nos dois quadros) e lede de uma linha no alto; placar e grade de
+   pontos presos embaixo, na mesma altura em todos os passos (placar em y = 367,5). A manchete, a
+   lede e o respiro somam 199 px e cabem nos 213,3 px acima do placar. */
+.resolver-lede {
+  margin-top: 12px;
+}
+
+.resolver-placar {
+  margin-top: auto;
+}
+
+/* O placar não muda de largura: cada número ocupa a de "17" a 128 px (156,7 px medidos no DOM), o
+   maior valor que a BFS de S1 conta; com algarismos tabulares, todo número de dois algarismos tem
+   essa largura, e os de um algarismo ficam na mesma caixa. Os fios ficam em x = 284 e 481 e as
+   legendas começam em x = 108, 305 e 502 em todos os quadros, do evento 1 ao 46. */
+.resolver-placar .placar-numero {
+  min-width: 157px;
+}
+
+/* altura de duas linhas de pontos e da frase (até 20 estados): o placar não pula quando a grade
+   cresce, e a frase fica logo embaixo dos pontos; 16 px abaixo das legendas do placar, que os
+   pontos repetem (cheio = visitado, vazado = na fila) */
+.resolver-grade {
+  min-height: 83px;
+  margin-top: var(--e2);
+}
+
+/* Palco: mapa e passo decodificado lado a lado; a árvore embaixo, na largura do palco.
+   Altura: a linha do corpo tem 485,9 px (24 px entre faixa, corpo e rodapé); o alto (216) + 16 +
+   a árvore (252) = 484 px cabem nela. */
+.resolver-palco {
+  gap: var(--e2);
+}
+
+/* altura fixa, a do passo decodificado com a chave em três linhas (215,1 px): a árvore fica em
+   y = 386,2 em todos os quadros, mesmo quando o passo tem menos linhas */
+.resolver-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e4);
+  height: 216px; /* fixa: a árvore não desce quando um passo tem linhas a mais */
+}
+
+.resolver-passo {
+  flex: 1;
+  min-width: 0;
+}
+
+/* entrelinha de nota (1,3), como .nota: as sete linhas do passo cabem ao lado do mapa sem empurrar
+   a árvore para o rodapé */
+.resolver-passo .decodificado-linha {
+  line-height: 1.3;
+}
+
+/* A chave lida parte por parte só quebra entre as partes: "portas AUT@DF e AUT@EF liberadas" fica
+   inteira numa linha, e o "·" fica no fim da linha (no HTML ele vem colado à parte anterior por
+   um espaço inseparável). Em 400 px são três linhas. */
+.resolver-passo .parte {
+  white-space: nowrap;
+}
+
+.resolver-arvore {
+  position: relative;
+  min-height: 252px; /* a legenda fica no canto de baixo mesmo com a árvore baixa */
+}
+
+/* legenda da árvore no canto vazio de baixo, à esquerda (profundidades 0 e 1 têm 1 e 2 nós) */
+.resolver-arvore-legenda {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* a tupla "(posição, pistas, energia)" não se parte: a linha quebra depois de "estado:" */
+/* com pontos, o pé é dos rótulos da rota: a legenda sobe para baixo das primeiras colunas */
+.resolver-arvore-pontos .resolver-arvore-legenda {
+  top: 66px;
+  bottom: auto;
+  width: 220px;
+}
+
+.resolver-arvore-legenda .tupla {
+  white-space: nowrap;
+}
+
+/* Rodapé: as duas sequências, a régua com o contador e o selo de execução, os controles. Respiro
+   de 10 px entre as linhas (343,9 px de rodapé): sobra altura para o corpo. */
+.resolver-rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resolver-rodape > .sequencia-grupo {
+  align-self: flex-start; /* o colchete abraça só os itens */
+}
+
+/* a altura de uma linha de estados fica guardada mesmo vazia: nada muda de lugar entre os passos */
+.resolver-rodape .sequencia-itens {
+  min-height: 60.78px;
+}
+
+.resolver-fila-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--e5);
+}
+
+.resolver-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+}
+
+/* largura fixa, a da nota mais longa ("(A,∅,e4) e (D,{AUT},e4) já estavam na AVL", 413 px): o
+   número de duplicados fica em x = 1399 em todos os quadros, como o placar, que não pula */
+.resolver-duplicados {
+  flex: none;
+  width: 413px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resolver-progresso {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+  margin-top: 2px;
+}
+
+.resolver-progresso .regua {
+  flex: 1;
+}
+
+/* largura fixa (cabe "eventos da API · resultado final"): a régua não muda de tamanho entre os
+   quadros */
+.resolver-progresso .execucao {
+  min-width: 300px;
+  justify-content: flex-end;
+}
+
+/* largura fixa, a de "passo 46 de 46" (199,1 px): de 1 a 9 o contador tem um algarismo a menos e a
+   régua não pode crescer */
+.resolver-progresso .passo-contador {
+  min-width: 200px;
+}
+
+/* Os controles não mudam de lugar: cada botão e cada tecla têm a largura do rótulo mais longo que
+   ganham na reprodução, arredondada para cima. Medido no DOM: "Reproduzir do início" 299,3 px (cabe
+   "Reproduzir" e "Pausar"); Avançar 149,1 px e Pular para o fim 228,7 px ativos, em peso 600 (o
+   botão inativo cai para 400 e estreita); as teclas → e End 44,2 e 62,4 px em 600. Em todos os
+   quadros Avançar começa em x = 547,4, Pular para o fim em x = 784,4 e a velocidade em x = 1118,4;
+   o rótulo fica centrado na caixa, como em todo botão do sistema. */
+.resolver-rodape .controles .botao-principal {
+  min-width: 300px;
+}
+
+.resolver-rodape .resolver-avancar {
+  min-width: 150px;
+}
+
+.resolver-rodape .resolver-avancar + .tecla {
+  min-width: 45px;
+}
+
+.resolver-rodape .resolver-fim {
+  min-width: 229px;
+}
+
+.resolver-rodape .resolver-fim + .tecla {
+  min-width: 63px;
+}
+
+
+/* ===========================================================================
+   2. Resolver lado a lado (#/resolver?cenario=s1&algoritmo=bfs,dfs&politica=exata)
+      Faixa; manchete na largura toda; duas colunas de 6 colunas da grade (x de 108 a 948 e de
+      972 a 1812) com um fio de 2 px no meio da calha (x = 960); rodapé com os controles, que
+      valem para as duas reproduções. Cada coluna repete as peças do Resolver do sistema em
+      tamanho de coluna: mapa (escala 0,45), placar a 44 px, árvore e régua com o selo de execução.
+   =========================================================================== */
+.tela-lado {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  row-gap: var(--e3);
+}
+
+.lado-manchete {
+  grid-column: 1 / 13;
+}
+
+.lado-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.lado-bfs {
+  grid-column: 1 / 7;
+  padding-right: var(--e3);
+}
+
+.lado-dfs {
+  grid-column: 7 / 13;
+  position: relative;
+  padding-left: var(--e3);
+}
+
+/* fio de 2 px no meio da calha entre as duas colunas */
+.lado-dfs::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -13px;
+  width: var(--fio);
+  background: var(--linha);
+}
+
+/* cabeça da coluna: nome do algoritmo, a estrutura que ele usa (nome numa linha, regra na outra)
+   e, à direita, o número dela a 44 px */
+.lado-cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 58px;
+}
+
+.lado-estrutura {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  margin: 0;
+}
+
+.lado-estrutura b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lado-regra {
+  display: block;
+  white-space: nowrap;
+}
+
+.lado-extra {
+  margin: 0 0 0 auto;
+}
+
+/* mapa com a rota escrita embaixo; os quatro contadores à direita, número antes da legenda */
+.lado-meio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+}
+
+.lado-mapa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.lado-rota {
+  white-space: nowrap;
+}
+
+/* nos mapas grandes há quatro algarismos: o placar avança sobre a sobra do mapa */
+.lado-placar-longo {
+  margin-left: -56px;
+}
+
+.lado-placar-longo .placar-legenda {
+  font-size: var(--t-nota);
+}
+
+.lado-rota-longa {
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+}
+
+.lado-placar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: var(--e1);
+}
+
+.lado-placar .placar-menor-numero {
+  order: -1;
+  min-width: 56px;
+  text-align: right;
+}
+
+/* árvore compacta: legenda em uma linha, o SVG embaixo (uma coluna por profundidade) */
+.lado-arvore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.lado-arvore-legenda {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e2);
+}
+
+/* como ler a árvore, no canto livre de baixo à esquerda: 22 px em --ink-2 e peso 400 (o rótulo de
+   nó é 24 px em 600 e --ink), sem elo; as marcas são as da árvore (.no-marca-visitado e
+   .no-marca-fila, do sistema) */
+.resolver-chave-texto {
+  font-size: var(--t-nota);
+  font-weight: 400;
+  fill: var(--ink-2);
+}
+
+/* passo e régua da coluna, com o selo de execução no fim, como no Resolver do sistema; presos
+   no pé, na mesma altura nas duas colunas */
+.lado-progresso {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.lado-progresso .regua {
+  flex: 1;
+}
+
+.lado-rodape {
+  display: flex;
+  align-items: center;
+  gap: var(--e5);
+}
+
+/* ===========================================================================
+   Jogo vivo
+   =========================================================================== */
+/* enquanto a reprodução corre, o ponto do selo pulsa (só opacidade) */
+.execucao-reproduzindo::before {
+  animation: pulsar 1.4s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* frase longa: a letra diminui para o placar não sair do lugar */
+.resolver-lede-media {
+  font-size: var(--t-corpo);
+}
+
+.resolver-lede-menor {
+  font-size: var(--t-rotulo);
+}
+
+.resolver-manchete-menor {
+  font-size: var(--t-titulo);
+}
+
+.resolver-inteira {
+  white-space: nowrap;
+}
+
+.resolver-placar .placar-numero.resolver-numero-grande {
+  font-size: var(--t-manchete);
+}
+
+/* o passo decodificado nunca passa da coluna: a letra diminui */
+.resolver-passo-menor {
+  font-size: var(--t-nota);
+}
+
+.resolver-passo-minimo {
+  font-size: var(--t-sobre);
+}
+
+/* mapas grandes: locais menores */
+.mapa-miudo .vertice-letra {
+  font-size: var(--t-sobre);
+}
+
+.resolver-passo .parte.parte-longa {
+  white-space: normal;
+}
+
+/* muitos visitados: duas linhas, com o número do passo ao lado do estado */
+.sequencia-curta {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  max-width: 1704px;
+}
+
+.sequencia-curta > .item {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.sequencia-curta .item-passo {
+  padding-left: 0;
+}
+
+/* a caixa do estado atual passa 11 px do texto: o número se afasta o mesmo tanto */
+.sequencia-curta .item-atual .item-passo {
+  margin-left: 11px;
+}
+
+/* o estado atual que ainda está na fila continua vazado: a caixa o destaca */
+.algoritmo .item-fila.item-atual .item-estado::before {
+  background: transparent;
+  border: var(--fio-destaque) solid var(--algoritmo);
+}
+
+/* no projetor os fios engrossam; a rota continua mais grossa que os outros elos */
+.projetor.algoritmo .elo-rota {
+  stroke-width: 7;
+}
+
+.projetor.algoritmo .elo-atual {
+  stroke-width: 5;
+}
+
+.item-corte {
+  justify-content: center;
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+}
+
+/* nó que gerou um estado já visto: pisca em cinza */
+.no-piscada {
+  fill: var(--mut-2);
+  opacity: 0;
+}
+
+.algoritmo .no-ponto.no-marca-fila {
+  stroke-width: 1.5;
+}
+
+/* na árvore de pontos, o rótulo da rota tem um halo branco para não sumir entre os pontos */
+.arvore .no-rotulo-da-rota {
+  font-size: var(--t-sobre);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5;
+}
+
+.estruturas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  width: 552px;
+  min-height: 202px;
+}
+
+.estruturas-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 40px;
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.estruturas-nome {
+  width: 96px;
+  font-size: var(--t-nota);
+  font-weight: 600;
+}
+
+.estruturas-itens {
+  display: flex;
+  flex: 1;
+  gap: var(--e1);
+}
+
+.estruturas-item {
+  padding: 2px 8px;
+  border: var(--fio) solid var(--linha);
+  border-radius: var(--raio);
+  font-size: var(--t-nota);
+}
+
+/* a escolha do cenário */
+.resolver-cenarios {
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.resolver-cenarios > li {
+  border-top: var(--fio) solid var(--linha);
+}
+
+.resolver-opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  width: 100%;
+  min-height: 64px;
+  margin: 4px 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  font-family: var(--fonte);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.resolver-opcao-nome {
+  font-size: var(--t-corpo);
+  font-weight: 600;
+}
+
+.resolver-opcao .nota {
+  margin-left: auto;
+}
+
+[data-lado] {
+  margin-top: var(--e3);
+}
+
+[data-lado][aria-pressed="true"] {
+  font-weight: 700;
+  border: var(--fio) solid var(--ink);
+}
+
+/* custódia: as ações da solução, em ordem, no lugar que o lede deixa livre */
+.resolver-solucao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 8px;
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.estruturas-acao + .estruturas-acao::before {
+  content: "→ " / "";
+  font-weight: 400;
+  color: var(--ink-2);
+}

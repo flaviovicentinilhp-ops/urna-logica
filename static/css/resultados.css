@@ -1,0 +1,719 @@
+/* Resultados (identidade §9.9) e Instruções (§9.10). Copiado de
+   referencia/css/g7-resultados-instrucoes.css; o fim do arquivo é o que só existe no jogo vivo:
+   a página do registro de IA, o painel de execuções, as regras em duas colunas e o exemplo em
+   linhas. Nenhum azul: nada aqui é um algoritmo trabalhando à vista. Carmim só na recusa. */
+
+.tela-g7 {
+  row-gap: var(--e3);
+}
+
+/* Bloco com sobretítulo e uma nota na mesma linha ("ORDENAÇÃO  C comparações · M movimentações"). */
+.g7-topo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e2);
+}
+
+.g7-topo .nota {
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   1. Resultados: coluna lateral (manchete, lede e as duas políticas de visitados)
+   =========================================================================== */
+.g7-lede {
+  margin-top: var(--e2);
+}
+
+.g7-politicas {
+  margin-top: var(--e4);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* termo à esquerda (24 px, 600) e definição à direita (22 px, --ink-2), uma linha por política */
+.g7-politicas-lista {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  column-gap: var(--e2);
+  row-gap: var(--e1);
+  align-items: baseline;
+}
+
+.g7-politicas-lista dt {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.g7-politicas-lista dd {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+/* ===========================================================================
+   2. Resultados: barras ordenadas (identidade §5). Uma linha por execução, na ordem de bfs_dfs
+      (Merge Sort do domínio por expandidos; as barras crescem com FLIP e a tela nunca reordena,
+      critério 244). Rótulo direto à esquerda em
+      três colunas alinhadas (cenário, busca, política), barra de 48 px e o valor na ponta em 700.
+      Escala linear: 640 px = 1 145 expandidos, o maior valor da lista; a barra começa em x = 1084.
+      Dominância em tinta, exata em --mut-2 (3,3:1): o texto da política diz qual é qual, a cor só
+      repete. Sem legenda, sem eixo.
+   =========================================================================== */
+.g7-barras-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+
+.g7-barras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.g7-barra-linha {
+  display: grid;
+  grid-template-columns: 32px 48px 120px 1fr;
+  column-gap: var(--e2);
+  align-items: center;
+  height: 48px;
+}
+
+.g7-barra-cenario,
+.g7-barra-busca {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.g7-barra-politica {
+  font-size: var(--t-rotulo);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* a barra e o valor: 8 px a mais de respiro depois do rótulo (24 px no total) */
+.g7-barra-trilho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: var(--e1);
+}
+
+.g7-barra {
+  flex: none;
+  display: block;
+  height: 48px;
+}
+
+.g7-barra-dominancia {
+  background: var(--ink);
+}
+
+.g7-barra-exata {
+  background: var(--mut-2);
+}
+
+.g7-barra-valor {
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   3. Resultados: faixa de baixo, com a ordenação (colunas 1 a 5) e o uso de IA (6 a 12), os dois
+      presos no pé da área segura (y = 1008) e com o topo na mesma linha
+   =========================================================================== */
+.g7-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Tabelas: texto de 22 px, cabeçalho em 600 e --ink-2, fios de 2 px em --linha entre os grupos;
+   números com algarismos tabulares e o espaço como separador de milhar, alinhados à direita. */
+.g7-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.g7-tabela th,
+.g7-tabela td {
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* o fio do cabeçalho corre a tabela toda, também sob a célula vazia de cima dos nomes */
+.g7-tabela thead th,
+.g7-tabela thead td {
+  padding-bottom: 6px;
+  font-weight: 600;
+  color: var(--ink-2);
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+/* Ordenação: C e M de Bubble, Merge e Quick por tamanho, com a entrada da aba ativa */
+.g7-col-algoritmo { width: 112px; }
+.g7-col-medida { width: 40px; }
+.g7-col-n100 { width: 104px; }
+.g7-col-n1000 { width: 132px; }
+.g7-col-n2000 { width: 136px; }
+.g7-col-n5000 { width: 148px; }
+
+.g7-tabela-cm thead th {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.g7-tabela-cm td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.g7-tabela-cm tbody tr:first-child > * {
+  padding-top: 4px;
+}
+
+.g7-tabela-cm tbody + tbody tr:first-child > * {
+  border-top: var(--fio) solid var(--linha);
+}
+
+.g7-tabela-cm .g7-algoritmo {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.g7-tabela-cm .g7-medida {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* Uso de IA: quatro das seis colunas de docs/uso_iag.md; cada célula em até 2 linhas, com
+   reticências quando o texto continua (o texto inteiro e as outras duas colunas ficam no arquivo) */
+/* larguras: "Claude Code (Opus 5.5)," cabe numa linha da ferramenta (246 px de texto) e
+   "outputs/oraculo/conferencia_final.py:" numa linha da validação (357 px) */
+.g7-col-numero { width: 32px; }
+.g7-col-ferramenta { width: 262px; }
+.g7-col-objetivo { width: 333px; }
+.g7-col-validado { width: 357px; }
+
+.g7-tabela-iag th,
+.g7-tabela-iag td {
+  padding-right: var(--e2);
+}
+
+.g7-tabela-iag th:last-child,
+.g7-tabela-iag td:last-child {
+  padding-right: 0;
+}
+
+.g7-tabela-iag tbody td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.g7-tabela-iag .g7-numero {
+  color: var(--ink-2);
+}
+
+/* um caminho de arquivo mais largo que a coluna quebra dentro dele, em vez de ser cortado */
+.g7-recorte {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+/* ===========================================================================
+   4. Instruções: coluna lateral (título, objetivo, selo da fase e comandos)
+   =========================================================================== */
+.g7-objetivo {
+  margin-top: var(--e2);
+}
+
+.g7-selo-bloco {
+  margin-top: var(--e4);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* o ponto de 16 px do selo (vazado: selo ainda não ganho), o nome e a estrutura da fase */
+.g7-selo-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.g7-selo-linha .selo-estrutura {
+  margin-left: 4px;
+}
+
+.g7-selo-condicao {
+  font-size: var(--t-rotulo);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.g7-comandos-bloco {
+  margin-top: var(--e4);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* tecla (ou teclas) numa coluna de 168 px e o efeito ao lado, em 24 px */
+.g7-comandos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.g7-comando {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  column-gap: var(--e2);
+  align-items: center;
+  min-height: 40px;
+}
+
+.g7-comando dt {
+  display: flex;
+  gap: 4px;
+}
+
+.g7-comando dd {
+  font-size: var(--t-rotulo);
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   5. Instruções: regras com a resposta do domínio. Uma linha por regra: o texto da regra à
+      esquerda (24 px) e, à direita, o resultado com ícone, rótulo e o literal do domínio (motivo
+      da recusa ou aviso; AD-008). Ícone de 24 px e motivo de 24 px, mais compactos que o resultado
+      da lateral das fases (32 e 28 px): seis respostas numa tabela.
+   =========================================================================== */
+.g7-regras-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.g7-regras {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* a resposta mais larga, BLOQUEADO com "porta AUT@BF fechada (requer AUT)", mede 596 px numa linha */
+.g7-col-regra { width: 528px; }
+.g7-col-resposta { width: 600px; }
+
+.g7-regras th,
+.g7-regras td {
+  padding: 9px 0;
+  border-top: var(--fio) solid var(--linha);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.g7-regras tr:last-child > * {
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.g7-regras th {
+  padding-right: var(--e3);
+  font-size: var(--t-rotulo);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.g7-resposta {
+  display: flex; /* em bloco: o inline-flex do sistema ganharia a linha de 28 px × 1,35 do palco */
+  flex-wrap: nowrap;
+}
+
+.g7-resposta .icone,
+.g7-jogada .resultado .icone {
+  width: 24px;
+  height: 24px;
+}
+
+.g7-resposta .resultado-motivo {
+  font-size: var(--t-rotulo);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* ACEITO · JÁ EXPLORADO: o ponto separa o resultado do aviso */
+.g7-separador {
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* ===========================================================================
+   6. Instruções: exemplo de S0 (exemplo.respostas da API). À esquerda (colunas 5 a 8) o mapa no
+      último quadro e a energia; à direita (colunas 9 a 12) as 5 jogadas com a resposta e o estado
+      depois de cada uma, e a trilha.
+   =========================================================================== */
+.g7-exemplo {
+  margin-top: var(--e4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+
+.g7-exemplo-corpo {
+  display: grid;
+  grid-template-columns: repeat(8, var(--coluna));
+  column-gap: var(--calha);
+  align-items: start;
+}
+
+.g7-exemplo-mapa {
+  grid-column: 1 / 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.g7-exemplo-lado {
+  grid-column: 5 / 9;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* letra do local dentro da ficha: branca, 24 px (como .f3-ficha-letra da Fase 3) */
+.g7-ficha-letra {
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  fill: var(--bg);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Energia: o número (44 px), "de 4" e um segmento por unidade de E0; cheio em tinta = ainda há,
+   vazado em cinza = já gasto (como .f3-segmentos da Fase 3). A frase carrega a informação. */
+.g7-energia {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.g7-segmentos {
+  display: flex;
+  gap: 6px;
+}
+
+.g7-segmento {
+  width: 40px;
+  height: 24px;
+  border: var(--fio) solid var(--mut-2);
+}
+
+/* cheio: os quadros 1 a 4 da reprodução (energia 3, 3, 2 e 1); no último quadro os 4 estão vazados */
+.g7-segmento-cheio {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+/* Jogadas: número, movimento, resultado e o estado depois da resposta; o motivo da recusa (literal
+   do domínio) ou os eventos da jogada vão na linha de baixo, sob o resultado */
+.g7-jogadas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.g7-jogada {
+  display: grid;
+  grid-template-columns: 20px 66px 1fr 148px;
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+  font-size: var(--t-rotulo);
+  line-height: 1.25;
+}
+
+.g7-jogada-numero {
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+  text-align: right;
+}
+
+.g7-jogada-movimento {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.g7-jogada .resultado {
+  flex-wrap: nowrap;
+}
+
+.g7-jogada-linha2 {
+  grid-column: 3 / 5;
+  white-space: nowrap;
+}
+
+.g7-jogada .resultado-motivo {
+  font-size: var(--t-rotulo);
+  line-height: 1.25;
+}
+
+.g7-jogada-eventos {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.g7-trilha {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e2);
+  margin-top: var(--e1);
+}
+
+.g7-trilha-texto {
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   7. Instruções: rodapé com a reprodução do exemplo e o contador de jogadas
+   =========================================================================== */
+.g7-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e5);
+}
+
+/* Modo projetor (tecla P, identidade §10): o HTML marca com .projetor-oculto, do sistema, as
+   definições das políticas (Resultados) e os comandos (Instruções). */
+
+/* ===========================================================================
+   8. Jogo vivo
+   =========================================================================== */
+/* os botões de troca ficam no canto, sem empurrar as barras e a tabela */
+.g7-barras-bloco,
+.g7-painel {
+  position: relative;
+}
+
+.g7-painel-troca {
+  position: absolute;
+  top: -8px;
+  right: 0;
+}
+
+.g7-barra {
+  transform-origin: left center;
+}
+
+.g7-paginas {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  display: inline-flex;
+  gap: var(--e1);
+}
+
+.g7-paginas .comando {
+  min-height: 0;
+  padding: 0;
+}
+
+.g7-paginas .tecla {
+  min-width: 32px;
+  height: 30px;
+}
+
+.g7-tabela-execucoes th,
+.g7-tabela-execucoes td {
+  padding: 2px var(--e2) 2px 0;
+  white-space: nowrap;
+}
+
+.g7-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--t-nota);
+  line-height: 1.25;
+}
+
+.g7-itens li {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+}
+
+/* com 7 ou 8 regras (a Fase 3), a tabela fica em 22 px para o exemplo caber embaixo */
+.g7-regras-justas th,
+.g7-regras-justas td {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.g7-regras-justas th,
+.g7-regras-justas .resultado,
+.g7-regras-justas .resultado-rotulo,
+.g7-regras-justas .resultado-motivo {
+  font-size: var(--t-nota);
+  line-height: 1.25;
+}
+
+.g7-regras-justas .resultado .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.g7-regras-justas .resultado-motivo {
+  white-space: normal;
+}
+
+.tela-g7-justa .g7-exemplo {
+  margin-top: var(--e3);
+}
+
+.g7-exemplo-corpo .g7-exemplo-mapa .placar-menor {
+  margin: 0;
+}
+
+.g7-regras-densas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+  column-gap: var(--calha);
+  row-gap: 4px;
+  font-size: var(--t-sobre);
+  line-height: 1.2;
+}
+
+.g7-regras-densas li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+  border-top: var(--fio) solid var(--linha);
+}
+
+.g7-regras-densas .resultado,
+.g7-regras-densas .resultado-rotulo,
+.g7-regras-densas .resultado-motivo {
+  font-size: var(--t-sobre);
+  line-height: 1.2;
+}
+
+.g7-regras-densas .resultado {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.g7-regras-densas .resultado-motivo {
+  white-space: normal;
+}
+
+.g7-regras-densas .resultado .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.g7-passos {
+  grid-column: 1 / 9;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.g7-passo {
+  grid-template-columns: 20px 260px 190px 1fr;
+}
+
+.g7-passo,
+.g7-passo .resultado,
+.g7-passo .resultado-rotulo,
+.g7-passo .resultado-motivo {
+  font-size: var(--t-nota);
+  line-height: 1.25;
+}
+
+.g7-passo .resultado .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.tela-g7-densa .g7-exemplo {
+  margin-top: var(--e3);
+  gap: var(--e1);
+}
+
+/* nas fases com mais regras, a lateral também aperta: sete teclas cabem acima do rodapé */
+.tela-g7-densa .g7-objetivo {
+  font-size: var(--t-corpo);
+}
+
+.tela-g7-densa .g7-selo-bloco,
+.tela-g7-densa .g7-comandos-bloco {
+  margin-top: var(--e3);
+  gap: var(--e1);
+}
+
+.tela-g7-densa .g7-comandos {
+  gap: 4px;
+}
+
+.tela-g7-densa .g7-comando {
+  min-height: 32px;
+  grid-template-columns: 176px 1fr;
+}
+
+.tela-g7-densa .g7-comando .tecla {
+  min-width: 32px;
+  height: 32px;
+}
+
+.tela-g7-densa .g7-comando dd {
+  font-size: var(--t-nota);
+}
+
+.g7-rodape .controles {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+}
+
+.g7-rodape .passo-contador {
+  margin-left: auto;
+  white-space: nowrap;
+}

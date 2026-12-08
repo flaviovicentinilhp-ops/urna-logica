@@ -1,0 +1,1360 @@
+/* Sistema visual da Urna Lógica no navegador: palco, grade, tipografia e componentes comuns.
+   Copiado das telas de referência (.specs/features/interface-web/referencia) e adaptado:
+   - quem escala é a .quadro; o palco (<main class="palco ...">) fica livre para animar na troca de
+     tela só com opacity e transform;
+   - azul (--algoritmo*) só vale dentro de um contêiner com a classe .algoritmo: marque assim o
+     que mostra o algoritmo trabalhando (Resolver), nunca o jogo à mão;
+   - o ponto do selo enche com uma transição de escala.
+   Valores em tokens.css. Sem estilo embutido: a CSP é default-src 'self'. */
+
+/* ===========================================================================
+   1. Base e palco
+   =========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  background: var(--bg);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--fonte);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ol,
+ul,
+dl,
+dd,
+figure,
+figcaption,
+fieldset,
+legend,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+button {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+/* Margem da grade: (1920 - 12 x 120 - 11 x 24) / 2 = 108 px (AD-012). */
+:root {
+  --margem-grade: 108px;
+  /* tan(atan2(a, b)) devolve a / b como número puro: na janela de 1920 x 1080 a escala é 1.
+     Se o navegador não entender, a escala fica 1 e nada quebra. */
+  --escala: min(tan(atan2(100vw, 1920px)), tan(atan2(100vh, 1080px)));
+}
+
+/* A .quadro tem 1920 x 1080, centralizada e escalada para caber na janela, sem rolagem (§4). */
+.quadro {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: var(--palco-l);
+  height: var(--palco-a);
+  transform-origin: 50% 50%;
+  transform: translate(-50%, -50%) scale(var(--escala));
+}
+
+/* O palco: a tela atual, dentro da .quadro. */
+.palco {
+  position: relative;
+  width: var(--palco-l);
+  height: var(--palco-a);
+  padding: var(--seguro-y) var(--margem-grade);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(12, var(--coluna));
+  column-gap: var(--calha);
+  align-content: start;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--t-corpo); /* nenhum texto herda os 16 px do navegador */
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* O palco recebe o foco ao abrir a tela, sem desenhar um anel em volta de tudo. */
+.palco:focus {
+  outline: none;
+}
+
+/* ===========================================================================
+   2. Grade: colunas de 120 px (1 a 12). Use estas classes ou grid-column no CSS do grupo.
+   =========================================================================== */
+.c-1-12 { grid-column: 1 / 13; }
+.c-1-4 { grid-column: 1 / 5; }
+.c-1-5 { grid-column: 1 / 6; }
+.c-1-6 { grid-column: 1 / 7; }
+.c-1-7 { grid-column: 1 / 8; }
+.c-1-8 { grid-column: 1 / 9; }
+.c-5-12 { grid-column: 5 / 13; }
+.c-6-12 { grid-column: 6 / 13; }
+.c-7-12 { grid-column: 7 / 13; }
+.c-9-12 { grid-column: 9 / 13; }
+
+/* Composição da tela de fase (§4): faixa, corpo (lateral de 4 colunas + palco de 8), rodapé. */
+.tela-fase {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: var(--e4);
+}
+
+.lateral {
+  grid-column: 1 / 5;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.palco-principal {
+  grid-column: 5 / 13;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Variante 5 + 7: só quando a manchete-conclusão não cabe em 2 linhas de 552 px (Resolver). */
+.lateral-5 {
+  grid-column: 1 / 6;
+}
+
+.palco-7 {
+  grid-column: 6 / 13;
+}
+
+.rodape {
+  grid-column: 1 / 13;
+}
+
+/* ===========================================================================
+   3. Tipografia: só os tamanhos dos tokens (§3)
+   =========================================================================== */
+.t-heroi {
+  margin: 0;
+  font-size: var(--t-heroi);
+  font-weight: var(--peso-heroi);
+  letter-spacing: var(--track-heroi);
+  line-height: 0.9;
+  color: var(--ink);
+}
+
+/* Manchete-conclusão: 68 px solta no branco, até 2 linhas, uma por tela. */
+.manchete {
+  margin: 0;
+  font-size: var(--t-manchete);
+  font-weight: var(--peso-heroi);
+  letter-spacing: var(--track-manchete);
+  line-height: 1.05;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.titulo-painel {
+  margin: 0;
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--track-titulo);
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.lede {
+  margin: 0;
+  font-size: var(--t-lede);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.corpo {
+  margin: 0;
+  font-size: var(--t-corpo);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+.corpo-apoio {
+  color: var(--ink-2);
+}
+
+.rotulo {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+/* Nota e eixo: 22 px em --ink-2 (abaixo de 26 px, nunca --mut: AD-012). */
+.nota {
+  margin: 0;
+  font-size: var(--t-nota);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+/* Sobretítulo versal: 20 px, 600, +0,08em, --ink-2. */
+.sobretitulo {
+  margin: 0;
+  font-size: var(--t-sobre);
+  font-weight: 600;
+  letter-spacing: var(--track-sobre);
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* --mut só com 26 px ou mais (corpo de 28, lede de 34, títulos). */
+.apoio-mut {
+  color: var(--mut);
+}
+
+.forte {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Rótulo de estado, como (D,{AUT},e4): fonte normal, algarismos tabulares, sem quebra. */
+.estado {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Mono só na chave de estado, como (3,1,3,0,4), e no JSON do painel de detalhes (§3). */
+.chave-estado {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   4. Ícones de traço (24 x 24, linha de 2, currentColor; §7)
+   - HTML: <span class="icone icone-cadeado" aria-hidden="true"></span> (máscara do SVG da pasta).
+   - SVG: <use class="svg-icone" href="icones/simbolos.svg#cadeado" x=".." y=".." width="24" height="24"/>.
+   =========================================================================== */
+.icone {
+  display: inline-block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  vertical-align: middle;
+}
+
+.icone-32 { width: 32px; height: 32px; }
+.icone-40 { width: 40px; height: 40px; }
+.icone-espelhado { transform: scaleX(-1); }
+
+.icone-ajuste { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMjEgNGgtNyIvPjxwYXRoIGQ9Ik0xMCA0SDMiLz48cGF0aCBkPSJNMjEgMTJoLTkiLz48cGF0aCBkPSJNOCAxMkgzIi8+PHBhdGggZD0iTTIxIDIwaC01Ii8+PHBhdGggZD0iTTEyIDIwSDMiLz48cGF0aCBkPSJNMTQgMnY0Ii8+PHBhdGggZD0iTTggMTB2NCIvPjxwYXRoIGQ9Ik0xNiAxOHY0Ii8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMjEgNGgtNyIvPjxwYXRoIGQ9Ik0xMCA0SDMiLz48cGF0aCBkPSJNMjEgMTJoLTkiLz48cGF0aCBkPSJNOCAxMkgzIi8+PHBhdGggZD0iTTIxIDIwaC01Ii8+PHBhdGggZD0iTTEyIDIwSDMiLz48cGF0aCBkPSJNMTQgMnY0Ii8+PHBhdGggZD0iTTggMTB2NCIvPjxwYXRoIGQ9Ik0xNiAxOHY0Ii8+PC9zdmc+Cg=="); }
+.icone-alvo { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMiAxMmExMCAxMCAwIDEgMCAyMCAwYTEwIDEwIDAgMSAwIC0yMCAwIi8+PHBhdGggZD0iTTYgMTJhNiA2IDAgMSAwIDEyIDBhNiA2IDAgMSAwIC0xMiAwIi8+PHBhdGggZD0iTTEwIDEyYTIgMiAwIDEgMCA0IDBhMiAyIDAgMSAwIC00IDAiLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMiAxMmExMCAxMCAwIDEgMCAyMCAwYTEwIDEwIDAgMSAwIC0yMCAwIi8+PHBhdGggZD0iTTYgMTJhNiA2IDAgMSAwIDEyIDBhNiA2IDAgMSAwIC0xMiAwIi8+PHBhdGggZD0iTTEwIDEyYTIgMiAwIDEgMCA0IDBhMiAyIDAgMSAwIC00IDAiLz48L3N2Zz4K"); }
+.icone-banco { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMyA1YTkgMyAwIDEgMCAxOCAwYTkgMyAwIDEgMCAtMTggMCIvPjxwYXRoIGQ9Ik0zIDV2MTRhOSAzIDAgMCAwIDE4IDBWNSIvPjxwYXRoIGQ9Ik0zIDEyYTkgMyAwIDAgMCAxOCAwIi8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMyA1YTkgMyAwIDEgMCAxOCAwYTkgMyAwIDEgMCAtMTggMCIvPjxwYXRoIGQ9Ik0zIDV2MTRhOSAzIDAgMCAwIDE4IDBWNSIvPjxwYXRoIGQ9Ik0zIDEyYTkgMyAwIDAgMCAxOCAwIi8+PC9zdmc+Cg=="); }
+.icone-cadeado { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNNSAxMWgxNGEyIDIgMCAwIDEgMiAydjdhMiAyIDAgMCAxIC0yIDJoLTE0YTIgMiAwIDAgMSAtMiAtMnYtN2EyIDIgMCAwIDEgMiAtMnoiLz48cGF0aCBkPSJNNyAxMVY3YTUgNSAwIDAgMSAxMCAwdjQiLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNNSAxMWgxNGEyIDIgMCAwIDEgMiAydjdhMiAyIDAgMCAxIC0yIDJoLTE0YTIgMiAwIDAgMSAtMiAtMnYtN2EyIDIgMCAwIDEgMiAtMnoiLz48cGF0aCBkPSJNNyAxMVY3YTUgNSAwIDAgMSAxMCAwdjQiLz48L3N2Zz4K"); }
+.icone-cadeado-aberto { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIENvcnBvIGlndWFsIGFvIGRlIGNhZGVhZG8uc3ZnICh0cmHDp2FkbyBkZXJpdmFkbyBkbyBMdWNpZGUsIElTQzsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCk7IGFsw6dhIGxldmFudGFkYTogZGVzZW5obyBwcsOzcHJpbyBkbyBwcm9qZXRvLCBuw6NvIGNvcGlhZG8gZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTUgMTFoMTRhMiAyIDAgMCAxIDIgMnY3YTIgMiAwIDAgMSAtMiAyaC0xNGEyIDIgMCAwIDEgLTIgLTJ2LTdhMiAyIDAgMCAxIDIgLTJ6Ii8+PHBhdGggZD0iTTcuNSAxMVY1LjVhNC41IDQuNSAwIDAgMSA5IDB2MSIvPjwvc3ZnPgo="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIENvcnBvIGlndWFsIGFvIGRlIGNhZGVhZG8uc3ZnICh0cmHDp2FkbyBkZXJpdmFkbyBkbyBMdWNpZGUsIElTQzsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCk7IGFsw6dhIGxldmFudGFkYTogZGVzZW5obyBwcsOzcHJpbyBkbyBwcm9qZXRvLCBuw6NvIGNvcGlhZG8gZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTUgMTFoMTRhMiAyIDAgMCAxIDIgMnY3YTIgMiAwIDAgMSAtMiAyaC0xNGEyIDIgMCAwIDEgLTIgLTJ2LTdhMiAyIDAgMCAxIDIgLTJ6Ii8+PHBhdGggZD0iTTcuNSAxMVY1LjVhNC41IDQuNSAwIDAgMSA5IDB2MSIvPjwvc3ZnPgo="); }
+.icone-casa { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMTUgMjF2LThhMSAxIDAgMCAwLTEtMWgtNGExIDEgMCAwIDAtMSAxdjgiLz48cGF0aCBkPSJNMyAxMGEyIDIgMCAwIDEgLjcwOS0xLjUyOGw3LTUuOTk5YTIgMiAwIDAgMSAyLjU4MiAwbDcgNS45OTlBMiAyIDAgMCAxIDIxIDEwdjlhMiAyIDAgMCAxLTIgMkg1YTIgMiAwIDAgMS0yLTJ6Ii8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMTUgMjF2LThhMSAxIDAgMCAwLTEtMWgtNGExIDEgMCAwIDAtMSAxdjgiLz48cGF0aCBkPSJNMyAxMGEyIDIgMCAwIDEgLjcwOS0xLjUyOGw3LTUuOTk5YTIgMiAwIDAgMSAyLjU4MiAwbDcgNS45OTlBMiAyIDAgMCAxIDIxIDEwdjlhMiAyIDAgMCAxLTIgMkg1YTIgMiAwIDAgMS0yLTJ6Ii8+PC9zdmc+Cg=="); }
+.icone-chave { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAoZGlyZcOnw6NvIEEpOiBjaGF2ZSBkYSBwaXN0YTsgZ3JhZGUgMjQsIHRyYcOnbyAyOyBuw6NvIGRlcml2YSBkZSBvdXRybyBjb25qdW50byAtLT48cGF0aCBkPSJNMyAxMmE0IDQgMCAxIDAgOCAwYTQgNCAwIDEgMCAtOCAwIi8+PHBhdGggZD0iTTExIDEyaDEwIi8+PHBhdGggZD0iTTE3IDEydjQiLz48cGF0aCBkPSJNMjAuNSAxMnYzIi8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAoZGlyZcOnw6NvIEEpOiBjaGF2ZSBkYSBwaXN0YTsgZ3JhZGUgMjQsIHRyYcOnbyAyOyBuw6NvIGRlcml2YSBkZSBvdXRybyBjb25qdW50byAtLT48cGF0aCBkPSJNMyAxMmE0IDQgMCAxIDAgOCAwYTQgNCAwIDEgMCAtOCAwIi8+PHBhdGggZD0iTTExIDEyaDEwIi8+PHBhdGggZD0iTTE3IDEydjQiLz48cGF0aCBkPSJNMjAuNSAxMnYzIi8+PC9zdmc+Cg=="); }
+.icone-check { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMiAxMmExMCAxMCAwIDEgMCAyMCAwYTEwIDEwIDAgMSAwIC0yMCAwIi8+PHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPgo="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMiAxMmExMCAxMCAwIDEgMCAyMCAwYTEwIDEwIDAgMSAwIC0yMCAwIi8+PHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPgo="); }
+.icone-commit { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNOSAxMmEzIDMgMCAxIDAgNiAwYTMgMyAwIDEgMCAtNiAwIi8+PHBhdGggZD0iTTMgMTJoNiIvPjxwYXRoIGQ9Ik0xNSAxMmg2Ii8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNOSAxMmEzIDMgMCAxIDAgNiAwYTMgMyAwIDEgMCAtNiAwIi8+PHBhdGggZD0iTTMgMTJoNiIvPjxwYXRoIGQ9Ik0xNSAxMmg2Ii8+PC9zdmc+Cg=="); }
+.icone-documento { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMTUgMkg2YTIgMiAwIDAgMC0yIDJ2MTZhMiAyIDAgMCAwIDIgMmgxMmEyIDIgMCAwIDAgMi0yVjdaIi8+PHBhdGggZD0iTTE0IDJ2NGEyIDIgMCAwIDAgMiAyaDQiLz48cGF0aCBkPSJNMTAgOUg4Ii8+PHBhdGggZD0iTTE2IDEzSDgiLz48cGF0aCBkPSJNMTYgMTdIOCIvPjwvc3ZnPgo="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMTUgMkg2YTIgMiAwIDAgMC0yIDJ2MTZhMiAyIDAgMCAwIDIgMmgxMmEyIDIgMCAwIDAgMi0yVjdaIi8+PHBhdGggZD0iTTE0IDJ2NGEyIDIgMCAwIDAgMiAyaDQiLz48cGF0aCBkPSJNMTAgOUg4Ii8+PHBhdGggZD0iTTE2IDEzSDgiLz48cGF0aCBkPSJNMTYgMTdIOCIvPjwvc3ZnPgo="); }
+.icone-engrenagem { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMTIuMjIgMmgtLjQ0YTIgMiAwIDAgMC0yIDJ2LjE4YTIgMiAwIDAgMS0xIDEuNzNsLS40My4yNWEyIDIgMCAwIDEtMiAwbC0uMTUtLjA4YTIgMiAwIDAgMC0yLjczLjczbC0uMjIuMzhhMiAyIDAgMCAwIC43MyAyLjczbC4xNS4xYTIgMiAwIDAgMSAxIDEuNzJ2LjUxYTIgMiAwIDAgMS0xIDEuNzRsLS4xNS4wOWEyIDIgMCAwIDAtLjczIDIuNzNsLjIyLjM4YTIgMiAwIDAgMCAyLjczLjczbC4xNS0uMDhhMiAyIDAgMCAxIDIgMGwuNDMuMjVhMiAyIDAgMCAxIDEgMS43M1YyMGEyIDIgMCAwIDAgMiAyaC40NGEyIDIgMCAwIDAgMi0ydi0uMThhMiAyIDAgMCAxIDEtMS43M2wuNDMtLjI1YTIgMiAwIDAgMSAyIDBsLjE1LjA4YTIgMiAwIDAgMCAyLjczLS43M2wuMjItLjM5YTIgMiAwIDAgMC0uNzMtMi43M2wtLjE1LS4wOGEyIDIgMCAwIDEtMS0xLjc0di0uNWEyIDIgMCAwIDEgMS0xLjc0bC4xNS0uMDlhMiAyIDAgMCAwIC43My0yLjczbC0uMjItLjM4YTIgMiAwIDAgMC0yLjczLS43M2wtLjE1LjA4YTIgMiAwIDAgMS0yIDBsLS40My0uMjVhMiAyIDAgMCAxLTEtMS43M1Y0YTIgMiAwIDAgMC0yLTJ6Ii8+PHBhdGggZD0iTTkgMTJhMyAzIDAgMSAwIDYgMGEzIDMgMCAxIDAgLTYgMCIvPjwvc3ZnPgo="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMTIuMjIgMmgtLjQ0YTIgMiAwIDAgMC0yIDJ2LjE4YTIgMiAwIDAgMS0xIDEuNzNsLS40My4yNWEyIDIgMCAwIDEtMiAwbC0uMTUtLjA4YTIgMiAwIDAgMC0yLjczLjczbC0uMjIuMzhhMiAyIDAgMCAwIC43MyAyLjczbC4xNS4xYTIgMiAwIDAgMSAxIDEuNzJ2LjUxYTIgMiAwIDAgMS0xIDEuNzRsLS4xNS4wOWEyIDIgMCAwIDAtLjczIDIuNzNsLjIyLjM4YTIgMiAwIDAgMCAyLjczLjczbC4xNS0uMDhhMiAyIDAgMCAxIDIgMGwuNDMuMjVhMiAyIDAgMCAxIDEgMS43M1YyMGEyIDIgMCAwIDAgMiAyaC40NGEyIDIgMCAwIDAgMi0ydi0uMThhMiAyIDAgMCAxIDEtMS43M2wuNDMtLjI1YTIgMiAwIDAgMSAyIDBsLjE1LjA4YTIgMiAwIDAgMCAyLjczLS43M2wuMjItLjM5YTIgMiAwIDAgMC0uNzMtMi43M2wtLjE1LS4wOGEyIDIgMCAwIDEtMS0xLjc0di0uNWEyIDIgMCAwIDEgMS0xLjc0bC4xNS0uMDlhMiAyIDAgMCAwIC43My0yLjczbC0uMjItLjM4YTIgMiAwIDAgMC0yLjczLS43M2wtLjE1LjA4YTIgMiAwIDAgMS0yIDBsLS40My0uMjVhMiAyIDAgMCAxLTEtMS43M1Y0YTIgMiAwIDAgMC0yLTJ6Ii8+PHBhdGggZD0iTTkgMTJhMyAzIDAgMSAwIDYgMGEzIDMgMCAxIDAgLTYgMCIvPjwvc3ZnPgo="); }
+.icone-escudo { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMjAgMTNjMCA1LTMuNSA3LjUtNy42NiA4Ljk1YTEgMSAwIDAgMS0uNjctLjAxQzcuNSAyMC41IDQgMTggNCAxM1Y2YTEgMSAwIDAgMSAxLTFjMiAwIDQuNS0xLjIgNi4yNC0yLjcyYTEuMTcgMS4xNyAwIDAgMSAxLjUyIDBDMTQuNTEgMy44MSAxNyA1IDE5IDVhMSAxIDAgMCAxIDEgMXoiLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMjAgMTNjMCA1LTMuNSA3LjUtNy42NiA4Ljk1YTEgMSAwIDAgMS0uNjctLjAxQzcuNSAyMC41IDQgMTggNCAxM1Y2YTEgMSAwIDAgMSAxLTFjMiAwIDQuNS0xLjIgNi4yNC0yLjcyYTEuMTcgMS4xNyAwIDAgMSAxLjUyIDBDMTQuNTEgMy44MSAxNyA1IDE5IDVhMSAxIDAgMCAxIDEgMXoiLz48L3N2Zz4K"); }
+.icone-estorno { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNOSAxNCA0IDlsNS01Ii8+PHBhdGggZD0iTTQgOWgxMC41YTUuNSA1LjUgMCAwIDEgNS41IDUuNWE1LjUgNS41IDAgMCAxLTUuNSA1LjVIMTEiLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNOSAxNCA0IDlsNS01Ii8+PHBhdGggZD0iTTQgOWgxMC41YTUuNSA1LjUgMCAwIDEgNS41IDUuNWE1LjUgNS41IDAgMCAxLTUuNSA1LjVIMTEiLz48L3N2Zz4K"); }
+.icone-fila { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAodGVsYXMgZGUgcmVmZXLDqm5jaWEpOiBmaWxhLCB0csOqcyBpdGVucyBlbSBsaW5oYSBlIG8gc2VudGlkbyBkZSBzYcOtZGE7IGdyYWRlIDI0LCB0cmHDp28gMjsgbsOjbyBkZXJpdmEgZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTIuNSA5YTIuNSAyLjUgMCAxIDAgNSAwYTIuNSAyLjUgMCAxIDAgLTUgMCIvPjxwYXRoIGQ9Ik05LjUgOWEyLjUgMi41IDAgMSAwIDUgMGEyLjUgMi41IDAgMSAwIC01IDAiLz48cGF0aCBkPSJNMTYuNSA5YTIuNSAyLjUgMCAxIDAgNSAwYTIuNSAyLjUgMCAxIDAgLTUgMCIvPjxwYXRoIGQ9Ik0zIDE3aDE3Ii8+PHBhdGggZD0iTTE3IDE0bDMgM2wtMyAzIi8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAodGVsYXMgZGUgcmVmZXLDqm5jaWEpOiBmaWxhLCB0csOqcyBpdGVucyBlbSBsaW5oYSBlIG8gc2VudGlkbyBkZSBzYcOtZGE7IGdyYWRlIDI0LCB0cmHDp28gMjsgbsOjbyBkZXJpdmEgZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTIuNSA5YTIuNSAyLjUgMCAxIDAgNSAwYTIuNSAyLjUgMCAxIDAgLTUgMCIvPjxwYXRoIGQ9Ik05LjUgOWEyLjUgMi41IDAgMSAwIDUgMGEyLjUgMi41IDAgMSAwIC01IDAiLz48cGF0aCBkPSJNMTYuNSA5YTIuNSAyLjUgMCAxIDAgNSAwYTIuNSAyLjUgMCAxIDAgLTUgMCIvPjxwYXRoIGQ9Ik0zIDE3aDE3Ii8+PHBhdGggZD0iTTE3IDE0bDMgM2wtMyAzIi8+PC9zdmc+Cg=="); }
+.icone-fim { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAoZGlyZcOnw6NvIEEpOiBwdWxhciBwYXJhIG8gZmltOyBncmFkZSAyNCwgdHJhw6dvIDI7IG7Do28gZGVyaXZhIGRlIG91dHJvIGNvbmp1bnRvIC0tPjxwYXRoIGQ9Ik01IDUuNXYxM2wxMC02LjV6Ii8+PHBhdGggZD0iTTE5IDV2MTQiLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAoZGlyZcOnw6NvIEEpOiBwdWxhciBwYXJhIG8gZmltOyBncmFkZSAyNCwgdHJhw6dvIDI7IG7Do28gZGVyaXZhIGRlIG91dHJvIGNvbmp1bnRvIC0tPjxwYXRoIGQ9Ik01IDUuNXYxM2wxMC02LjV6Ii8+PHBhdGggZD0iTTE5IDV2MTQiLz48L3N2Zz4K"); }
+.icone-grafico { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMyAzdjE2YTIgMiAwIDAgMCAyIDJoMTYiLz48cGF0aCBkPSJNMTggMTdWOSIvPjxwYXRoIGQ9Ik0xMyAxN1Y1Ii8+PHBhdGggZD0iTTggMTd2LTMiLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMyAzdjE2YTIgMiAwIDAgMCAyIDJoMTYiLz48cGF0aCBkPSJNMTggMTdWOSIvPjxwYXRoIGQ9Ik0xMyAxN1Y1Ii8+PHBhdGggZD0iTTggMTd2LTMiLz48L3N2Zz4K"); }
+.icone-ja-explorado { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAodGVsYXMgZGUgcmVmZXLDqm5jaWEpOiBqw6EgZXhwbG9yYWRvLCB1bSBvbGhvIGVtIGR1YXMgY3VydmFzOyBncmFkZSAyNCwgdHJhw6dvIDI7IG7Do28gZGVyaXZhIGRlIG91dHJvIGNvbmp1bnRvIC0tPjxwYXRoIGQ9Ik0yIDEyUTEyIDEgMjIgMTJRMTIgMjMgMiAxMnoiLz48cGF0aCBkPSJNOSAxMmEzIDMgMCAxIDAgNiAwYTMgMyAwIDEgMCAtNiAwIi8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAodGVsYXMgZGUgcmVmZXLDqm5jaWEpOiBqw6EgZXhwbG9yYWRvLCB1bSBvbGhvIGVtIGR1YXMgY3VydmFzOyBncmFkZSAyNCwgdHJhw6dvIDI7IG7Do28gZGVyaXZhIGRlIG91dHJvIGNvbmp1bnRvIC0tPjxwYXRoIGQ9Ik0yIDEyUTEyIDEgMjIgMTJRMTIgMjMgMiAxMnoiLz48cGF0aCBkPSJNOSAxMmEzIDMgMCAxIDAgNiAwYTMgMyAwIDEgMCAtNiAwIi8+PC9zdmc+Cg=="); }
+.icone-pausar { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAoZGlyZcOnw6NvIEEpOiBwYXVzYXI7IGdyYWRlIDI0LCB0cmHDp28gMjsgbsOjbyBkZXJpdmEgZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTggNXYxNCIvPjxwYXRoIGQ9Ik0xNiA1djE0Ii8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAoZGlyZcOnw6NvIEEpOiBwYXVzYXI7IGdyYWRlIDI0LCB0cmHDp28gMjsgbsOjbyBkZXJpdmEgZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTggNXYxNCIvPjxwYXRoIGQ9Ik0xNiA1djE0Ii8+PC9zdmc+Cg=="); }
+.icone-pessoa { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMTIgM2E1IDUgMCAxIDEgMCAxMGE1IDUgMCAxIDEgMC0xMCIvPjxwYXRoIGQ9Ik0yMCAyMWE4IDggMCAwIDAtMTYgMCIvPjwvc3ZnPgo="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMTIgM2E1IDUgMCAxIDEgMCAxMGE1IDUgMCAxIDEgMC0xMCIvPjxwYXRoIGQ9Ik0yMCAyMWE4IDggMCAwIDAtMTYgMCIvPjwvc3ZnPgo="); }
+.icone-pilha { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAodGVsYXMgZGUgcmVmZXLDqm5jaWEpOiBwaWxoYSwgdHLDqnMgcHJhdG9zIGVtcGlsaGFkb3M7IGdyYWRlIDI0LCB0cmHDp28gMjsgbsOjbyBkZXJpdmEgZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTUuNSAyLjVoMTNhMS41IDEuNSAwIDAgMSAxLjUgMS41djJhMS41IDEuNSAwIDAgMSAtMS41IDEuNWgtMTNhMS41IDEuNSAwIDAgMSAtMS41IC0xLjV2LTJhMS41IDEuNSAwIDAgMSAxLjUgLTEuNXoiLz48cGF0aCBkPSJNNS41IDkuNWgxM2ExLjUgMS41IDAgMCAxIDEuNSAxLjV2MmExLjUgMS41IDAgMCAxIC0xLjUgMS41aC0xM2ExLjUgMS41IDAgMCAxIC0xLjUgLTEuNXYtMmExLjUgMS41IDAgMCAxIDEuNSAtMS41eiIvPjxwYXRoIGQ9Ik01LjUgMTYuNWgxM2ExLjUgMS41IDAgMCAxIDEuNSAxLjV2MmExLjUgMS41IDAgMCAxIC0xLjUgMS41aC0xM2ExLjUgMS41IDAgMCAxIC0xLjUgLTEuNXYtMmExLjUgMS41IDAgMCAxIDEuNSAtMS41eiIvPjwvc3ZnPgo="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAodGVsYXMgZGUgcmVmZXLDqm5jaWEpOiBwaWxoYSwgdHLDqnMgcHJhdG9zIGVtcGlsaGFkb3M7IGdyYWRlIDI0LCB0cmHDp28gMjsgbsOjbyBkZXJpdmEgZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTUuNSAyLjVoMTNhMS41IDEuNSAwIDAgMSAxLjUgMS41djJhMS41IDEuNSAwIDAgMSAtMS41IDEuNWgtMTNhMS41IDEuNSAwIDAgMSAtMS41IC0xLjV2LTJhMS41IDEuNSAwIDAgMSAxLjUgLTEuNXoiLz48cGF0aCBkPSJNNS41IDkuNWgxM2ExLjUgMS41IDAgMCAxIDEuNSAxLjV2MmExLjUgMS41IDAgMCAxIC0xLjUgMS41aC0xM2ExLjUgMS41IDAgMCAxIC0xLjUgLTEuNXYtMmExLjUgMS41IDAgMCAxIDEuNSAtMS41eiIvPjxwYXRoIGQ9Ik01LjUgMTYuNWgxM2ExLjUgMS41IDAgMCAxIDEuNSAxLjV2MmExLjUgMS41IDAgMCAxIC0xLjUgMS41aC0xM2ExLjUgMS41IDAgMCAxIC0xLjUgLTEuNXYtMmExLjUgMS41IDAgMCAxIDEuNSAtMS41eiIvPjwvc3ZnPgo="); }
+.icone-recusa { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAodGVsYXMgZGUgcmVmZXLDqm5jaWEpOiByZWN1c2EsIGPDrXJjdWxvIGNvbSB4aXM7IGdyYWRlIDI0LCB0cmHDp28gMjsgbsOjbyBkZXJpdmEgZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTMgMTJhOSA5IDAgMSAwIDE4IDBhOSA5IDAgMSAwIC0xOCAwIi8+PHBhdGggZD0iTTkgOWw2IDYiLz48cGF0aCBkPSJNMTUgOWwtNiA2Ii8+PC9zdmc+Cg=="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAodGVsYXMgZGUgcmVmZXLDqm5jaWEpOiByZWN1c2EsIGPDrXJjdWxvIGNvbSB4aXM7IGdyYWRlIDI0LCB0cmHDp28gMjsgbsOjbyBkZXJpdmEgZGUgb3V0cm8gY29uanVudG8gLS0+PHBhdGggZD0iTTMgMTJhOSA5IDAgMSAwIDE4IDBhOSA5IDAgMSAwIC0xOCAwIi8+PHBhdGggZD0iTTkgOWw2IDYiLz48cGF0aCBkPSJNMTUgOWwtNiA2Ii8+PC9zdmc+Cg=="); }
+.icone-relogio { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMiAxMmExMCAxMCAwIDEgMCAyMCAwYTEwIDEwIDAgMSAwIC0yMCAwIi8+PHBhdGggZD0iTTEyIDZ2Nmw0IDIiLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNMiAxMmExMCAxMCAwIDEgMCAyMCAwYTEwIDEwIDAgMSAwIC0yMCAwIi8+PHBhdGggZD0iTTEyIDZ2Nmw0IDIiLz48L3N2Zz4K"); }
+.icone-reproduzir { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAoZGlyZcOnw6NvIEEpOiByZXByb2R1emlyOyBncmFkZSAyNCwgdHJhw6dvIDI7IG7Do28gZGVyaXZhIGRlIG91dHJvIGNvbmp1bnRvIC0tPjxwYXRoIGQ9Ik03IDQuNXYxNWwxMi41LTcuNXoiLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIERlc2VuaG8gcHLDs3ByaW8gZG8gcHJvamV0byAoZGlyZcOnw6NvIEEpOiByZXByb2R1emlyOyBncmFkZSAyNCwgdHJhw6dvIDI7IG7Do28gZGVyaXZhIGRlIG91dHJvIGNvbmp1bnRvIC0tPjxwYXRoIGQ9Ik03IDQuNXYxNWwxMi41LTcuNXoiLz48L3N2Zz4K"); }
+.icone-seta { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNNSAxMmgxNCIvPjxwYXRoIGQ9Ik0xMiA1bDcgNy03IDciLz48L3N2Zz4K"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48IS0tIFRyYcOnYWRvIGRlcml2YWRvIGRvIEx1Y2lkZSAoSVNDKTsgdmVyIExJQ0VOU0UtbHVjaWRlLnR4dCAtLT48cGF0aCBkPSJNNSAxMmgxNCIvPjxwYXRoIGQ9Ik0xMiA1bDcgNy03IDciLz48L3N2Zz4K"); }
+
+/* Ícone dentro de um SVG (mapa, árvore): o símbolo do sprite herda traço e cor daqui. */
+.svg-icone {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   5. Foco visível em todo controle (§10)
+   =========================================================================== */
+:focus-visible {
+  outline: var(--foco-largura) solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ===========================================================================
+   6. Teclas, botões e comandos
+   =========================================================================== */
+/* Tecla: o atalho escrito ao lado ("U desfazer"). Contorno de 2 px e raio 8: tecla, não pílula. */
+.tecla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: var(--fio) solid var(--mut-2);
+  border-radius: var(--raio);
+  font-family: var(--fonte); /* <kbd> viria em mono: mono só na chave de estado */
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.tecla-g {
+  min-width: 56px;
+  height: 56px;
+  font-size: var(--t-corpo);
+}
+
+/* Botão: ação principal cheia em tinta; secundária só texto; raio 8; altura mínima de 56 px. */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--fonte);
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.botao-principal {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.botao-texto {
+  padding: 0 12px;
+}
+
+/* Dentro do botão principal a tecla se inverte: contorno e texto brancos sobre a tinta. */
+.botao-principal .tecla {
+  border-color: var(--bg);
+  color: var(--bg);
+}
+
+/* Botão inativo: texto em --ink-2 e peso normal, sem baixar o contraste. */
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  color: var(--ink-2);
+  font-weight: 400;
+  cursor: default;
+}
+
+.botao:disabled + .tecla,
+.botao[aria-disabled="true"] + .tecla {
+  border-color: var(--linha);
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+/* Controle: o botão e a tecla dele, lado a lado. */
+.controle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Comando da faixa (Esc menu, ? ajuda, P projetor): botão de verdade, só texto, 56 px. */
+.comando {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  font-family: var(--fonte);
+  font-size: var(--t-nota);
+  font-weight: 400;
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ===========================================================================
+   7. Faixa superior (§4): sobretítulo, abas ou título, selos e comandos, numa linha de 56 px
+      sobre um fio de 2 px. As abas assentam no fio.
+   =========================================================================== */
+.faixa {
+  grid-column: 1 / 13;
+  display: flex;
+  align-items: center;
+  gap: var(--e5);
+  min-height: 56px;
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.faixa-titulo {
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.faixa-abas {
+  display: flex;
+  align-self: stretch;
+  align-items: flex-end;
+  gap: var(--e5);
+}
+
+.faixa-direita {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.faixa-comandos {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+/* ===========================================================================
+   8. Abas sublinhadas (§5): fio de 3 px em tinta sob a aba ativa, sem caixa.
+   =========================================================================== */
+.abas {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e4);
+}
+
+.abas-rotulo {
+  padding-bottom: 14px;
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.aba {
+  position: relative;
+  min-height: 56px;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--fonte);
+  font-size: var(--t-corpo);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.aba[aria-selected="true"] {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* o sublinhado de 3 px cobre o fio de 2 px de quem contém as abas */
+.aba[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: var(--fio-destaque);
+  background: var(--ink);
+}
+
+/* Abas fora da faixa: o contêiner traz o próprio fio. */
+.abas-fio {
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+/* ===========================================================================
+   9. Selos (§5): cinco pontos de 16 px, vazados quando pendentes e cheios quando ganhos,
+      seguidos do cadeado do Cofre e de "N de 5 selos".
+   =========================================================================== */
+.selos {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.selo {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: var(--fio) solid var(--ink);
+  border-radius: 50%;
+}
+
+/* O ponto enche de tinta em 0,6 s quando o selo é ganho (§5). */
+.selo {
+  position: relative;
+}
+
+.selo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform var(--dur-base) var(--curva-entra);
+}
+
+.selo-ganho::after {
+  transform: scale(1);
+}
+
+.selos .icone {
+  margin-left: 4px;
+}
+
+.selos-texto {
+  margin-left: 4px;
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* "falta: selo 4" (Fase 5 travada, Cofre fechado) */
+.selos-falta {
+  font-size: var(--t-nota);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Selos com nome (abertura, Cofre): o ponto de 16 px, o nome do selo e a estrutura da fase. */
+.selos-nomeados {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e5);
+}
+
+.selo-nomeado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.selo-nomeado > .selo {
+  margin: 4px 0; /* 16 + 8 = 24 px, a altura do cadeado: os nomes ficam na mesma linha */
+}
+
+.selo-nome {
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.selo-estrutura {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   10. Placar (§5): até 3 números de 128 px sem caixa, separados por fios de 2 px, legenda em
+       frase. Um 4º número fica a 44 px (.placar-menor; AD-012).
+   =========================================================================== */
+.placar {
+  display: flex;
+  align-items: flex-start;
+}
+
+.placar-item {
+  display: flex;
+  flex-direction: column-reverse; /* <dt> legenda antes, <dd> número depois; o número aparece em cima */
+  gap: 12px;
+  padding: 0 19px;
+}
+
+.placar-item:first-child {
+  padding-left: 0;
+}
+
+.placar-item + .placar-item {
+  border-left: var(--fio) solid var(--linha);
+}
+
+.placar-numero {
+  font-size: var(--t-placar);
+  font-weight: var(--peso-heroi);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.placar-legenda {
+  font-size: var(--t-corpo);
+  line-height: 1.2;
+  color: var(--mut);
+  white-space: nowrap;
+}
+
+/* Número menor do placar: 44 px com a legenda na mesma linha. */
+.placar-menor {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.placar-menor-numero {
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-heroi);
+  letter-spacing: var(--track-titulo);
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===========================================================================
+   11. Callout de tinta (§5): fio esquerdo de 6 px, sobretítulo versal, texto de 28 px.
+       "POR QUE FOI RECUSADO", "REGRA". Usar pouco.
+   =========================================================================== */
+.callout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding: 4px 0 4px var(--e3);
+  border-left: 6px solid var(--ink);
+}
+
+.callout-texto {
+  margin: 0;
+  font-size: var(--t-corpo);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   12. Cartão de registro ou evidência (§5): branco, fio de 2 px, raio 8, ícone documento,
+       id em 28 px, campos em 24 px, faixa esquerda de 6 px na cor da zona.
+   =========================================================================== */
+.cartao {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 6px;
+  padding: 14px 18px;
+  border: var(--fio) solid var(--linha);
+  border-left: 6px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.cartao-zona-01 { border-left-color: var(--dado-1); }
+.cartao-zona-02 { border-left-color: var(--dado-2); }
+.cartao-zona-03 { border-left-color: var(--dado-3); }
+
+.cartao-id {
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cartao-campos {
+  grid-column: 1 / -1;
+  font-size: var(--t-rotulo);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+/* Em comparação (o algoritmo olha para ele): contorno azul de 3 px; a faixa da zona fica. */
+.algoritmo .cartao-comparado {
+  border-top: var(--fio-destaque) solid var(--algoritmo);
+  border-right: var(--fio-destaque) solid var(--algoritmo);
+  border-bottom: var(--fio-destaque) solid var(--algoritmo);
+  padding: 13px 17px 13px 18px;
+}
+
+/* Par do primeiro erro: contorno carmim de 3 px; a tela escreve o motivo ao lado. */
+.cartao-erro {
+  border-top: var(--fio-destaque) solid var(--recusa);
+  border-right: var(--fio-destaque) solid var(--recusa);
+  border-bottom: var(--fio-destaque) solid var(--recusa);
+  padding: 13px 17px 13px 18px;
+}
+
+/* ===========================================================================
+   13. Resultado da jogada: ACEITO, BLOQUEADO, JÁ EXPLORADO, OBJETIVO, sempre ícone + texto.
+       O motivo é o literal do domínio (AD-008).
+   =========================================================================== */
+.resultado {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.resultado .icone {
+  width: 32px;
+  height: 32px;
+}
+
+.resultado-rotulo {
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  letter-spacing: var(--track-sobre);
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.resultado-motivo {
+  font-size: var(--t-corpo);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* Só a recusa é carmim (ícone e rótulo); o motivo continua em tinta. */
+.resultado-bloqueado {
+  color: var(--recusa);
+}
+
+/* ===========================================================================
+   14. Selo de execução (§5): ponto de 10 px e texto de 20 px, sem borda e sem pílula.
+       Cheio enquanto a reprodução corre ou está pausada; vazado no resultado final.
+   =========================================================================== */
+.execucao {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-sobre);
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.execucao::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: var(--fio) solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.execucao-final::before {
+  background: transparent;
+}
+
+/* ===========================================================================
+   15. Colchete de grupo: legenda com um fio de 2 px cujas pontas descem sobre o grupo.
+   =========================================================================== */
+.colchete {
+  position: relative;
+  padding-bottom: 14px;
+  font-size: var(--t-nota);
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.colchete::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  border: var(--fio) solid var(--mut-2);
+  border-bottom: 0;
+}
+
+.colchete b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   16. Sequência de estados (ordem de visita e fila): marca + rótulo, com o passo em que o
+       estado entrou escrito embaixo (enxerto da B). Mesma gramática do mapa e da árvore.
+   =========================================================================== */
+.sequencia-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sequencia-itens {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* a caixa do estado atual desce 5 px: o número do passo fica na mesma linha em todos */
+}
+
+.item-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.item-estado::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.algoritmo .item-visitado .item-estado::before {
+  background: var(--algoritmo-tinta);
+}
+
+.algoritmo .item-fila .item-estado::before {
+  border: var(--fio-destaque) solid var(--algoritmo);
+}
+
+/* estado atual: caixa clara com contorno azul de 3 px (a forma, não só a cor) */
+.algoritmo .item-atual .item-estado {
+  margin: -5px -11px;
+  padding: 2px 8px;
+  border: var(--fio-destaque) solid var(--algoritmo);
+  border-radius: var(--raio);
+  background: var(--algoritmo-claro);
+}
+
+.algoritmo .item-atual .item-estado::before {
+  background: var(--algoritmo-tinta);
+}
+
+/* a caixa do atual passa 11 px da lista (a margem negativa acima); quando ele é o último item, a
+   lista guarda esses 11 px à direita e o fio do colchete cobre a caixa inteira */
+.sequencia-itens:has(> .item-atual:last-child) {
+  padding-right: 11px;
+}
+
+/* passo em que o estado entrou: alinhado com o rótulo (depois da marca de 16 + 8 px) */
+.item-passo {
+  padding-left: 24px;
+  font-size: var(--t-nota);
+  line-height: 1.2;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* Ponteiros de estrutura: "frente →", "← fim", "topo". */
+.ponteiro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   17. Régua de passos (enxerto da B): uma marca por evento; as já reproduzidas em tinta, o cursor
+       no passo atual. O rótulo de uma marca vai dentro dela (.regua-rotulo).
+   =========================================================================== */
+.regua {
+  position: relative;
+}
+
+.regua-marcas {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 28px;
+}
+
+.regua-marca {
+  position: relative;
+  flex: none;
+  width: 2px;
+  height: 12px;
+  background: var(--mut-2);
+}
+
+.regua-marca-maior {
+  height: 20px;
+}
+
+.regua-marca-feita {
+  background: var(--ink);
+}
+
+.regua-cursor {
+  width: 4px;
+  height: 28px;
+  background: var(--ink);
+}
+
+.regua-rotulo {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 6px;
+  transform: translateX(-50%);
+  font-size: var(--t-nota);
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.regua-cursor .regua-rotulo {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   18. Controles do rodapé (§8): reproduzir ou pausar (Espaço), avançar (→), pular para o fim
+       (End), velocidade 0,5×, 1×, 2×, 4× e o contador de passos.
+   =========================================================================== */
+.controles {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+}
+
+.velocidade {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.velocidade-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.opcao {
+  position: relative;
+  min-height: 56px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-family: var(--fonte);
+  font-size: var(--t-rotulo);
+  font-weight: 400;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.opcao[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.opcao[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: var(--fio-destaque);
+  background: var(--ink);
+}
+
+.passo-contador {
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* "próximo passo: expandir (D,{AUT},e4)" (enxerto da B) */
+.proximo-passo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   19. Estado decodificado (enxerto da B): a chave em mono e o que cada parte quer dizer.
+   =========================================================================== */
+.decodificado {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.decodificado-estado {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.decodificado-linha {
+  font-size: var(--t-nota);
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+/* ===========================================================================
+   20. Mapa em SVG (§6, §7, §9.4). 1 unidade = 1 px: a tela converte as coordenadas do cenário
+       (caixa 0 0 1200 800, coordenadas/<cenario>.json) com uma escala uniforme e um deslocamento.
+       Gramática da busca: visitado cheio, na fila em anel azul, atual claro com contorno,
+       não descoberto em anel cinza tracejado; rota final em azul de 6 px.
+   =========================================================================== */
+.mapa {
+  display: block;
+  overflow: visible;
+}
+
+.mapa text {
+  font-family: var(--fonte);
+}
+
+.mapa-aresta {
+  fill: none;
+  stroke: var(--mut-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* trilha do jogador (o que já passou é cinza): mais larga que a aresta, sob os vértices */
+.mapa-trilha {
+  fill: none;
+  stroke: var(--mut-2);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* rota do solver: o algoritmo, em azul de 6 px */
+.algoritmo .mapa-rota {
+  fill: none;
+  stroke: var(--algoritmo);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vertice-disco {
+  fill: var(--bg);
+  stroke: var(--ink-2);
+  stroke-width: 3;
+}
+
+.vertice-letra {
+  font-size: var(--t-corpo);
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.algoritmo .vertice-visitado .vertice-disco {
+  fill: var(--algoritmo-tinta);
+  stroke: var(--algoritmo-tinta);
+}
+
+.vertice-visitado .vertice-letra {
+  fill: var(--bg);
+}
+
+.algoritmo .vertice-fila .vertice-disco {
+  fill: var(--bg);
+  stroke: var(--algoritmo);
+  stroke-width: 4;
+}
+
+.algoritmo .vertice-atual .vertice-disco {
+  fill: var(--algoritmo-claro);
+  stroke: var(--algoritmo);
+  stroke-width: 4;
+}
+
+.vertice-oculto .vertice-disco {
+  fill: var(--bg);
+  stroke: var(--mut-2);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+}
+
+.mapa-nome {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.mapa-nota {
+  font-size: var(--t-nota);
+  font-weight: 400;
+  fill: var(--ink-2);
+}
+
+.mapa-nota-forte {
+  font-size: var(--t-nota);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+/* halo branco sob ícones e rótulos que cruzam arestas */
+.mapa-halo {
+  fill: var(--bg);
+}
+
+/* cores de dado: só a marca (o texto ao lado fica em tinta) */
+.svg-icone-aut { color: var(--dado-1); stroke-width: 2.5; }
+.svg-icone-seq { color: var(--dado-2); stroke-width: 2.5; }
+.svg-icone-painel { color: var(--dado-3); stroke-width: 2.5; }
+
+/* Ficha do jogador: disco em tinta com halo branco e o ícone pessoa em branco. */
+.ficha-halo {
+  fill: var(--bg);
+}
+
+.ficha-disco {
+  fill: var(--jogador);
+}
+
+.ficha .svg-icone {
+  color: var(--bg);
+}
+
+/* ===========================================================================
+   21. Árvore de busca em SVG: colunas por profundidade (BFS), rótulos de 24 px, linhas de 36 px.
+       O elo do pai ao nó atual se distingue pela largura (4 px) e pela caixa do nó, não só pela cor.
+   =========================================================================== */
+.arvore {
+  display: block;
+  overflow: visible;
+}
+
+.arvore text {
+  font-family: var(--fonte);
+}
+
+.arvore-prof {
+  font-size: var(--t-nota);
+  font-weight: 400;
+  fill: var(--ink-2);
+}
+
+/* a onda que a BFS está visitando: texto azul em 600 e sublinhado de 3 px */
+.algoritmo .arvore-prof-atual {
+  font-weight: 600;
+  fill: var(--algoritmo-tinta);
+}
+
+.algoritmo .arvore-onda {
+  stroke: var(--algoritmo);
+  stroke-width: 3;
+}
+
+.elo {
+  fill: none;
+  stroke: var(--mut-2);
+  stroke-width: 2;
+}
+
+.algoritmo .elo-atual {
+  stroke: var(--algoritmo);
+  stroke-width: 4;
+}
+
+.algoritmo .elo-rota {
+  stroke: var(--algoritmo);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.no-rotulo {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.algoritmo .no-marca-visitado {
+  fill: var(--algoritmo-tinta);
+}
+
+.algoritmo .no-marca-fila {
+  fill: var(--bg);
+  stroke: var(--algoritmo);
+  stroke-width: 3;
+}
+
+.algoritmo .no-caixa-atual {
+  fill: var(--algoritmo-claro);
+  stroke: var(--algoritmo);
+  stroke-width: 3;
+}
+
+/* ===========================================================================
+   22. Grade de pontos (AD-017): um ponto por estado descoberto, até 10 por linha; cheio =
+       visitado, vazado = ficou na fila; a frase diz a proporção.
+   =========================================================================== */
+.grade-pontos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grade-pontos-lista {
+  display: grid;
+  grid-template-columns: repeat(10, 16px);
+  gap: 10px;
+}
+
+.ponto {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.algoritmo .ponto-visitado {
+  background: var(--algoritmo-tinta);
+}
+
+.algoritmo .ponto-fila {
+  border: var(--fio-destaque) solid var(--algoritmo);
+}
+
+.grade-pontos-frase {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+/* ===========================================================================
+   23. Acessibilidade e modos
+   =========================================================================== */
+/* Região lida pelo leitor de tela: fora da vista, dentro do palco. */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  font-size: var(--t-corpo);
+}
+
+/* Modo projetor (tecla P, §10): fios de 3 px, --mut vira --ink-2, lateral só com manchete e
+   placar (o resto leva .projetor-oculto). */
+.palco.projetor {
+  --mut: var(--ink-2);
+  --fio: 3px;
+}
+
+.projetor .projetor-oculto {
+  display: none;
+}
+
+.projetor .mapa-aresta,
+.projetor .elo {
+  stroke-width: 4;
+}
+
+/* Movimento reduzido: nada se desloca, as contagens aparecem prontas (§8). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.sem-movimento *,
+.sem-movimento *::before,
+.sem-movimento *::after {
+  animation: none !important;
+  transition: none !important;
+}

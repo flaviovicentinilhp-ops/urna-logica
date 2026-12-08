@@ -1,0 +1,74 @@
+/* O que é só da casca: o menu Jogar, avisos, confirmação de saída e erro da API. */
+
+/* texto invisível que mede rótulos antes de desenhar (dom.js) */
+.medidor {
+  font-family: var(--fonte);
+}
+
+.provisoria-lede {
+  margin-top: var(--e3);
+}
+
+.fases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+
+.fases-item {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.aviso-corpo {
+  grid-column: 1 / 13;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e5);
+  padding-top: var(--e7);
+}
+
+.aviso-corpo .manchete {
+  overflow-wrap: anywhere;
+}
+
+.confirmar-saida {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e3);
+  padding: var(--e4) 16px;
+  border-top: var(--fio) solid var(--linha);
+}
+
+.confirmar-acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+}
+
+/* Erro da API: sobre a última tela, com ícone e texto (carmim só no ícone). */
+.erro-api {
+  position: absolute;
+  left: var(--margem-grade);
+  bottom: calc(var(--seguro-y) + 56px); /* acima do rodapé, sem cobrir a nota nem a volta */
+  flex-direction: row;
+  align-items: center;
+  gap: var(--e2);
+  padding-right: var(--e3);
+  background: var(--bg);
+}
+
+.erro-api .icone {
+  color: var(--recusa);
+}
+
+/* A pergunta que toma o rodapé (reiniciar, a semente). */
+.confirmacao {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+}
