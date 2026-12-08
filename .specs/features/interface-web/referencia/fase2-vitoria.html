@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 2, custódia completa e Selo 2</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g2-fase2.css">
+</head>
+<body>
+<!-- Captura 8 (capturas-28.md): fase2-vitoria.
+     Rota reproduzível: #/fase/2?jogadas=guardar,aceitar,arquivar,aceitar,arquivar,retirar,aceitar&movimento=0
+     Estado exato: depois da solução de T-F2-02, GUARDAR (E1 fila → pilha), ACEITAR (E2), ARQUIVAR
+     (E3), ACEITAR (E4), ARQUIVAR (E5), RETIRAR (E1 pilha → lista) e ACEITAR (E6), as seis primeiras
+     ACEITO e a sétima OBJETIVO, com os eventos transferir E6 fila → lista e selo {i: 2} (plano
+     interface-web, critério 142): fila []; pilha [] (capacidade 3); lista E2, E4, E1, E6;
+     arquivo E3, E5; esperada null; historico com 7 registros, do topo para a base ACEITAR E6,
+     RETIRAR E1, ARQUIVAR E5, ACEITAR E4, ARQUIVAR E3, ACEITAR E2 e GUARDAR E1; concluida true;
+     selos [2] (só o 2º ponto cheio, "1 de 5 selos"). A resposta não traz motivo nem aviso:
+     o anúncio é só "OBJETIVO" (critério 80).
+     Manchete pelo modelo "Selo <i> recuperado: <nome>" (critério 39; "Custódia" é o nome do
+     selo 2 no design §9). Estado com "esperada: nenhuma (cadeia completa)", o texto do catálogo
+     da Fase 2 (plano nucleo, critério 3.22).
+     Saídas: as quatro recusadas com "fase concluída" (AD-014: depois do OBJETIVO a sessão recusa
+     jogadas e desfazer com esse texto; é a mesma leitura de fase1-sucesso); nenhum botão cheio.
+     Números: estruturas finais de T-F2-02 e do critério 3.49 do plano nucleo; os 7 registros do
+     histórico e "5 de 7" (as 5 primeiras, L26) refeitos no rascunho do grupo pelas regras do
+     design §6.1 e conferidos no oráculo (fase2_final.py, rota mínima de 7 ações).
+     Regras de desenho da Fase 2: as de fase2-inicial.html (valem para T17). Aqui: alvo todo com
+     check e nenhuma "esperada"; lista com a seta dupla entre os quatro nós; fila "vazia"; pilha
+     com as três vagas livres e "topo →" na base; "Últimas ações · 5 de 7" quando o histórico tem
+     mais de 5 registros. Modo projetor (P): a lateral fica só com a manchete; o resto dela leva
+     .projetor-oculto. -->
+<main class="palco tela-fase tela-f2" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 2 · A Central de Triagem</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 1 de 5. Cofre fechado."><span class="selo"></span><span class="selo selo-ganho"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">1 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral lateral-5 f2-lateral" aria-label="Conclusão, resultado e estado">
+    <h1 class="manchete" id="manchete">Selo 2 recuperado: Custódia</h1>
+    <p class="resultado f2-resultado projetor-oculto" role="status"><span class="icone icone-alvo" aria-hidden="true"></span><span class="resultado-rotulo">OBJETIVO</span></p>
+    <p class="corpo corpo-apoio f2-apoio projetor-oculto">A lista de custódia ficou igual ao alvo, com a fila e a pilha vazias.</p>
+    <dl class="decodificado f2-estado projetor-oculto">
+      <dt class="sobretitulo">Estado</dt>
+      <dd class="f2-consulta"><span class="forte">fila vazia</span> · <span class="forte">pilha vazia</span> · esperada: <span class="forte">nenhuma (cadeia completa)</span></dd>
+    </dl>
+    <section class="f2-historico projetor-oculto" aria-labelledby="historico-titulo">
+      <h2 class="sobretitulo" id="historico-titulo">Últimas ações · 5 de 7</h2>
+      <ol class="f2-historico-lista">
+        <li class="f2-historico-item"><span class="icone icone-commit" aria-hidden="true"></span><span class="f2-historico-texto">Aceitar E6 · fila → lista</span><span class="ponteiro">← topo</span></li>
+        <li class="f2-historico-item"><span class="icone icone-commit" aria-hidden="true"></span><span class="f2-historico-texto">Retirar E1 · pilha → lista</span></li>
+        <li class="f2-historico-item"><span class="icone icone-commit" aria-hidden="true"></span><span class="f2-historico-texto">Arquivar E5 · fila → arquivo</span></li>
+        <li class="f2-historico-item"><span class="icone icone-commit" aria-hidden="true"></span><span class="f2-historico-texto">Aceitar E4 · fila → lista</span></li>
+        <li class="f2-historico-item"><span class="icone icone-commit" aria-hidden="true"></span><span class="f2-historico-texto">Arquivar E3 · fila → arquivo</span></li>
+      </ol>
+    </section>
+  </section>
+
+  <section class="palco-principal palco-7 f2-palco" aria-label="Estruturas da Central de Triagem">
+
+    <section class="f2-estrutura f2-fila" aria-labelledby="fila-titulo">
+      <header class="f2-cabeca">
+        <div class="f2-cabeca-nome"><span class="icone icone-fila" aria-hidden="true"></span><h2 class="sobretitulo" id="fila-titulo">Fila de entrada</h2></div>
+        <p class="nota">entra pelo fim, sai pela frente</p>
+      </header>
+      <div class="f2-linha">
+        <span class="ponteiro">frente →</span>
+        <span class="f2-vazia">vazia</span>
+        <span class="ponteiro">← fim</span>
+      </div>
+    </section>
+
+    <section class="f2-estrutura f2-pilha" aria-labelledby="pilha-titulo">
+      <header class="f2-cabeca">
+        <div class="f2-cabeca-nome"><span class="icone icone-pilha" aria-hidden="true"></span><h2 class="sobretitulo" id="pilha-titulo">Pilha temporária</h2></div>
+        <p class="nota">entra e sai pelo topo</p>
+      </header>
+      <ol class="f2-pilha-corpo" aria-label="Pilha temporária, do topo para a base: 3 vagas livres">
+        <li class="f2-pilha-linha"><span class="f2-vaga">vaga</span></li>
+        <li class="f2-pilha-linha"><span class="f2-vaga">vaga</span></li>
+        <li class="f2-pilha-linha"><span class="f2-vaga">vaga</span></li>
+        <li class="f2-pilha-linha"><span class="ponteiro">topo →</span><span class="f2-base" aria-hidden="true"></span><span class="f2-base-rotulo">base</span></li>
+      </ol>
+    </section>
+
+    <section class="f2-estrutura f2-lista" aria-labelledby="lista-titulo">
+      <header class="f2-cabeca">
+        <div class="f2-cabeca-nome"><span class="icone icone-lista" aria-hidden="true"></span><h2 class="sobretitulo" id="lista-titulo">Lista de custódia</h2></div>
+        <p class="nota">duplamente ligada: cada nó liga ao próximo e ao anterior</p>
+      </header>
+      <div class="f2-linha f2-lista-linha">
+        <span class="ponteiro">início →</span>
+        <ol class="f2-nos" aria-label="Lista de custódia, do início para o fim">
+          <li class="f2-no"><article class="cartao f2-cartao"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">E2</span></article><svg class="f2-elo" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" focusable="false"><path d="M3 7.5h31M29 2.5l5 5-5 5"/><path d="M37 16.5H6M11 11.5l-5 5 5 5"/></svg></li>
+          <li class="f2-no"><article class="cartao f2-cartao"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">E4</span></article><svg class="f2-elo" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" focusable="false"><path d="M3 7.5h31M29 2.5l5 5-5 5"/><path d="M37 16.5H6M11 11.5l-5 5 5 5"/></svg></li>
+          <li class="f2-no"><article class="cartao f2-cartao"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">E1</span></article><svg class="f2-elo" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" focusable="false"><path d="M3 7.5h31M29 2.5l5 5-5 5"/><path d="M37 16.5H6M11 11.5l-5 5 5 5"/></svg></li>
+          <li class="f2-no"><article class="cartao f2-cartao"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">E6</span></article></li>
+        </ol>
+        <span class="ponteiro">← fim</span>
+      </div>
+      <div class="f2-alvo-linha">
+        <span class="f2-alvo-rotulo" id="alvo-rotulo">alvo</span>
+        <ol class="f2-alvo" aria-labelledby="alvo-rotulo">
+          <li class="f2-alvo-posicao"><div class="f2-alvo-coluna"><span class="f2-alvo-item f2-alvo-feito"><span class="icone icone-check" aria-hidden="true"></span>E2</span></div><span class="f2-alvo-seta" aria-hidden="true">→</span></li>
+          <li class="f2-alvo-posicao"><div class="f2-alvo-coluna"><span class="f2-alvo-item f2-alvo-feito"><span class="icone icone-check" aria-hidden="true"></span>E4</span></div><span class="f2-alvo-seta" aria-hidden="true">→</span></li>
+          <li class="f2-alvo-posicao"><div class="f2-alvo-coluna"><span class="f2-alvo-item f2-alvo-feito"><span class="icone icone-check" aria-hidden="true"></span>E1</span></div><span class="f2-alvo-seta" aria-hidden="true">→</span></li>
+          <li class="f2-alvo-posicao"><div class="f2-alvo-coluna"><span class="f2-alvo-item f2-alvo-feito"><span class="icone icone-check" aria-hidden="true"></span>E6</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="f2-estrutura f2-arquivo" aria-labelledby="arquivo-titulo">
+      <header class="f2-cabeca">
+        <div class="f2-cabeca-nome"><span class="icone icone-banco" aria-hidden="true"></span><h2 class="sobretitulo" id="arquivo-titulo">Arquivo</h2></div>
+        <p class="nota">só evidências fora da cadeia, na ordem de entrada</p>
+      </header>
+      <div class="f2-linha">
+        <ol class="f2-itens" aria-label="Arquivo, na ordem de entrada">
+          <li><article class="cartao f2-cartao"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">E3</span></article></li>
+          <li><article class="cartao f2-cartao"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">E5</span></article></li>
+        </ol>
+      </div>
+    </section>
+
+  </section>
+
+  <footer class="rodape f2-rodape" aria-label="Ações da fase">
+    <div class="f2-comandos">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="U"><span class="icone icone-estorno" aria-hidden="true"></span>Desfazer</button><kbd class="tecla">U</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="R">Reiniciar</button><kbd class="tecla">R</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="H">Há saída?</button><kbd class="tecla">H</kbd></span>
+    </div>
+    <div class="f2-acao">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="A" aria-disabled="true" aria-describedby="situacao-aceitar">Aceitar</button><kbd class="tecla">A</kbd></span>
+      <p class="f2-acao-efeito">fila → lista</p>
+      <p class="f2-acao-situacao" id="situacao-aceitar">fase concluída</p>
+    </div>
+    <div class="f2-acao">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="G" aria-disabled="true" aria-describedby="situacao-guardar">Guardar</button><kbd class="tecla">G</kbd></span>
+      <p class="f2-acao-efeito">fila → pilha</p>
+      <p class="f2-acao-situacao" id="situacao-guardar">fase concluída</p>
+    </div>
+    <div class="f2-acao">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="Q" aria-disabled="true" aria-describedby="situacao-arquivar">Arquivar</button><kbd class="tecla">Q</kbd></span>
+      <p class="f2-acao-efeito">fila → arquivo</p>
+      <p class="f2-acao-situacao" id="situacao-arquivar">fase concluída</p>
+    </div>
+    <div class="f2-acao">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="T" aria-disabled="true" aria-describedby="situacao-retirar">Retirar</button><kbd class="tecla">T</kbd></span>
+      <p class="f2-acao-efeito">pilha → lista</p>
+      <p class="f2-acao-situacao" id="situacao-retirar">fase concluída</p>
+    </div>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">OBJETIVO</p>
+</main>
+</body>
+</html>

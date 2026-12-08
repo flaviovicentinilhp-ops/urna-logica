@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Resolver S1, BFS, passo 19 de 46</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g0-sistema.css">
+</head>
+<body>
+<!-- Captura 16 (capturas-28.md): resolver-s1-bfs-passo19.
+     Rota reproduzível: #/resolver?cenario=s1&algoritmo=bfs&politica=exata&passo=19&movimento=0
+     Estado exato: o quadro depois dos 19 primeiros eventos da BFS em S1 (política exata).
+     Números: 8 descobertos, 5 visitados, 4 expandidos e 2 duplicados contados nos
+     eventos 1 a 19 de direcoes/dados/traco_s1.json; o traço inteiro foi conferido com o oráculo
+     (mesma sequência de 46 eventos; 17, 11, 10 e 7 no fim, como tasks.md T-S1-09). O número embaixo
+     de cada estado é o passo (evento) em que ele foi descoberto e entrou na fila.
+     Mapa: coordenadas/s1.json com escala 0,45 (1 unidade = 1 px). Cadeados abertos: a chave do
+     estado atual tem os bits de AUT@DF e AUT@EF (D21).
+     Geometria igual nos dois quadros (passo 19 e fim): placar, passo decodificado, árvore, régua,
+     contador e controles têm a mesma caixa (css/g0-sistema.css); placar, contador, régua e
+     controles têm largura fixa e também não mudam nos outros passos. Lateral de 5 colunas e
+     palco de 7 pelo AD-020. -->
+<main class="palco tela-fase tela-resolver" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Resolver · Cenário S1</p>
+    <div class="faixa-abas">
+      <div class="abas" role="tablist" aria-label="Busca">
+        <button class="aba" type="button" role="tab" aria-selected="true">BFS</button>
+        <button class="aba" type="button" role="tab" aria-selected="false">DFS</button>
+      </div>
+      <div class="abas">
+        <span class="abas-rotulo" id="rotulo-politica">visitados:</span>
+        <div class="abas" role="tablist" aria-labelledby="rotulo-politica">
+          <button class="aba" type="button" role="tab" aria-selected="true">exata</button>
+          <button class="aba" type="button" role="tab" aria-selected="false">dominância</button>
+        </div>
+      </div>
+    </div>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 0 de 5. Cofre fechado."><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">0 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral lateral-5 resolver-lateral" aria-label="Conclusão e contadores">
+    <h1 class="manchete" id="manchete">A BFS visita uma profundidade por vez.</h1>
+    <p class="lede resolver-lede">Sai da frente da fila <span class="estado">(D,{AUT},e4)</span>, o 5º visitado.</p>
+    <dl class="placar resolver-placar">
+      <div class="placar-item"><dt class="placar-legenda">descobertos</dt><dd class="placar-numero">8</dd></div>
+      <div class="placar-item"><dt class="placar-legenda">visitados</dt><dd class="placar-numero">5</dd></div>
+      <div class="placar-item"><dt class="placar-legenda">expandidos</dt><dd class="placar-numero">4</dd></div>
+    </dl>
+    <figure class="grade-pontos resolver-grade">
+      <ol class="grade-pontos-lista" aria-hidden="true">
+        <li class="ponto ponto-visitado"></li>
+        <li class="ponto ponto-visitado"></li>
+        <li class="ponto ponto-visitado"></li>
+        <li class="ponto ponto-visitado"></li>
+        <li class="ponto ponto-visitado"></li>
+        <li class="ponto ponto-fila"></li>
+        <li class="ponto ponto-fila"></li>
+        <li class="ponto ponto-fila"></li>
+      </ol>
+      <figcaption class="grade-pontos-frase">5 de 8 estados descobertos foram visitados</figcaption>
+    </figure>
+  </section>
+
+  <section class="palco-principal palco-7 resolver-palco" aria-label="Mapa do cenário S1 e árvore de busca">
+    <div class="resolver-topo">
+      <svg class="mapa" viewBox="0 0 552 202" width="552" height="202" role="img" aria-label="Mapa do cenário S1: A visitado; B visitado; C visitado; D estado atual; E na fila; F ainda não descoberto. Portas AUT@DF e AUT@EF liberadas na chave do estado atual.">
+        <!-- arestas -->
+        <line class="mapa-aresta" x1="45" y1="57" x2="194.8" y2="57"/>
+        <line class="mapa-aresta" x1="45" y1="57" x2="120.2" y2="147"/>
+        <line class="mapa-aresta" x1="194.8" y1="57" x2="345.2" y2="57"/>
+        <line class="mapa-aresta" x1="120.2" y1="147" x2="345.2" y2="57"/>
+        <line class="mapa-aresta" x1="120.2" y1="147" x2="270" y2="147"/>
+        <line class="mapa-aresta" x1="345.2" y1="57" x2="495" y2="57"/>
+        <line class="mapa-aresta" x1="270" y1="147" x2="495" y2="57"/>
+        <!-- portas: cadeado aberto quando a chave do estado atual tem o bit da porta (D21) -->
+        <circle class="mapa-halo" cx="420.1" cy="57" r="18"/>
+        <use class="svg-icone" href="icones/simbolos.svg#cadeado-aberto" x="408.1" y="45" width="24" height="24"/>
+        <circle class="mapa-halo" cx="382.5" cy="102" r="18"/>
+        <use class="svg-icone" href="icones/simbolos.svg#cadeado-aberto" x="370.5" y="90" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="420.1" y="23" text-anchor="middle" dominant-baseline="central">AUT@DF</text>
+        <text class="mapa-nota-forte" x="382.5" y="136" text-anchor="middle" dominant-baseline="central">AUT@EF</text>
+        <!-- vértices: visitado cheio, na fila anel azul, atual claro com contorno, não descoberto anel cinza tracejado -->
+        <g class="vertice vertice-visitado"><circle class="vertice-disco" cx="45" cy="57" r="24"/><text class="vertice-letra" x="45" y="57">A</text></g>
+        <g class="vertice vertice-visitado"><circle class="vertice-disco" cx="194.8" cy="57" r="24"/><text class="vertice-letra" x="194.8" y="57">B</text></g>
+        <g class="vertice vertice-visitado"><circle class="vertice-disco" cx="120.2" cy="147" r="24"/><text class="vertice-letra" x="120.2" y="147">C</text></g>
+        <g class="vertice vertice-atual"><circle class="vertice-disco" cx="345.2" cy="57" r="24"/><text class="vertice-letra" x="345.2" y="57">D</text></g>
+        <g class="vertice vertice-fila"><circle class="vertice-disco" cx="270" cy="147" r="24"/><text class="vertice-letra" x="270" y="147">E</text></g>
+        <g class="vertice vertice-oculto"><circle class="vertice-disco" cx="495" cy="57" r="24"/><text class="vertice-letra" x="495" y="57">F</text></g>
+        <!-- papéis: início, destino e pistas, com ícone e texto -->
+        <use class="svg-icone" href="icones/simbolos.svg#casa" x="3.6" y="3" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="33.6" y="15" dominant-baseline="central">início</text>
+        <use class="svg-icone" href="icones/simbolos.svg#alvo" x="442.6" y="87" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="472.6" y="99" dominant-baseline="central">destino</text>
+        <use class="svg-icone svg-icone-aut" href="icones/simbolos.svg#chave" x="205.5" y="3" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="235.5" y="15" dominant-baseline="central">pista AUT</text>
+        <use class="svg-icone svg-icone-seq" href="icones/simbolos.svg#chave" x="206.5" y="177" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="236.5" y="189" dominant-baseline="central">pista SEQ</text>
+      </svg>
+      <dl class="decodificado resolver-passo">
+        <dt class="sobretitulo">Passo 19 · visitar</dt>
+        <dd class="decodificado-estado"><span class="estado">(D,{AUT},e4)</span> · chave <span class="chave-estado">(3,1,3,0,4)</span></dd>
+        <dd class="decodificado-linha"><span class="parte">posição D</span>&nbsp;· <span class="parte">pistas {AUT}</span>&nbsp;· <span class="parte">portas AUT@DF e AUT@EF liberadas</span>&nbsp;· <span class="parte">cadeia 0</span>&nbsp;· <span class="parte">energia 4</span></dd>
+        <dd class="decodificado-linha">filho de <span class="estado">(B,∅,e5)</span>, por B → D</dd>
+        <dd class="proximo-passo"><span class="icone icone-seta" aria-hidden="true"></span>próximo passo: expandir (D,{AUT},e4)</dd>
+      </dl>
+    </div>
+    <figure class="resolver-arvore">
+      <svg class="arvore" viewBox="0 0 984 252" width="984" height="252" role="img" aria-label="Árvore de busca com 8 estados em 4 profundidades; a BFS visita a profundidade 2. O estado atual é (D,{AUT},e4), filho de (B,∅,e5).">
+        <!-- profundidades; a onda que a BFS visita em azul, com fio de 3 px -->
+        <text class="arvore-prof" x="0" y="20">profundidade 0</text>
+        <text class="arvore-prof" x="168.4" y="20">profundidade 1</text>
+        <text class="arvore-prof arvore-prof-atual" x="337.3" y="20">profundidade 2</text>
+        <line class="arvore-onda" x1="337.3" y1="30" x2="491.1" y2="30"/>
+        <text class="arvore-prof" x="553.4" y="20">profundidade 3</text>
+        <!-- elos do pai ao filho; o do nó atual tem 4 px, os da rota 6 px -->
+        <path class="elo" d="M 123.8 52 C 143.1 52, 143.1 52, 162.4 52"/>
+        <path class="elo" d="M 123.8 52 C 143.1 52, 143.1 88, 162.4 88"/>
+        <path class="elo" d="M 291.2 52 C 311.2 52, 311.2 52, 331.3 52"/>
+        <path class="elo" d="M 292.7 88 C 312 88, 312 124, 331.3 124"/>
+        <path class="elo" d="M 461.1 52 C 504.2 52, 504.2 52, 547.4 52"/>
+        <path class="elo" d="M 461.1 52 C 504.2 52, 504.2 88, 547.4 88"/>
+        <path class="elo elo-atual" d="M 291.2 52 C 309.2 52, 309.2 88, 327.3 88"/>
+        <!-- nós: marca cheia = visitado, anel = na fila; caixa clara = atual -->
+        <circle class="no-marca-visitado" cx="8" cy="52" r="8"/>
+        <text class="no-rotulo" x="24" y="52" dominant-baseline="central">(A,∅,e6)</text>
+        <circle class="no-marca-visitado" cx="176.4" cy="52" r="8"/>
+        <text class="no-rotulo" x="192.4" y="52" dominant-baseline="central">(B,∅,e5)</text>
+        <circle class="no-marca-visitado" cx="176.4" cy="88" r="8"/>
+        <text class="no-rotulo" x="192.4" y="88" dominant-baseline="central">(C,∅,e5)</text>
+        <circle class="no-marca-visitado" cx="345.3" cy="52" r="8"/>
+        <text class="no-rotulo" x="361.3" y="52" dominant-baseline="central">(A,∅,e4)</text>
+        <rect class="no-caixa-atual" x="329.3" y="72" width="179.5" height="32" rx="8"/>
+        <circle class="no-marca-visitado" cx="345.3" cy="88" r="8"/>
+        <text class="no-rotulo" x="361.3" y="88" dominant-baseline="central">(D,{AUT},e4)</text>
+        <circle class="no-marca-fila" cx="345.3" cy="124" r="6.5"/>
+        <text class="no-rotulo" x="361.3" y="124" dominant-baseline="central">(E,{SEQ},e4)</text>
+        <circle class="no-marca-fila" cx="561.4" cy="52" r="6.5"/>
+        <text class="no-rotulo" x="577.4" y="52" dominant-baseline="central">(B,∅,e3)</text>
+        <circle class="no-marca-fila" cx="561.4" cy="88" r="6.5"/>
+        <text class="no-rotulo" x="577.4" y="88" dominant-baseline="central">(C,∅,e3)</text>
+      </svg>
+      <figcaption class="resolver-arvore-legenda"><span class="sobretitulo">Árvore de busca</span><span class="nota">cada nó é um estado: <span class="tupla">(posição, pistas, energia)</span></span></figcaption>
+    </figure>
+  </section>
+
+  <footer class="rodape resolver-rodape">
+    <figure class="sequencia-grupo">
+      <figcaption class="colchete"><b>visitados</b>, na ordem; embaixo, o passo em que cada um entrou na fila</figcaption>
+      <ol class="sequencia-itens">
+        <li class="item item-visitado"><span class="item-estado">(A,∅,e6)</span><span class="item-passo">1</span></li>
+        <li class="item item-visitado"><span class="item-estado">(B,∅,e5)</span><span class="item-passo">4</span></li>
+        <li class="item item-visitado"><span class="item-estado">(C,∅,e5)</span><span class="item-passo">5</span></li>
+        <li class="item item-visitado"><span class="item-estado">(A,∅,e4)</span><span class="item-passo">8</span></li>
+        <li class="item item-visitado item-atual" aria-current="step"><span class="item-estado">(D,{AUT},e4)</span><span class="item-passo">9</span></li>
+      </ol>
+    </figure>
+    <div class="resolver-fila-linha">
+      <figure class="sequencia-grupo">
+        <figcaption class="colchete"><b>fila</b>: entra pelo fim, sai pela frente</figcaption>
+        <div class="resolver-fila">
+          <span class="ponteiro">frente →</span>
+          <ol class="sequencia-itens">
+            <li class="item item-fila"><span class="item-estado">(E,{SEQ},e4)</span><span class="item-passo">14</span></li>
+            <li class="item item-fila"><span class="item-estado">(B,∅,e3)</span><span class="item-passo">17</span></li>
+            <li class="item item-fila"><span class="item-estado">(C,∅,e3)</span><span class="item-passo">18</span></li>
+          </ol>
+          <span class="ponteiro">← fim</span>
+        </div>
+      </figure>
+      <div class="resolver-duplicados">
+        <p class="placar-menor"><span class="placar-menor-numero">2</span><span class="placar-legenda">duplicados</span></p>
+        <p class="nota"><span class="estado">(A,∅,e4)</span> e <span class="estado">(D,{AUT},e4)</span> já estavam na AVL</p>
+      </div>
+    </div>
+    <div class="resolver-progresso">
+      <span class="passo-contador">passo 19 de 46</span>
+      <div class="regua" role="img" aria-label="passo 19 de 46">
+        <ol class="regua-marcas">
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita regua-marca-maior"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita regua-marca-maior"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita regua-marca-maior"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-marca-feita"></li>
+          <li class="regua-marca regua-cursor"></li>
+          <li class="regua-marca regua-marca-maior"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca regua-marca-maior"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca regua-marca-maior"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca regua-marca-maior"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca regua-marca-maior"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca"></li>
+          <li class="regua-marca regua-marca-maior"></li>
+          <li class="regua-marca"></li>
+        </ol>
+      </div>
+      <span class="execucao">eventos da API · pausado</span>
+    </div>
+    <div class="controles">
+      <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="Space"><span class="icone icone-reproduzir" aria-hidden="true"></span>Reproduzir</button><kbd class="tecla">Espaço</kbd></span>
+      <span class="controle"><button class="botao botao-texto resolver-avancar" type="button" aria-keyshortcuts="ArrowRight"><span class="icone icone-seta" aria-hidden="true"></span>Avançar</button><kbd class="tecla">→</kbd></span>
+      <span class="controle"><button class="botao botao-texto resolver-fim" type="button" aria-keyshortcuts="End"><span class="icone icone-fim" aria-hidden="true"></span>Pular para o fim</button><kbd class="tecla">End</kbd></span>
+      <fieldset class="velocidade">
+        <legend class="so-leitor">Velocidade</legend>
+        <span class="velocidade-rotulo" aria-hidden="true"><span class="icone icone-ajuste"></span>Velocidade</span>
+        <button class="opcao" type="button" aria-pressed="false">0,5×</button>
+        <button class="opcao" type="button" aria-pressed="true">1×</button>
+        <button class="opcao" type="button" aria-pressed="false">2×</button>
+        <button class="opcao" type="button" aria-pressed="false">4×</button>
+      </fieldset>
+    </div>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">Passo 19 de 46: visitar (D,{AUT},e4). 8 descobertos, 5 visitados, 4 expandidos, 2 duplicados.</p>
+</main>
+</body>
+</html>

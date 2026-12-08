@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 1, comparar algoritmos</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g1-fase1.css">
+</head>
+<body>
+<!-- Captura 4 (capturas-28.md): fase1-comparar.
+     Rota reproduzível: #/fase/1?jogadas=criterio:zona.secao.timestamp,comparar&movimento=0
+     Estado exato: depois de ESCOLHER_CRITERIO ["zona","secao","timestamp"] e COMPARAR_ALGORITMOS
+     (ACEITO), sem algoritmo escolhido. estado.vetor continua na ordem de T-REGV-05 (comparar não
+     muda o vetor nem ultima_ordenacao; T06 no plano do núcleo); ultima_comparacao = bubble 63 e 99,
+     merge 27 e 88, quick 54 e 95 (T-ORD-09, design §5.5, identidade §9.2); historico []; selos [].
+     Saídas: ORDENAR recusada ("escolha o algoritmo antes de ordenar"), VALIDAR recusada,
+     COMPARAR_ALGORITMOS livre.
+     Último quadro das três raias, que reproduziram ao mesmo tempo os eventos de cada `raia` sobre a
+     ordem inicial: cada raia termina no vetor VR-0072, VR-0052, VR-0090, VR-0007, VR-0033, VR-0026, VR-0038, VR-0061, VR-0014, VR-0019, VR-0045, VR-0081
+     (ordem de T-ORD-03: com a chave de auditoria não há empate, então os três dão a mesma ordem;
+     é o resultado de refazer os `mover` de cada raia, T-WEB-02). Placar de cada raia a 44 px
+     (AD-012), lido de estado.ultima_comparacao, nunca da contagem dos eventos (plano, L17).
+     Números: refeitos no rascunho do grupo e conferidos no oráculo.
+     Regras de desenho (valem para a tela de T17):
+     - Grade: lateral de 5 colunas e palco de 7 (.lateral-5 + .palco-7) nas quatro telas da fase,
+       porque a manchete do fecho, "Selo 1 recuperado: Arquivo", não cabe em 2 linhas de 552 px e o
+       vetor não muda de lugar entre uma jogada e outra.
+     - Faixa: sobretítulo da fase, selos de `selos` (ponto cheio = ganho), cadeado do Cofre e os
+       comandos Esc, ? e P como botões.
+     - Escolhas: as abas de "Critério" sublinham a opção pronta igual a `estado.criterio`
+       (["zona"], ["zona","secao"], ["zona","secao","timestamp"]); um critério montado sublinha
+       "montar…" sem trocar o texto da aba, e a ordem dos campos aparece na linha do Estado; nulo =
+       nenhuma aba sublinhada. "montar…" liga o modo em que os rótulos do cabeçalho viram botões
+       (clicados na ordem de prioridade) e aparece "Confirmar" (plano, critério 127). As abas de
+       "Algoritmo" sublinham `estado.algoritmo`. Cada aba leva o próprio texto em `data-rotulo` e
+       reserva a largura dele em 700, então nenhuma aba e nenhum grupo mudam de lugar quando a
+       escolha muda (com os campos escritos em "montar…", os dois grupos não caberiam em 984 px).
+     - Cabeçalho do vetor: os campos de `estado.criterio` ficam em 600 e tinta.
+     - Vetor: um cartão por posição de `estado.vetor`, de cima para baixo, com "v[i]" à esquerda e a
+       faixa da zona (01 vermilhão, 02 verde-petróleo, 03 ameixa); a zona está escrita na linha.
+     - Lateral: manchete; feedback da última resposta (`resultado` com ícone e rótulo; o motivo da
+       recusa no callout "Por que foi recusado"; o `aviso` em corpo); os controles de passo quando
+       a última resposta é de ORDENAR ou de COMPARAR_ALGORITMOS (regra abaixo); placar de
+       `estado.ultima_ordenacao` (comparações e movimentações a 128 px; nada quando nulo);
+       "próximo passo:" com o `motivo` da saída ORDENAR quando ela vem recusada por falta de
+       escolha; no pé, preso ao fim da lateral, Estado (semente, critério e algoritmo, numa linha
+       só; `concluida` não ganha linha aqui, vai para a nota do rodapé) e Últimas ações
+       (`estado.historico`, do topo para a base, até cinco, com "← topo" na primeira; cada item é
+       a ação empilhada com os parâmetros dela, "Ordenar" ou "Reembaralhar · semente 2027",
+       porque só ORDENAR e REEMBARALHAR entram no histórico; vazio = "nenhuma ação ainda"). Com
+       nenhuma ou uma ação no histórico o pé começa em y 766, como nas quatro capturas; cada ação
+       a mais o sobe 32,8 px, e com as cinco da L26 ele começaria em y 634. Pendência para T17:
+       acima de y 634 não cabem o feedback de BLOQUEADO (até y 741), o de ORDENAR com os controles
+       (até y 736), o de COMPARAR (até y 687) nem o de OBJETIVO (até y 650); nesta composição
+       cabem 1, 1, 3 e 4 ações, respectivamente.
+     - Controles de passo (identidade §8.4): o rodapé já leva as seis ações da fase, então os
+       controles do rodapé do Resolver vêm para a lateral, logo depois do `resultado`, com os
+       mesmos componentes: "passo N de M" com o selo de execução (cheio enquanto reproduz, vazado
+       no último quadro); "Pausar" (Espaço) enquanto reproduz, "Reproduzir" (Espaço) parado e
+       "Reproduzir do início" (Espaço) no último quadro, cheio em tinta, ao lado de "Avançar" (→);
+       "Pular para o fim" (End) ao lado de "Velocidade" 0,5×, 1×, 2× e 4× (1× ao abrir). Avançar
+       e Pular para o fim ficam inativos no último quadro. M = número de passos: um por evento da
+       resposta ou, acima de 120 eventos, um por grupo de ⌈eventos ÷ 120⌉ eventos seguidos (plano,
+       critério 210). ORDENAR com a chave de auditoria sobre o vetor inicial dá 27 + 88 = 115
+       eventos com o Merge ("passo k de 115"), 162 com o Bubble (81 passos de 2) e 149 com o Quick
+       (75 passos de 2), um `comparar` por comparação e um `mover` por movimentação. Em ORDENAR os
+       controles ficam entre o resultado e o placar de 128 px, que conta junto; com a manchete em
+       2 linhas e uma ação no histórico a lateral fecha em y 736, acima do pé em y 766. Somem na
+       próxima resposta sem eventos de algoritmo (escolhas, VALIDAR, desfazer, REEMBARALHAR) e no
+       modo projetor, com o resto da lateral (critério 36); as teclas valem sempre.
+     - Rodapé: Desfazer (U), Reiniciar (R) e Reembaralhar… (S) sob a lateral; Ordenar (O),
+       Validar (V) e Comparar algoritmos (C) sob o palco. Ordenar fica cheio em tinta só quando a
+       saída ORDENAR vem com `ok` verdadeiro; as demais ações ficam só texto. Antes do OBJETIVO,
+       toda ação tem o desenho de ativa, recusada ou não, e continua apertável: a recusa vem do
+       domínio, com o motivo, no feedback (REQ-GER-04), e o desenho de Validar não entrega se a
+       ordem está certa. Depois do OBJETIVO (`concluida`), toda jogada e o desfazer são recusados
+       (AD-014): Desfazer, Reembaralhar…, Ordenar, Validar, Comparar algoritmos e as abas levam
+       aria-disabled="true" (texto em --ink-2 e peso 400, tecla de fio claro) e aria-describedby
+       para a nota na ponta direita do rodapé, que escreve o `motivo` das saídas recusadas ("fase
+       concluída"; o literal não pode estar no JS, plano, critério 26); Reiniciar (R) continua
+       ativo. Desfazer, Reembaralhar… e as abas não estão em `saidas` (só ORDENAR, VALIDAR e
+       COMPARAR_ALGORITMOS; núcleo, critério 197): a tela os marca por `estado.concluida`. A tecla
+       S de Reembaralhar… atende ao critério 40 (atalho escrito ao lado de todo botão) e espera um
+       AD que a ponha na L24 do plano.
+     - Modo projetor (P; plano, critério 36): a lateral fica só com a manchete e o placar; o resto
+       da lateral leva .projetor-oculto.
+     - Nenhum azul no último quadro: o contorno azul (`cartao-comparado`) só existe durante a
+       reprodução, a cada evento `comparar`.
+     - Comparar: o palco troca o vetor pelas três raias até a próxima ação; cada raia mostra o nome,
+       o placar de 44 px e o vetor em mini-cartões (faixa da zona, registro, zona, seção e
+       horário; o horário mostra o que ordena os pares de mesma zona e seção, como VR-0072 e
+       VR-0052). Durante a reprodução os pares comparados ganham contorno azul e os placares contam
+       junto; no fim, o selo de execução fica vazado.
+     - Passo da comparação: as três raias andam juntas, um evento de cada raia por passo (a que
+       acaba fica parada). M sai da raia mais longa, a do Bubble, com 63 + 99 = 162 eventos (um
+       `comparar` por comparação e um `mover` por movimentação, T-WEB-02); acima de 120, o
+       critério 210 agrupa ⌈162 ÷ 120⌉ = 2 eventos de cada raia por passo, e M = ⌈162 ÷ 2⌉ = 81:
+       "passo 81 de 81". O Merge (27 + 88 = 115 eventos) para no passo 58 e o Quick (54 + 95 =
+       149) no 75. O critério 210 fala de uma resposta só; esta leitura por raia espera um AD.
+     - Vetor final de cada raia: não está no `estado` (comparar não muda `estado.vetor`, e
+       `ultima_comparacao` só traz algoritmo, comparações, movimentações e tempo). T17 o tira dos
+       eventos, refazendo os `mover` de cada `raia` sobre `estado.vetor` na ordem em que chegam,
+       com `aux`, `tmp` e `pivo` (T-WEB-02 confere que isso dá o vetor do domínio), como o
+       Resolver tira dos eventos o passo em que cada estado entrou na fila (L6); com
+       `movimento=0` a tela pede os eventos do mesmo jeito e desenha só o último quadro. Se o
+       último quadro tiver de vir só do `estado` (identidade §8.3), um AD acrescenta o `vetor` de
+       cada algoritmo a `estado.ultima_comparacao`. Com um critério que empata (só "zona"), as
+       raias podem terminar em ordens diferentes; por isso o vetor é de cada raia. -->
+<main class="palco tela-fase tela-f1" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 1 · O Arquivo Embaralhado</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 0 de 5. Cofre fechado."><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">0 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral lateral-5 f1-lateral" aria-label="Resultado da comparação e estado">
+    <h1 class="manchete" id="manchete">Mesma entrada, três custos.</h1>
+    <p class="lede f1-lede projetor-oculto">Bubble, Merge e Quick ordenaram cópias do vetor atual. O vetor do jogo não mudou.</p>
+    <p class="resultado f1-resultado projetor-oculto"><span class="icone icone-check" aria-hidden="true"></span><span class="resultado-rotulo">ACEITO</span></p>
+    <div class="f1-reproducao projetor-oculto">
+      <div class="f1-progresso"><span class="passo-contador">passo 81 de 81</span><span class="execucao execucao-final">eventos da API · resultado final</span></div>
+      <div class="controles">
+        <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="Space"><span class="icone icone-reproduzir" aria-hidden="true"></span>Reproduzir do início</button><kbd class="tecla">Espaço</kbd></span>
+        <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="ArrowRight" disabled><span class="icone icone-seta" aria-hidden="true"></span>Avançar</button><kbd class="tecla">→</kbd></span>
+      </div>
+      <div class="controles">
+        <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="End" disabled><span class="icone icone-fim" aria-hidden="true"></span>Pular para o fim</button><kbd class="tecla">End</kbd></span>
+        <fieldset class="velocidade">
+          <legend class="so-leitor">Velocidade</legend>
+          <span class="velocidade-rotulo" aria-hidden="true">Velocidade</span>
+          <button class="opcao" type="button" aria-pressed="false">0,5×</button>
+          <button class="opcao" type="button" aria-pressed="true">1×</button>
+          <button class="opcao" type="button" aria-pressed="false">2×</button>
+          <button class="opcao" type="button" aria-pressed="false">4×</button>
+        </fieldset>
+      </div>
+    </div>
+    <p class="proximo-passo projetor-oculto"><span class="icone icone-seta" aria-hidden="true"></span>próximo passo: escolha o algoritmo antes de ordenar</p>
+    <div class="f1-pe projetor-oculto">
+      <dl class="decodificado">
+        <dt class="sobretitulo">Estado</dt>
+        <dd class="decodificado-linha">semente 2026 · critério zona, seção, horário · algoritmo nenhum</dd>
+      </dl>
+      <section class="f1-bloco" aria-labelledby="titulo-historico">
+        <h2 class="sobretitulo" id="titulo-historico">Últimas ações</h2>
+        <p class="nota f1-historico-vazio">nenhuma ação ainda</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="palco-principal palco-7 f1-palco" aria-label="Comparar algoritmos: três raias sobre o mesmo vetor">
+    <div class="f1-escolhas">
+      <div class="f1-escolha">
+        <p class="sobretitulo" id="rotulo-criterio">Critério</p>
+        <div class="abas" role="tablist" aria-labelledby="rotulo-criterio">
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="zona">zona</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="zona, seção">zona, seção</button>
+          <button class="aba" type="button" role="tab" aria-selected="true" data-rotulo="zona, seção, horário">zona, seção, horário</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="montar…">montar…</button>
+        </div>
+      </div>
+      <div class="f1-escolha">
+        <p class="sobretitulo" id="rotulo-algoritmo">Algoritmo</p>
+        <div class="abas" role="tablist" aria-labelledby="rotulo-algoritmo">
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="Bubble">Bubble</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="Merge">Merge</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="Quick">Quick</button>
+        </div>
+      </div>
+    </div>
+    <div class="f1-raias" role="group" aria-label="Três raias: Bubble, Merge e Quick ordenaram cópias do mesmo vetor">
+      <section class="f1-raia" aria-labelledby="raia-bubble">
+        <h2 class="f1-raia-nome" id="raia-bubble">Bubble</h2>
+        <div class="f1-raia-placar">
+          <p class="placar-menor"><span class="placar-menor-numero">63</span><span class="placar-legenda">comparações</span></p>
+          <p class="placar-menor"><span class="placar-menor-numero">99</span><span class="placar-legenda">movimentações</span></p>
+        </div>
+        <div class="f1-raia-cabecalho" aria-hidden="true"><span class="f1-rc-registro">registro</span><span class="f1-rc-zona f1-no-criterio">zona</span><span class="f1-rc-secao f1-no-criterio">seção</span><span class="f1-rc-horario f1-no-criterio">horário</span></div>
+        <ol class="f1-raia-vetor" aria-label="Vetor final do Bubble">
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0072, zona 01, seção 009, horário 17:05:10"><span class="cartao-id">VR-0072</span><span class="f1-valor">01</span><span class="f1-valor">009</span><span class="f1-valor">17:05:10</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0052, zona 01, seção 009, horário 17:58:30"><span class="cartao-id">VR-0052</span><span class="f1-valor">01</span><span class="f1-valor">009</span><span class="f1-valor">17:58:30</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0090, zona 01, seção 014, horário 17:20:45"><span class="cartao-id">VR-0090</span><span class="f1-valor">01</span><span class="f1-valor">014</span><span class="f1-valor">17:20:45</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0007, zona 01, seção 014, horário 18:42:10"><span class="cartao-id">VR-0007</span><span class="f1-valor">01</span><span class="f1-valor">014</span><span class="f1-valor">18:42:10</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0033, zona 02, seção 009, horário 17:15:00"><span class="cartao-id">VR-0033</span><span class="f1-valor">02</span><span class="f1-valor">009</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0026, zona 02, seção 009, horário 18:30:00"><span class="cartao-id">VR-0026</span><span class="f1-valor">02</span><span class="f1-valor">009</span><span class="f1-valor">18:30:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0038, zona 02, seção 014, horário 17:15:00"><span class="cartao-id">VR-0038</span><span class="f1-valor">02</span><span class="f1-valor">014</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0061, zona 02, seção 014, horário 18:05:00"><span class="cartao-id">VR-0061</span><span class="f1-valor">02</span><span class="f1-valor">014</span><span class="f1-valor">18:05:00</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0014, zona 03, seção 009, horário 17:15:00"><span class="cartao-id">VR-0014</span><span class="f1-valor">03</span><span class="f1-valor">009</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0019, zona 03, seção 009, horário 18:42:10"><span class="cartao-id">VR-0019</span><span class="f1-valor">03</span><span class="f1-valor">009</span><span class="f1-valor">18:42:10</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0045, zona 03, seção 014, horário 17:40:20"><span class="cartao-id">VR-0045</span><span class="f1-valor">03</span><span class="f1-valor">014</span><span class="f1-valor">17:40:20</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0081, zona 03, seção 014, horário 18:42:10"><span class="cartao-id">VR-0081</span><span class="f1-valor">03</span><span class="f1-valor">014</span><span class="f1-valor">18:42:10</span></li>
+        </ol>
+      </section>
+      <section class="f1-raia" aria-labelledby="raia-merge">
+        <h2 class="f1-raia-nome" id="raia-merge">Merge</h2>
+        <div class="f1-raia-placar">
+          <p class="placar-menor"><span class="placar-menor-numero">27</span><span class="placar-legenda">comparações</span></p>
+          <p class="placar-menor"><span class="placar-menor-numero">88</span><span class="placar-legenda">movimentações</span></p>
+        </div>
+        <div class="f1-raia-cabecalho" aria-hidden="true"><span class="f1-rc-registro">registro</span><span class="f1-rc-zona f1-no-criterio">zona</span><span class="f1-rc-secao f1-no-criterio">seção</span><span class="f1-rc-horario f1-no-criterio">horário</span></div>
+        <ol class="f1-raia-vetor" aria-label="Vetor final do Merge">
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0072, zona 01, seção 009, horário 17:05:10"><span class="cartao-id">VR-0072</span><span class="f1-valor">01</span><span class="f1-valor">009</span><span class="f1-valor">17:05:10</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0052, zona 01, seção 009, horário 17:58:30"><span class="cartao-id">VR-0052</span><span class="f1-valor">01</span><span class="f1-valor">009</span><span class="f1-valor">17:58:30</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0090, zona 01, seção 014, horário 17:20:45"><span class="cartao-id">VR-0090</span><span class="f1-valor">01</span><span class="f1-valor">014</span><span class="f1-valor">17:20:45</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0007, zona 01, seção 014, horário 18:42:10"><span class="cartao-id">VR-0007</span><span class="f1-valor">01</span><span class="f1-valor">014</span><span class="f1-valor">18:42:10</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0033, zona 02, seção 009, horário 17:15:00"><span class="cartao-id">VR-0033</span><span class="f1-valor">02</span><span class="f1-valor">009</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0026, zona 02, seção 009, horário 18:30:00"><span class="cartao-id">VR-0026</span><span class="f1-valor">02</span><span class="f1-valor">009</span><span class="f1-valor">18:30:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0038, zona 02, seção 014, horário 17:15:00"><span class="cartao-id">VR-0038</span><span class="f1-valor">02</span><span class="f1-valor">014</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0061, zona 02, seção 014, horário 18:05:00"><span class="cartao-id">VR-0061</span><span class="f1-valor">02</span><span class="f1-valor">014</span><span class="f1-valor">18:05:00</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0014, zona 03, seção 009, horário 17:15:00"><span class="cartao-id">VR-0014</span><span class="f1-valor">03</span><span class="f1-valor">009</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0019, zona 03, seção 009, horário 18:42:10"><span class="cartao-id">VR-0019</span><span class="f1-valor">03</span><span class="f1-valor">009</span><span class="f1-valor">18:42:10</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0045, zona 03, seção 014, horário 17:40:20"><span class="cartao-id">VR-0045</span><span class="f1-valor">03</span><span class="f1-valor">014</span><span class="f1-valor">17:40:20</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0081, zona 03, seção 014, horário 18:42:10"><span class="cartao-id">VR-0081</span><span class="f1-valor">03</span><span class="f1-valor">014</span><span class="f1-valor">18:42:10</span></li>
+        </ol>
+      </section>
+      <section class="f1-raia" aria-labelledby="raia-quick">
+        <h2 class="f1-raia-nome" id="raia-quick">Quick</h2>
+        <div class="f1-raia-placar">
+          <p class="placar-menor"><span class="placar-menor-numero">54</span><span class="placar-legenda">comparações</span></p>
+          <p class="placar-menor"><span class="placar-menor-numero">95</span><span class="placar-legenda">movimentações</span></p>
+        </div>
+        <div class="f1-raia-cabecalho" aria-hidden="true"><span class="f1-rc-registro">registro</span><span class="f1-rc-zona f1-no-criterio">zona</span><span class="f1-rc-secao f1-no-criterio">seção</span><span class="f1-rc-horario f1-no-criterio">horário</span></div>
+        <ol class="f1-raia-vetor" aria-label="Vetor final do Quick">
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0072, zona 01, seção 009, horário 17:05:10"><span class="cartao-id">VR-0072</span><span class="f1-valor">01</span><span class="f1-valor">009</span><span class="f1-valor">17:05:10</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0052, zona 01, seção 009, horário 17:58:30"><span class="cartao-id">VR-0052</span><span class="f1-valor">01</span><span class="f1-valor">009</span><span class="f1-valor">17:58:30</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0090, zona 01, seção 014, horário 17:20:45"><span class="cartao-id">VR-0090</span><span class="f1-valor">01</span><span class="f1-valor">014</span><span class="f1-valor">17:20:45</span></li>
+            <li class="cartao cartao-zona-01 f1-mini" aria-label="VR-0007, zona 01, seção 014, horário 18:42:10"><span class="cartao-id">VR-0007</span><span class="f1-valor">01</span><span class="f1-valor">014</span><span class="f1-valor">18:42:10</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0033, zona 02, seção 009, horário 17:15:00"><span class="cartao-id">VR-0033</span><span class="f1-valor">02</span><span class="f1-valor">009</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0026, zona 02, seção 009, horário 18:30:00"><span class="cartao-id">VR-0026</span><span class="f1-valor">02</span><span class="f1-valor">009</span><span class="f1-valor">18:30:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0038, zona 02, seção 014, horário 17:15:00"><span class="cartao-id">VR-0038</span><span class="f1-valor">02</span><span class="f1-valor">014</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-02 f1-mini" aria-label="VR-0061, zona 02, seção 014, horário 18:05:00"><span class="cartao-id">VR-0061</span><span class="f1-valor">02</span><span class="f1-valor">014</span><span class="f1-valor">18:05:00</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0014, zona 03, seção 009, horário 17:15:00"><span class="cartao-id">VR-0014</span><span class="f1-valor">03</span><span class="f1-valor">009</span><span class="f1-valor">17:15:00</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0019, zona 03, seção 009, horário 18:42:10"><span class="cartao-id">VR-0019</span><span class="f1-valor">03</span><span class="f1-valor">009</span><span class="f1-valor">18:42:10</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0045, zona 03, seção 014, horário 17:40:20"><span class="cartao-id">VR-0045</span><span class="f1-valor">03</span><span class="f1-valor">014</span><span class="f1-valor">17:40:20</span></li>
+            <li class="cartao cartao-zona-03 f1-mini" aria-label="VR-0081, zona 03, seção 014, horário 18:42:10"><span class="cartao-id">VR-0081</span><span class="f1-valor">03</span><span class="f1-valor">014</span><span class="f1-valor">18:42:10</span></li>
+        </ol>
+      </section>
+    </div>
+  </section>
+
+  <footer class="rodape f1-rodape" aria-label="Ações da fase">
+    <div class="controles">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="U"><span class="icone icone-estorno" aria-hidden="true"></span>Desfazer</button><kbd class="tecla">U</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="R">Reiniciar</button><kbd class="tecla">R</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="S">Reembaralhar…</button><kbd class="tecla">S</kbd></span>
+    </div>
+    <div class="controles">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="O">Ordenar</button><kbd class="tecla">O</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="V"><span class="icone icone-check" aria-hidden="true"></span>Validar</button><kbd class="tecla">V</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="C"><span class="icone icone-grafico" aria-hidden="true"></span>Comparar algoritmos</button><kbd class="tecla">C</kbd></span>
+    </div>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">ACEITO: Bubble com 63 comparações e 99 movimentações; Merge com 27 e 88; Quick com 54 e 95.</p>
+</main>
+</body>
+</html>

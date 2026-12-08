@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 5, relatório consistente e selo 5</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g6-fase5-cofre.css">
+</head>
+<body>
+<!-- Captura 24 (capturas-28.md): fase5-consistente.
+     Rota reproduzível: #/fase/5?progresso=selos-1234&jogadas=lote:Ver%C3%ADdia-Centro,ordenar:merge:zona.secao.timestamp,guardar,aceitar,arquivar,aceitar,arquivar,retirar,aceitar,C,E,C,J,I,J,K,L,G,D,F&movimento=0
+     Estado exato: progresso selos-1234; Fase 5 iniciada; SELECIONAR "Verídia-Centro"; ORDENAR
+     merge com zona, secao, timestamp; GUARDAR, ACEITAR, ARQUIVAR, ACEITAR, ARQUIVAR, RETIRAR,
+     ACEITAR; MOVER C, E, C, J, I, J, K, L, G, D, F; tudo aceito (critérios 206 e 230; nucleo,
+     critério 400). Última resposta (D → F): ok true, resultado OBJETIVO, motivo "", eventos andar
+     D → F (energia 3), selo {i: 5} e cofre {aberto: true}; selos [1, 2, 3, 4, 5]. Estado: etapa
+     ENCERRADA; lote "Verídia-Centro"; ordenação merge por zona, secao, timestamp, com o vetor
+     ordenado; evidências E1…E6 = VR-0107, VR-0112, VR-0103, VR-0110, VR-0101, VR-0105; cadeia
+     [E2, E4, E1, E6] nos locais [J, I, K, L]; custódia com fila e pilha vazias, lista
+     [E2, E4, E1, E6] e arquivo [E3, E5]; rota em F com pistas AUT e SEQ, k 4, energia 3, chave
+     (5,3,123,4,3) e trilha C, E, C, J, I, J, K, L, G, D, F; relatório com os 7 itens ✓ e
+     consistente; concluida true.
+     Números de documento: E1…E6, a cadeia, os locais, o arquivo e os 12 registros (design §10.2
+     e §10.3; critério 230); 11 movimentos e E0 = 14 (design §10.4); os 7 itens e a ordem deles
+     (nucleo, critério 401). Números refeitos no rascunho do grupo, pelas regras do design §5.3,
+     §6.1, §7.3, §7.4 e §10.3, e conferidos no oráculo (run_s3.S3, mapa.validar_rota e dados.py),
+     sem diferença: a ordem de auditoria dos 12 registros (Merge estável; VR-0101 antes de VR-0106
+     no empate total, como o design §10.2 diz); a energia 3 = 14 − 11; a chave final (5,3,123,4,3):
+     índice de F na lista ordenada A…L = 5, pistas AUT e SEQ = 1 + 2 = 3, portas liberadas
+     AUT@DF, AUT@FH, SEQ@CG, SEQ@DG, SEQ@EG e SEQ@GL (bits 0, 1, 3, 4, 5 e 6 na ordem crescente
+     dos ids) = 123, k = 4 e energia 3.
+     Desenho das etapas feitas (além das regras abaixo):
+     - lote: o nome de estado.lote e o número de registros do vetor de estado.ordenacao;
+     - ordenação: o algoritmo e o critério da ação ORDENAR; o vetor de estado.ordenacao, uma linha
+       por registro (rótulo, id, zona/seção em texto), com o rótulo de estado.evidencias nas
+       linhas DIVERGENTE; embaixo, "E1…E6: DIVERGENTE";
+     - custódia: a lista de estado.custodia na vertical, com o elo de próximo e anterior entre dois
+       nós, o arquivo na ordem de entrada e "fila e pilha vazias";
+     - rota: o mapa S3 (mesma escala da prévia) com a trilha de estado.rota (o início na frente)
+       em cinza de 8 px sob os locais e a ficha no local atual (halo de raio 28, disco de 24, ícone
+       pessoa e a letra); embaixo, a trilha escrita, "<movimentos> movimentos · energia <e> de
+       <E0>", as pistas em texto, a cadeia com os locais e a chave de estado (o único texto mono);
+     - relatório: os itens de estado.relatorio.itens na ordem, com o ícone check (✓) ou recusa
+       (✗, em carmim), o nome e o motivo embaixo; o veredito com o ponto cheio do selo 5, preso
+       ao pé da caixa.
+     Os motivos dos itens ✓ são proposta deste grupo (textos/g6-fase5-cofre.md): o plano nucleo
+     (critério 401) diz "item ✓ tem motivo vazio", e o design §10.5 e a identidade §9.7 pedem
+     "cada item com ✓/✗ e motivo". Se o núcleo ficar com o motivo vazio, a linha do motivo some e
+     o resto não muda de lugar (o veredito fica preso embaixo).
+     Desenho da Fase 5 (regras para T17; composição no cabeçalho de css/g6-fase5-cofre.css):
+     - faixa: sobretítulo da fase, os cinco pontos de `selos`, o cadeado do Cofre e "<n> de 5
+       selos" (critério 38), e os comandos Esc, ? e P;
+     - cabeça: a manchete nas colunas 1 a 7; o momento nas colunas 8 a 12. Ao iniciar, a 1ª frase do
+       `aviso` vai para a manchete e o resto para o lede (como na Fase 2). Numa recusa, a manchete
+       da regra (textos/g6-fase5-cofre.md), BLOQUEADO, o callout "Por que foi recusado" com o
+       `motivo` literal e a narração. No fecho, "Selo 5 recuperado: <nome de nomes_selos>"
+       (critério 39), OBJETIVO, o anúncio do evento `cofre` e a narração;
+     - pipeline: as cinco etapas em linha, na ordem lote, ordenação, custódia, rota e relatório,
+       com setas de 36 px entre elas. A etapa de `estado.etapa` (relatório em ENCERRADA) tem
+       contorno de 3 px em tinta, `aria-current="step"`, a situação "etapa atual" ("fase
+       concluída" em ENCERRADA) e fica com a largura que sobra; as anteriores são feitas (ícone
+       check e o que produziram); as seguintes são pendentes (ícone e nome em --ink-2,
+       "aguardando <etapa anterior>" e o que a etapa faz, textos fixos);
+     - etapa de lote ativa: "Escolha o lote a auditar." e um botão por saída SELECIONAR, na ordem
+       de `estado.lotes`, com as teclas 1, 2…: cheio em tinta quando a saída tem `ok` e só texto
+       com `aria-disabled="true"` quando não; embaixo, "livre" ou o `motivo` da saída. A saída
+       igual à ação recusada na última resposta ganha o ícone recusa em carmim antes do motivo;
+     - etapa de rota (prévia, enquanto pendente): o mapa de GET /api/cenario/s3 com as
+       coordenadas de coordenadas/s3.json (x' = −13 + 0,32 x; y' = −13 + 0,32 y; caixa de 374 x
+       228 px), arestas de 2 px, locais de raio 15 com a letra em 20 px, sem trilha e sem ficha;
+     - rodapé: Desfazer (U) e Reiniciar (R), sempre ativos (sem histórico, a API responde "nada a
+       desfazer"; em ENCERRADA, "fase concluída"); à direita, o estado: a etapa e o lote;
+     - modo projetor (P): a cabeça fica só com a manchete e o resultado; lede e narração levam
+       .projetor-oculto;
+     - nenhum azul e nenhuma cor de dado: só a etapa ativa poderia ter cor (identidade §6), e a
+       escolha do lote e o relatório não usam; zonas e pistas das etapas feitas ficam em texto.
+     A região aria-live anuncia a abertura, cada resultado e o selo. -->
+<main class="palco tela-fase tela-f5" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 5 · A Auditoria Final</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 5 de 5. Cofre aberto."><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="icone icone-cadeado-aberto" aria-hidden="true"></span><span class="selos-texto">5 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="f5-cabeca" aria-label="Manchete">
+    <h1 class="manchete" id="manchete">Selo 5 recuperado: Auditoria</h1>
+  </section>
+
+  <section class="f5-momento" aria-label="Resultado da jogada">
+    <p class="resultado"><span class="icone icone-alvo" aria-hidden="true"></span><span class="resultado-rotulo">OBJETIVO</span></p>
+    <p class="f5-anuncio"><span class="icone icone-cadeado-aberto" aria-hidden="true"></span>Cofre de Verificação aberto</p>
+    <p class="corpo corpo-apoio projetor-oculto">A ficha chegou a F com a cadeia completa, e o relatório de encerramento conferiu a trilha item a item.</p>
+  </section>
+
+  <ol class="f5-pipeline" aria-label="Pipeline da auditoria: lote, ordenação, custódia, rota e relatório">
+    <li class="f5-etapa f5-etapa-lote f5-etapa-feita">
+      <div class="f5-etapa-cabeca"><span class="icone icone-check" aria-hidden="true"></span><h2 class="sobretitulo">Lote</h2><span class="so-leitor">, feita</span></div>
+      <div class="f5-bloco">
+        <p class="f5-valor">Verídia-Centro</p>
+        <p class="nota">12 registros</p>
+      </div>
+    </li>
+    <li class="f5-seta" aria-hidden="true"><span class="icone icone-seta"></span></li>
+    <li class="f5-etapa f5-etapa-ordenacao f5-etapa-feita">
+      <div class="f5-etapa-cabeca"><span class="icone icone-check" aria-hidden="true"></span><h2 class="sobretitulo">Ordenação</h2><span class="so-leitor">, feita</span></div>
+      <div class="f5-bloco">
+        <p class="f5-valor">Merge Sort</p>
+        <p class="nota">zona, seção, horário</p>
+      </div>
+      <ol class="f5-vetor" aria-label="Vetor na ordem de auditoria, 12 registros">
+          <li><span class="f5-vetor-rotulo"></span><span class="f5-vetor-id">VR-0109</span><span>01/011</span></li>
+          <li class="f5-vetor-ev"><span class="f5-vetor-rotulo">E1</span><span class="f5-vetor-id">VR-0107</span><span>01/011</span></li>
+          <li class="f5-vetor-ev"><span class="f5-vetor-rotulo">E2</span><span class="f5-vetor-id">VR-0112</span><span>01/012</span></li>
+          <li><span class="f5-vetor-rotulo"></span><span class="f5-vetor-id">VR-0102</span><span>01/012</span></li>
+          <li class="f5-vetor-ev"><span class="f5-vetor-rotulo">E3</span><span class="f5-vetor-id">VR-0103</span><span>01/013</span></li>
+          <li><span class="f5-vetor-rotulo"></span><span class="f5-vetor-id">VR-0111</span><span>02/021</span></li>
+          <li class="f5-vetor-ev"><span class="f5-vetor-rotulo">E4</span><span class="f5-vetor-id">VR-0110</span><span>02/021</span></li>
+          <li class="f5-vetor-ev"><span class="f5-vetor-rotulo">E5</span><span class="f5-vetor-id">VR-0101</span><span>02/022</span></li>
+          <li><span class="f5-vetor-rotulo"></span><span class="f5-vetor-id">VR-0106</span><span>02/022</span></li>
+          <li><span class="f5-vetor-rotulo"></span><span class="f5-vetor-id">VR-0104</span><span>03/031</span></li>
+          <li class="f5-vetor-ev"><span class="f5-vetor-rotulo">E6</span><span class="f5-vetor-id">VR-0105</span><span>03/031</span></li>
+          <li><span class="f5-vetor-rotulo"></span><span class="f5-vetor-id">VR-0108</span><span>03/032</span></li>
+      </ol>
+      <p class="nota">E1…E6: DIVERGENTE</p>
+    </li>
+    <li class="f5-seta" aria-hidden="true"><span class="icone icone-seta"></span></li>
+    <li class="f5-etapa f5-etapa-custodia f5-etapa-feita">
+      <div class="f5-etapa-cabeca"><span class="icone icone-check" aria-hidden="true"></span><h2 class="sobretitulo">Custódia</h2><span class="so-leitor">, feita</span></div>
+      <div class="f5-bloco f5-grupo">
+        <p class="f5-rotulo"><span class="icone icone-lista" aria-hidden="true"></span><span class="sobretitulo">Lista</span></p>
+        <ol class="f5-lista" aria-label="Lista de custódia, do início ao fim: E2, E4, E1, E6">
+          <li class="f5-no"><span class="icone icone-documento" aria-hidden="true"></span>E2</li>
+          <li aria-hidden="true"><svg class="f5-elo" viewBox="0 0 28 24" width="28" height="24" focusable="false"><path d="M9 3v18M4 16l5 5 5-5"/><path d="M19 21V3M14 8l5-5 5 5"/></svg></li>
+          <li class="f5-no"><span class="icone icone-documento" aria-hidden="true"></span>E4</li>
+          <li aria-hidden="true"><svg class="f5-elo" viewBox="0 0 28 24" width="28" height="24" focusable="false"><path d="M9 3v18M4 16l5 5 5-5"/><path d="M19 21V3M14 8l5-5 5 5"/></svg></li>
+          <li class="f5-no"><span class="icone icone-documento" aria-hidden="true"></span>E1</li>
+          <li aria-hidden="true"><svg class="f5-elo" viewBox="0 0 28 24" width="28" height="24" focusable="false"><path d="M9 3v18M4 16l5 5 5-5"/><path d="M19 21V3M14 8l5-5 5 5"/></svg></li>
+          <li class="f5-no"><span class="icone icone-documento" aria-hidden="true"></span>E6</li>
+        </ol>
+      </div>
+      <div class="f5-bloco f5-grupo">
+        <p class="f5-rotulo"><span class="icone icone-banco" aria-hidden="true"></span><span class="sobretitulo">Arquivo</span></p>
+        <ol class="f5-nos-linha" aria-label="Arquivo, na ordem de entrada: E3, E5">
+          <li class="f5-no">E3</li>
+          <li class="f5-no">E5</li>
+        </ol>
+      </div>
+      <p class="nota">fila e pilha vazias</p>
+    </li>
+    <li class="f5-seta" aria-hidden="true"><span class="icone icone-seta"></span></li>
+    <li class="f5-etapa f5-etapa-rota f5-etapa-feita">
+      <div class="f5-etapa-cabeca"><span class="icone icone-check" aria-hidden="true"></span><h2 class="sobretitulo">Rota</h2><span class="so-leitor">, feita</span></div>
+      <svg class="mapa f5-mapa" viewBox="0 0 374 228" width="374" height="228" role="img" aria-label="Mapa S3, 12 locais e 19 conexões. A trilha foi A, C, E, C, J, I, J, K, L, G, D, F, e a ficha está em F, o destino.">
+        <!-- conexões: uma linha por aresta, na ordem do cenário (coordenadas/s3.json; s = 0,32, ox = −13, oy = −13) -->
+        <line class="mapa-aresta" x1="19" y1="83" x2="163" y2="83"/>
+        <line class="mapa-aresta" x1="19" y1="83" x2="19" y2="211"/>
+        <line class="mapa-aresta" x1="19" y1="83" x2="163" y2="19"/>
+        <line class="mapa-aresta" x1="163" y1="83" x2="339" y2="211"/>
+        <line class="mapa-aresta" x1="19" y1="211" x2="115" y2="179"/>
+        <line class="mapa-aresta" x1="19" y1="211" x2="195" y2="211"/>
+        <line class="mapa-aresta" x1="339" y1="211" x2="195" y2="211"/>
+        <line class="mapa-aresta" x1="115" y1="179" x2="195" y2="211"/>
+        <line class="mapa-aresta" x1="339" y1="211" x2="339" y2="83"/>
+        <line class="mapa-aresta" x1="339" y1="83" x2="163" y2="19"/>
+        <line class="mapa-aresta" x1="19" y1="83" x2="115" y2="115"/>
+        <line class="mapa-aresta" x1="163" y1="83" x2="115" y2="115"/>
+        <line class="mapa-aresta" x1="115" y1="115" x2="67" y2="147"/>
+        <line class="mapa-aresta" x1="19" y1="211" x2="67" y2="147"/>
+        <line class="mapa-aresta" x1="67" y1="147" x2="195" y2="147"/>
+        <line class="mapa-aresta" x1="115" y1="179" x2="195" y2="147"/>
+        <line class="mapa-aresta" x1="195" y1="147" x2="243" y2="179"/>
+        <line class="mapa-aresta" x1="195" y1="211" x2="243" y2="179"/>
+        <line class="mapa-aresta" x1="163" y1="19" x2="243" y2="179"/>
+        <!-- trilha percorrida, de estado.rota.trilha com o início na frente: cinza de 8 px, sob os locais -->
+        <path class="mapa-trilha" d="M 19 83 L 19 211 L 115 179 L 19 211 L 67 147 L 115 115 L 67 147 L 195 147 L 243 179 L 195 211 L 339 211 L 339 83"/>
+        <!-- locais: disco branco com a letra; a ficha cobre o local onde está -->
+        <g class="vertice"><circle class="vertice-disco" cx="19" cy="83" r="15"/><text class="vertice-letra" x="19" y="83">A</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="163" cy="83" r="15"/><text class="vertice-letra" x="163" y="83">B</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="19" cy="211" r="15"/><text class="vertice-letra" x="19" y="211">C</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="339" cy="211" r="15"/><text class="vertice-letra" x="339" y="211">D</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="115" cy="179" r="15"/><text class="vertice-letra" x="115" y="179">E</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="339" cy="83" r="15"/><text class="vertice-letra" x="339" y="83">F</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="195" cy="211" r="15"/><text class="vertice-letra" x="195" y="211">G</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="163" cy="19" r="15"/><text class="vertice-letra" x="163" y="19">H</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="115" cy="115" r="15"/><text class="vertice-letra" x="115" y="115">I</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="67" cy="147" r="15"/><text class="vertice-letra" x="67" y="147">J</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="195" cy="147" r="15"/><text class="vertice-letra" x="195" y="147">K</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="243" cy="179" r="15"/><text class="vertice-letra" x="243" y="179">L</text></g>
+        <!-- ficha do jogador em F: tinta com halo branco, o ícone pessoa e a letra do local -->
+        <g class="ficha"><circle class="ficha-halo" cx="339" cy="83" r="28"/><circle class="ficha-disco" cx="339" cy="83" r="24"/><use class="svg-icone" href="icones/simbolos.svg#pessoa" x="331" y="64" width="16" height="16"/><text class="f5-ficha-letra" x="339" y="92">F</text></g>
+      </svg>
+      <div class="f5-bloco">
+        <p class="f5-valor">A-C-E-C-J-I-J-K-L-G-D-F</p>
+        <p class="nota">11 movimentos · energia 3 de 14</p>
+        <p class="nota">pistas AUT e SEQ</p>
+      </div>
+      <dl class="f5-cadeia">
+        <dt>cadeia</dt><dd>E2</dd><dd>E4</dd><dd>E1</dd><dd>E6</dd>
+        <dt>local</dt><dd>J</dd><dd>I</dd><dd>K</dd><dd>L</dd>
+      </dl>
+      <p class="nota">chave <span class="chave-estado">(5,3,123,4,3)</span></p>
+    </li>
+    <li class="f5-seta" aria-hidden="true"><span class="icone icone-seta"></span></li>
+    <li class="f5-etapa f5-etapa-relatorio f5-etapa-ativa" aria-current="step">
+      <div class="f5-etapa-cabeca"><span class="icone icone-escudo" aria-hidden="true"></span><h2 class="sobretitulo">Relatório</h2><span class="f5-etapa-situacao">fase concluída</span></div>
+      <ol class="f5-itens" aria-label="Relatório de encerramento, 7 itens">
+        <li class="f5-item"><span class="icone icone-check" aria-hidden="true"></span><span class="f5-item-nome"><span class="so-leitor">✓ </span>lote aceito</span><span class="f5-item-motivo">Verídia-Centro, sem id repetido</span></li>
+        <li class="f5-item"><span class="icone icone-check" aria-hidden="true"></span><span class="f5-item-nome"><span class="so-leitor">✓ </span>lote na ordem de auditoria e conservado</span><span class="f5-item-motivo">12 registros por zona, seção e horário</span></li>
+        <li class="f5-item"><span class="icone icone-check" aria-hidden="true"></span><span class="f5-item-nome"><span class="so-leitor">✓ </span>evidências derivadas = 6</span><span class="f5-item-motivo">E1 a E6, os registros DIVERGENTE</span></li>
+        <li class="f5-item"><span class="icone icone-check" aria-hidden="true"></span><span class="f5-item-nome"><span class="so-leitor">✓ </span>cadeia derivada pela regra</span><span class="f5-item-motivo">E2, E4, E1, E6: seções do mapa, por horário</span></li>
+        <li class="f5-item"><span class="icone icone-check" aria-hidden="true"></span><span class="f5-item-nome"><span class="so-leitor">✓ </span>confirmação de custódia</span><span class="f5-item-motivo">emitida nesta sessão para Verídia-Centro</span></li>
+        <li class="f5-item"><span class="icone icone-check" aria-hidden="true"></span><span class="f5-item-nome"><span class="so-leitor">✓ </span>lista de custódia = cadeia</span><span class="f5-item-motivo">E2 ⇄ E4 ⇄ E1 ⇄ E6</span></li>
+        <li class="f5-item"><span class="icone icone-check" aria-hidden="true"></span><span class="f5-item-nome"><span class="so-leitor">✓ </span>rota</span><span class="f5-item-motivo">refeita pelas regras: 11 movimentos</span></li>
+      </ol>
+      <p class="f5-veredito"><span class="selo selo-ganho" aria-hidden="true"></span><span class="f5-veredito-texto">consistente</span><span class="nota">os 7 itens conferem</span></p>
+    </li>
+  </ol>
+
+  <footer class="rodape f5-rodape" aria-label="Ações e estado da fase">
+    <div class="controles">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="U"><span class="icone icone-estorno" aria-hidden="true"></span>Desfazer</button><kbd class="tecla">U</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="R">Reiniciar</button><kbd class="tecla">R</kbd></span>
+    </div>
+    <dl class="f5-estado">
+      <dt class="sobretitulo">Estado</dt>
+      <dd class="decodificado-linha">etapa encerrada · lote Verídia-Centro · relatório consistente</dd>
+    </dl>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">OBJETIVO. Selo 5 recuperado: Auditoria. Cofre de Verificação aberto.</p>
+</main>
+</body>
+</html>

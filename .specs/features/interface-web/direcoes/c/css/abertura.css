@@ -1,0 +1,40 @@
+/* Direção C, tela de abertura: posições no palco de 1920 x 1080.
+   O fio sai do botão Jogar, atravessa os cinco selos e termina no cadeado do Cofre. */
+
+/* faixa do topo: sobretítulo à esquerda e teclas à direita, na mesma linha de base */
+.ab-topo {
+  position: absolute;
+  left: var(--c1);
+  top: 72px;
+  width: calc(var(--fim-grade) - var(--c1));
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.ab-teclas { display: flex; gap: 32px; }
+.ab-titulo { position: absolute; left: var(--c1); top: 124px; }
+.ab-titulo span { display: inline-block; }
+.ab-subtitulo { position: absolute; left: var(--c1); top: 348px; }
+.ab-manchete { position: absolute; left: var(--c1); top: 460px; white-space: nowrap; }
+
+/* menu do RF01: atalho escrito ao lado de cada opção */
+.menu { position: absolute; left: var(--c1); top: 628px; display: flex; flex-direction: column; gap: 8px; }
+.menu__item { display: flex; align-items: center; gap: 20px; }
+.menu__item--principal { margin-bottom: 8px; }
+.menu__tecla {
+  width: 28px;
+  font-size: var(--t-corpo);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.menu .botao { min-width: 240px; }
+.menu .botao--principal { min-height: 64px; justify-content: space-between; }
+.menu .botao--texto { padding: 0 24px; }
+.menu .botao--texto .menu__desc { font-weight: 400; color: var(--ink-2); font-size: var(--t-nota); }
+
+/* fio dos selos */
+.ab-selo { fill: var(--bg); stroke: var(--ink); stroke-width: var(--fio-destaque); }
+.ab-cadeado { color: var(--ink); }
+.ab-cadeado .icone-svg { stroke-width: var(--fio-destaque); }
+.ab-nota { position: absolute; left: var(--c4); top: 812px; width: 900px; }

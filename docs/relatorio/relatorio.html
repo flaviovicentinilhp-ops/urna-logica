@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Urna Lógica — relatório técnico</title>
+<style>
+@page { size: A4; margin: 15mm 15mm 16mm 15mm;
+  @bottom-center { content: counter(page); font: 8pt Helvetica, Arial, sans-serif; color: #666; } }
+@page :first { @bottom-center { content: ""; } }
+* { box-sizing: border-box; }
+body { margin: 0; color: #141414; font: 9.8pt/1.38 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media screen { body { max-width: 180mm; margin: 0 auto; padding: 8mm; } }
+h1 { font-size: 13.5pt; border-bottom: 1.5pt solid #141414; padding-bottom: 2pt; margin: 13pt 0 6pt;
+  break-after: avoid; }
+h2 { font-size: 10.8pt; margin: 8pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 5pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 14pt; }
+li { margin-bottom: 1.5pt; }
+table { width: 100%; border-collapse: collapse; font-size: 8.3pt; line-height: 1.28; margin: 3pt 0 7pt; }
+th { text-align: left; background: #eef0f3; border-bottom: 1pt solid #141414; vertical-align: bottom; }
+th, td { padding: 2pt 3.5pt; }
+td { border-bottom: .5pt solid #d9d9d9; vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+tr.grupo td { border-top: 1pt solid #888; }
+table.inteira { break-inside: avoid; }
+table.fino { font-size: 7.7pt; }
+table.fino th, table.fino td { padding: 1.6pt 2.4pt; }
+td.sep, th.sep { border-left: .8pt solid #999; }
+code { font: 8.4pt Menlo, "SF Mono", Consolas, monospace; background: #f3f4f6; padding: 0 1.5pt; }
+pre { font: 8pt/1.35 Menlo, "SF Mono", Consolas, monospace; background: #f3f4f6; padding: 4pt 6pt;
+  margin: 2pt 0 7pt; white-space: pre-wrap; break-inside: avoid; }
+figure { margin: 4pt 0 8pt; break-inside: avoid; }
+figcaption { font-size: 8.2pt; color: #555; margin-top: 2pt; }
+figure.tela { margin: 3pt auto 7pt; width: 128mm; }
+figure.tela img { display: block; width: 100%; border: .6pt solid #bbb; border-radius: 3pt; }
+.aviso { border-left: 2.5pt solid #1f5fbf; background: #f2f6fd; padding: 4pt 7pt; margin: 4pt 0 7pt;
+  break-inside: avoid; }
+.completar { background: #fff3c4; padding: 0 2pt; font-style: italic; }
+.capa { height: 262mm; display: flex; flex-direction: column; justify-content: center;
+  break-after: page; }
+.capa .titulo { font-size: 40pt; font-weight: 700; letter-spacing: -.5pt; line-height: 1.1; }
+.capa .sub { font-size: 14pt; margin-top: 8pt; color: #333; }
+.capa .barra { width: 46mm; height: 4pt; background: #1f5fbf; margin: 18pt 0; }
+.capa .dados { font-size: 12pt; line-height: 1.7; }
+.capa .nota { margin-top: 40pt; font-size: 9.5pt; color: #555; max-width: 125mm; }
+.mapas { display: flex; align-items: center; justify-content: space-between; gap: 8pt; }
+.mapas div { text-align: center; font-size: 8pt; color: #555; }
+svg { max-width: 100%; height: auto; overflow: visible; }
+svg.mapa { height: auto; width: auto; max-width: 100%; }
+svg.mapa .aresta { stroke: #333; stroke-width: 5; fill: none; }
+svg.mapa .porta { stroke: #1f5fbf; stroke-width: 5; stroke-dasharray: 14 9; fill: none; }
+svg.mapa .etiqueta { fill: #fff; stroke: #1f5fbf; stroke-width: 2; }
+svg.mapa .req { fill: #1f5fbf; font-size: 27px; text-anchor: middle; }
+svg.mapa circle.no { fill: #fff; stroke: #141414; stroke-width: 4; }
+svg.mapa circle.inicio { fill: #141414; stroke: #141414; stroke-width: 4; }
+svg.mapa circle.destino { fill: #1f5fbf; stroke: #1f5fbf; stroke-width: 4; }
+svg.mapa text.letra { font-size: 38px; font-weight: 700; text-anchor: middle; fill: #141414; }
+svg.mapa text.letra.inicio, svg.mapa text.letra.destino { fill: #fff; }
+svg.mapa .extra { font-size: 30px; font-weight: 700; fill: #141414; stroke: #fff; stroke-width: 7px;
+  paint-order: stroke; stroke-linejoin: round; }
+svg.avl .aresta-fina { stroke: #555; stroke-width: 1.2; }
+svg.avl circle.no { fill: #fff; stroke: #141414; stroke-width: 1.3; }
+svg.avl circle.alvo { fill: #dce8fb; stroke: #1f5fbf; stroke-width: 2.2; }
+svg.avl text.k { font-size: 11px; text-anchor: middle; }
+svg.avl text.fb { font-size: 9px; fill: #666; text-anchor: middle; }
+svg.avl text.fb.ruim { fill: #b00020; font-weight: 700; }
+svg.busca .ramo { stroke: #999; stroke-width: 1; }
+svg.busca .ramo.caminho { stroke: #1f5fbf; stroke-width: 2.4; }
+svg.busca rect.caixa { fill: #fff; stroke: #333; stroke-width: 1; }
+svg.busca rect.caixa.fila { fill: #f0f0f0; stroke-dasharray: 3 2; }
+svg.busca rect.caixa.caminho { stroke: #1f5fbf; stroke-width: 2.4; }
+svg.busca text.l1 { font-size: 9.5px; text-anchor: middle; }
+svg.busca text.l2 { font-size: 8.5px; text-anchor: middle; fill: #555; }
+.grade2 { display: flex; gap: 6pt; break-inside: avoid; }
+.rotacao { flex: 1 1 0; border: .6pt solid #ccc; border-radius: 4pt; padding: 3pt 5pt; margin-bottom: 5pt;
+  break-inside: avoid; }
+.rotacao .titulo { font-size: 8.2pt; margin-bottom: 2pt; }
+.passos { display: flex; align-items: flex-end; justify-content: center; gap: 4pt; }
+.passo { text-align: center; }
+.passo span { display: block; font-size: 7.4pt; color: #666; }
+.seta { align-self: center; font-size: 13pt; color: #1f5fbf; }
+.arvores { display: flex; justify-content: space-between; align-items: flex-start; gap: 6pt; }
+.arvores span { display: block; font-size: 8pt; text-align: center; color: #555; margin-top: 2pt; }
+</style>
+</head>
+<body>
+
+<section class="capa">
+  <div class="titulo">Urna Lógica</div>
+  <div class="sub">Relatório técnico do Exercício-Programa</div>
+  <div class="barra"></div>
+  <div class="dados">
+    Estruturas de Dados e Análise de Algoritmos<br>
+    Dezembro de 2026
+  </div>
+  <div class="nota">Jogo educacional em Python, só com a biblioteca padrão, jogado no navegador
+  (servidor local) ou no terminal.
+  A cidade, os registros, os locais e os nomes são inventados. Este relatório foi redigido com apoio
+  de IA generativa (seção 9).</div>
+</section>
+
+<h1>1. Resumo do jogo e objetivo</h1>
+<p><b>Urna Lógica</b> é um jogo de auditoria sobre uma eleição fictícia na cidade de Verídia. O
+arquivo de uma urna chegou embaralhado e há seções que divergem. O jogador ordena os registros,
+move as evidências sem quebrar a ordem de chegada, reconstrói a trilha entre os locais, organiza a
+memória dos estados já visitados e, no fim, refaz a auditoria inteira. Cada uma das cinco fases dá
+um selo: com os selos 1 a 4 abre a Auditoria Final e com os cinco abre o Cofre de Verificação.</p>
+<p>O objetivo didático é que cada fase só se resolva usando de fato um tópico da disciplina, com
+estruturas escritas no projeto: vetor de registros com Bubble, Merge e Quick Sort; fila, pilha e
+lista duplamente ligada; grafo com BFS e DFS; árvore AVL; e a integração com um solver que obedece
+às mesmas regras do jogador.</p>
+<ul>
+  <li><b>Executar:</b> <code>python3 -m urna_logica</code> (jogar no navegador),
+  <code>python3 -m urna_logica --texto</code> (jogar no terminal),
+  <code>python3 -m urna_logica resolver s2 bfs</code> (solver),
+  <code>python3 -m urna_logica benchmark</code> (medições) e <code>python3 -m unittest</code>
+  (635 testes). Basta Python 3.10 ou mais novo e, para a versão web, um navegador atual.</li>
+  <li><b>Interface:</b> duas sobre o mesmo domínio: a do navegador, com as estruturas animadas
+  (seção 4.1), e a textual. O enunciado aceita a textual e trata a gráfica como opcional (§3). As
+  medições deste relatório não dependem da interface.</li>
+</ul>
+
+<h1>2. História, fases, regras e condições de vitória</h1>
+<p>Os locais são a Central de Auditoria, os Arquivos Norte, Sul e Oeste, as Unidades Leste e Oeste,
+o Centro de Validação, a Sala de Controle e, na Fase 5, quatro locais de votação inventados (Escola
+Aurora, Escola Brisa, Ginásio Cedro e Biblioteca Duna). As opções de voto são códigos neutros
+(<code>OPC-1</code> a <code>OPC-5</code>): a narrativa é apartidária e não cita pessoa, partido ou
+eleição real.</p>
+<table>
+<thead><tr><th>Fase</th><th>O que o jogador faz</th><th>Regras principais</th><th>Vitória</th></tr></thead>
+<tbody>
+<tr><td><b>1</b> O Arquivo Embaralhado</td><td>Escolhe o critério (1 a 4 campos) e o algoritmo,
+ordena os 12 registros, valida; pode comparar os três algoritmos.</td><td>A auditoria exige ordem por
+zona, seção e horário, sem perder nem duplicar registro; a tela nunca oferece esse critério
+pronto.</td><td><code>validar</code> certo: Selo 1</td></tr>
+<tr><td><b>2</b> A Central de Triagem</td><td>Leva as evidências E1 a E6 pela fila de chegada, pela
+pilha temporária (3 vagas), pela custódia e pelo arquivo.</td><td>Só a próxima da cadeia (E2, E4,
+E1, E6) entra na custódia; quem é da cadeia não pode ser arquivado.</td><td>custódia igual ao alvo,
+fila e pilha vazias: Selo 2</td></tr>
+<tr><td><b>3</b> O Mapa das Seções</td><td>Leva a ficha de A até F, andando por conexões.</td><td>Portas
+pedem pista (AUT, SEQ) ou mecanismo (painel); cada movimento custa 1 de energia.</td><td>chegar a F
+no mapa S2: Selo 3 (S0 e S1 são treino)</td></tr>
+<tr><td><b>4</b> O Cofre dos Estados</td><td>Parte A: duas configurações têm a mesma chave? Qual delas
+entra em F? Parte B: insere chaves na AVL e identifica a rotação.</td><td>As respostas são calculadas
+pelas regras do mapa e pela própria AVL, não gravadas.</td><td>6 pares certos e um acerto de LL, RR,
+LR e RL: Selo 4</td></tr>
+<tr><td><b>5</b> A Auditoria Final</td><td>Escolhe o lote, ordena, faz a custódia e a rota no mapa S3 e
+recebe o relatório.</td><td>Lote com id repetido é recusado; F só encerra com os locais da cadeia
+visitados na ordem.</td><td>relatório consistente (7 itens): Selo 5 e Cofre</td></tr>
+</tbody>
+</table>
+<p>Em todas as fases há <code>desfazer</code> (pilha de histórico), <code>reiniciar</code>,
+<code>estado</code>, <code>ajuda</code> e <code>voltar</code> (no navegador, as teclas U, R, ? e
+Esc). Uma jogada inválida é recusada com o
+motivo e não muda nada; depois do objetivo, jogadas são recusadas com "fase concluída". O progresso
+(selos e log) pode ser salvo e carregado.</p>
+<p><b>Regras do mapa.</b> R1: só se anda por uma aresta com as portas abertas no estado de origem.
+R2: ao chegar, coleta a pista, abre as portas (pela pista ou pelo mecanismo) e avança a cadeia.
+R3 e R4: entrar em F exige AUT; entrar em G exige SEQ. R5: chegar a H aciona o painel que abre B–D.
+R6: cada movimento custa 1 de energia. R7: o objetivo é estar em F, com as pistas pedidas e a cadeia
+completa. A abertura de cada fase na tela conta a situação e a regra em linguagem de jogo.</p>
+<p><b>O caminho mais curto pode não valer</b> (EP §7.5). Cada regra é uma função que recebe o estado e
+a ação e devolve permitido e motivo (<code>Mapa.validar</code>); <code>validar_rota</code> refaz uma
+rota inteira com ela. Em S2, a BFS no grafo sem portas acha A-H-F (2 arestas), mas a rota é recusada
+no movimento 2 com "porta AUT@FH fechada (requer AUT)"; A-B-D-F para em "porta PAINEL@BD fechada" e
+A-C-G-D-F em "porta SEQ@CG fechada"; só A-C-E-G-D-F e A-H-A-B-D-F valem, com 5 movimentos (testes
+C324 e C325, <code>tests/test_mapa_s2.py</code>). Em S1, A-C-E-F é recusada no movimento 3 com "porta
+AUT@EF fechada (requer AUT)". O solver usa as mesmas funções, então também não gera esses passos.</p>
+<p><b>Soluções de referência</b> (para a correção): Fase 2, GUARDAR(E1), ACEITAR(E2), ARQUIVAR(E3),
+ACEITAR(E4), ARQUIVAR(E5), RETIRAR(E1), ACEITAR(E6); Fase 3 (S2), A-H-A-B-D-F ou A-C-E-G-D-F;
+Fase 5 (S3), A-C-E-C-J-I-J-K-L-G-D-F.</p>
+
+<h1>3. Modelagem dos dados, do grafo e dos estados</h1>
+<h2>3.1 Registros e evidências</h2>
+<p>Cada registro é uma tupla nomeada imutável com seis campos de texto (<code>id_registro</code>,
+<code>zona</code>, <code>secao</code>, <code>opcao</code>, <code>timestamp</code>,
+<code>status</code>), guardada num vetor. Os campos têm largura fixa e zeros à esquerda
+(<code>"009"</code>, <code>"17:05:10"</code>), então a ordem dos textos é a ordem dos números e dos
+horários. Os dados ficam em CSV (<code>registros_fase1.csv</code> e <code>lotes_fase5.csv</code>),
+lidos com carga tudo ou nada: a primeira linha inválida ou id repetido recusa o arquivo. A ordem
+inicial vem de um Fisher–Yates com semente 2026. Na Fase 5, os registros <code>DIVERGENTE</code>
+viram evidências (rótulo, registro e local que hospeda a seção).</p>
+
+<h2>3.2 Grafo dos locais</h2>
+<p>Vértice é um local e aresta é uma conexão. O grafo é <b>não dirigido</b>: o enunciado escreve as
+conexões como A–B e o enigma exige voltar para buscar uma pista (no mapa dirigido da primeira
+análise, depois de A→B não havia como buscar a pista de sequência, e F ficava inalcançável com
+qualquer energia: o jogador perderia sem aviso). A representação é a <b>lista de
+adjacência</b>, com os vizinhos em ordem crescente: o grafo é esparso e a busca só pergunta pelos
+vizinhos, com memória O(V+E) em vez de O(V²). Há dois grafos no projeto: o dos locais é explícito (nos
+JSON de <code>dados/</code>) e o de <b>estados</b> é implícito, gerado sob demanda por
+<code>sucessores</code>.</p>
+<figure>
+<div class="mapas">
+<div style="width:46%"><svg class='mapa' viewBox='12 210 860 450' style='max-height:46mm' role='img' aria-label='mapa S2'><line class='aresta' x1='72' y1='395' x2='312' y2='395'/><line class='aresta' x1='72' y1='395' x2='192' y2='515'/><line class='aresta' x1='72' y1='395' x2='540' y2='260'/><line class='porta' x1='312' y1='395' x2='552' y2='395'/><line class='aresta' x1='192' y1='515' x2='312' y2='580'/><line class='porta' x1='192' y1='515' x2='552' y2='515'/><line class='porta' x1='552' y1='395' x2='792' y2='395'/><line class='porta' x1='552' y1='395' x2='552' y2='515'/><line class='porta' x1='312' y1='580' x2='552' y2='515'/><polyline class='porta' points='540,260 792,260 792,395'/><rect class='etiqueta' x='374.0' y='377.0' width='116' height='34' rx='6'/><text class='req' x='432.0' y='404.0'>PAINEL</text><rect class='etiqueta' x='339.5' y='497.0' width='65' height='34' rx='6'/><text class='req' x='372.0' y='524.0'>SEQ</text><rect class='etiqueta' x='639.5' y='377.0' width='65' height='34' rx='6'/><text class='req' x='672.0' y='404.0'>AUT</text><rect class='etiqueta' x='519.5' y='437.0' width='65' height='34' rx='6'/><text class='req' x='552.0' y='464.0'>SEQ</text><rect class='etiqueta' x='399.5' y='529.5' width='65' height='34' rx='6'/><text class='req' x='432.0' y='556.5'>SEQ</text><rect class='etiqueta' x='633.5' y='242' width='65' height='34' rx='6'/><text class='req' x='666.0' y='269'>AUT</text><circle class='inicio' cx='72' cy='395' r='33'/><text class='letra inicio' x='72' y='408'>A</text><circle class='no' cx='312' cy='395' r='33'/><text class='letra no' x='312' y='408'>B</text><circle class='no' cx='192' cy='515' r='33'/><text class='letra no' x='192' y='528'>C</text><circle class='no' cx='552' cy='395' r='33'/><text class='letra no' x='552' y='408'>D</text><text class='extra' x='582' y='367' style='text-anchor:start'>AUT</text><circle class='no' cx='312' cy='580' r='33'/><text class='letra no' x='312' y='593'>E</text><text class='extra' x='312' y='643' style='text-anchor:middle'>SEQ</text><circle class='destino' cx='792' cy='395' r='33'/><text class='letra destino' x='792' y='408'>F</text><circle class='no' cx='552' cy='515' r='33'/><text class='letra no' x='552' y='528'>G</text><circle class='no' cx='540' cy='260' r='33'/><text class='letra no' x='540' y='273'>H</text><text class='extra' x='540' y='323' style='text-anchor:middle'>PAINEL</text></svg><br>S2 (mapa final da Fase 3, energia 8)</div>
+<div style="width:52%"><svg class='mapa' viewBox='12 50 860 730' style='max-height:66mm' role='img' aria-label='mapa S3'><line class='aresta' x1='72' y1='300' x2='396' y2='300'/><line class='aresta' x1='72' y1='300' x2='72' y2='700'/><line class='aresta' x1='72' y1='300' x2='396' y2='100'/><line class='aresta' x1='72' y1='300' x2='288' y2='400'/><line class='porta' x1='396' y1='300' x2='792' y2='700'/><line class='aresta' x1='396' y1='300' x2='288' y2='400'/><line class='aresta' x1='72' y1='700' x2='288' y2='600'/><line class='porta' x1='72' y1='700' x2='468' y2='700'/><line class='aresta' x1='72' y1='700' x2='180' y2='500'/><line class='porta' x1='792' y1='700' x2='792' y2='300'/><line class='porta' x1='792' y1='700' x2='468' y2='700'/><line class='porta' x1='288' y1='600' x2='468' y2='700'/><line class='aresta' x1='288' y1='600' x2='468' y2='500'/><polyline class='porta' points='396,100 792,100 792,300'/><line class='porta' x1='468' y1='700' x2='576' y2='600'/><line class='aresta' x1='396' y1='100' x2='576' y2='600'/><line class='aresta' x1='288' y1='400' x2='180' y2='500'/><line class='aresta' x1='180' y1='500' x2='468' y2='500'/><line class='aresta' x1='468' y1='500' x2='576' y2='600'/><rect class='etiqueta' x='536.0' y='482.0' width='116' height='34' rx='6'/><text class='req' x='594.0' y='509.0'>PAINEL</text><rect class='etiqueta' x='237.5' y='682.0' width='65' height='34' rx='6'/><text class='req' x='270.0' y='709.0'>SEQ</text><rect class='etiqueta' x='759.5' y='482.0' width='65' height='34' rx='6'/><text class='req' x='792.0' y='509.0'>AUT</text><rect class='etiqueta' x='597.5' y='682.0' width='65' height='34' rx='6'/><text class='req' x='630.0' y='709.0'>SEQ</text><rect class='etiqueta' x='345.5' y='632.0' width='65' height='34' rx='6'/><text class='req' x='378.0' y='659.0'>SEQ</text><rect class='etiqueta' x='561.5' y='82' width='65' height='34' rx='6'/><text class='req' x='594.0' y='109'>AUT</text><rect class='etiqueta' x='489.5' y='632.0' width='65' height='34' rx='6'/><text class='req' x='522.0' y='659.0'>SEQ</text><circle class='inicio' cx='72' cy='300' r='33'/><text class='letra inicio' x='72' y='313'>A</text><circle class='no' cx='396' cy='300' r='33'/><text class='letra no' x='396' y='313'>B</text><circle class='no' cx='72' cy='700' r='33'/><text class='letra no' x='72' y='713'>C</text><circle class='no' cx='792' cy='700' r='33'/><text class='letra no' x='792' y='713'>D</text><text class='extra' x='792' y='763' style='text-anchor:middle'>AUT</text><circle class='no' cx='288' cy='600' r='33'/><text class='letra no' x='288' y='613'>E</text><text class='extra' x='288' y='663' style='text-anchor:middle'>SEQ</text><circle class='destino' cx='792' cy='300' r='33'/><text class='letra destino' x='792' y='313'>F</text><circle class='no' cx='468' cy='700' r='33'/><text class='letra no' x='468' y='713'>G</text><circle class='no' cx='396' cy='100' r='33'/><text class='letra no' x='396' y='113'>H</text><text class='extra' x='356' y='110' style='text-anchor:end'>PAINEL</text><circle class='no' cx='288' cy='400' r='33'/><text class='letra no' x='288' y='413'>I</text><text class='extra' x='288' y='463' style='text-anchor:middle'>seç. 021</text><circle class='no' cx='180' cy='500' r='33'/><text class='letra no' x='180' y='513'>J</text><text class='extra' x='180' y='563' style='text-anchor:middle'>seç. 012</text><circle class='no' cx='468' cy='500' r='33'/><text class='letra no' x='468' y='513'>K</text><text class='extra' x='468' y='563' style='text-anchor:middle'>seç. 011</text><circle class='no' cx='576' cy='600' r='33'/><text class='letra no' x='576' y='613'>L</text><text class='extra' x='616' y='610' style='text-anchor:start'>seç. 031</text></svg><br>S3 (Fase 5, energia 14, cadeia J, I, K, L)</div>
+</div>
+<figcaption>Figura 1 — Linhas tracejadas azuis são portas, com a pista ou o mecanismo que as abre.
+Preto: início; azul: destino. As figuras são geradas dos mesmos arquivos JSON que o jogo lê.</figcaption>
+</figure>
+
+<h2>3.3 Estado e chave</h2>
+<p>O estado é <code>(posição, pistas, portas, k, energia)</code>, imutável, com pistas e portas em
+tuplas ordenadas (nunca <code>set</code>, cuja ordem muda entre execuções). A <b>chave</b> usada pelos
+visitados é <code>(índice da posição, máscara das pistas, máscara das portas, k, energia)</code>.
+Cada campo está ali porque muda o que se pode fazer depois:</p>
+<ul>
+<li><b>pistas:</b> em S1, <code>(E,{SEQ},e2)</code> (rota A-B-A-C-E) e <code>(E,{AUT,SEQ},e2)</code>
+(rota A-B-D-C-E) estão no mesmo lugar com a mesma energia, mas só o segundo entra em F (chaves
+(4,2,0,0,2) e (4,3,3,0,2)); é o primeiro par da Fase 4;</li>
+<li><b>portas:</b> o painel abre B–D sem dar pista. Em S2, <code>(A,∅,e6)</code> pela rota A-B-A e o
+mesmo local pela rota A-H-A têm as mesmas pistas e energia, mas só o segundo atravessa B–D;</li>
+<li><b>energia:</b> no grafo A–B, A–C, B–C, C–F com energia 2, uma DFS que marca sem a energia chega a
+C pelo caminho longo, depois recusa C pelo caminho curto e declara que não há solução; com a chave
+completa, acha A-C-F. Em 400 mapas aleatórios de teste (313 com solução), essa DFS perde 11;</li>
+<li><b>k:</b> quantos locais da cadeia da Fase 5 já foram visitados, na ordem.</li>
+</ul>
+<table class="inteira">
+<thead><tr><th>Cenário</th><th class="n">vértices</th><th class="n">arestas</th><th class="n">portas</th>
+<th class="n">energia</th><th class="n">cadeia</th><th class="n">estados alcançáveis</th>
+<th class="n">configurações (sem energia)</th><th class="n">limite teórico</th></tr></thead>
+<tbody>
+<tr><td>S0 (treino)</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td class="n">0</td><td class="n">10</td><td class="n">6</td><td class="n">80</td></tr>
+<tr><td>S1 (treino)</td><td class="n">6</td><td class="n">7</td><td class="n">2</td><td class="n">6</td><td class="n">0</td><td class="n">37</td><td class="n">18</td><td class="n">672</td></tr>
+<tr><td>S2 (final)</td><td class="n">8</td><td class="n">10</td><td class="n">6</td><td class="n">8</td><td class="n">0</td><td class="n">130</td><td class="n">39</td><td class="n">18&#8239;432</td></tr>
+<tr><td>S3 (auditoria)</td><td class="n">12</td><td class="n">19</td><td class="n">7</td><td class="n">14</td><td class="n">4</td><td class="n">2&#8239;074</td><td class="n">304</td><td class="n">460&#8239;800</td></tr>
+</tbody>
+</table>
+<p>O limite teórico é V·2<sup>pistas</sup>·2<sup>portas</sup>·(cadeia+1)·(E+1); as regras deixam
+alcançar uma fração pequena. As condições mexem muito no espaço: S2 tem 23, 41, 63, 130 e 201 estados
+com energia 4, 5, 6, 8 e 10 (com 4 não há solução); S3 sem a cadeia tem 654 estados e a menor rota
+tem 5 movimentos, e com a cadeia de quatro locais passa a 2&#8239;074 estados e 11 movimentos.</p>
+
+<h1>4. Arquitetura do software e divisão dos módulos</h1>
+<p>As camadas só importam para baixo: <code>estruturas &lt; algoritmos &lt; dominio &lt; relatorios
+&lt; interface &lt; __main__</code>. Um teste lê os <code>import</code> com <code>ast</code> e reprova
+quem quebrar a regra ou usar algo fora da biblioteca padrão.</p>
+<table>
+<thead><tr><th>Pasta de <code>urna_logica/</code></th><th>Módulos</th><th>Responsabilidade</th></tr></thead>
+<tbody>
+<tr><td><code>estruturas/</code></td><td><code>fila, pilha, lista_dupla, avl, arvore_busca, erros</code></td><td>Estruturas próprias, sem nada do jogo.</td></tr>
+<tr><td><code>algoritmos/</code></td><td><code>busca, visitados, ordenacao, embaralhamento</code></td><td>BFS, DFS (recursiva e iterativa), visitados (lista ou AVL), Bubble, Merge, Quick, Fisher–Yates.</td></tr>
+<tr><td><code>dominio/</code></td><td><code>mapa, fase1, fase2, fase4, fase5, sessao, progresso, registro, instrucoes</code></td><td><b>Todas as regras do jogo.</b></td></tr>
+<tr><td><code>relatorios/</code></td><td><code>benchmark, relatorio_final</code></td><td>Medições e o que a tela Resultados mostra.</td></tr>
+<tr><td><code>interface/</code></td><td><code>cli, telas</code></td><td>Menu, leitura de comandos e desenho em texto.</td></tr>
+<tr><td><code>interface/web/</code></td><td><code>servidor, api, eventos, static/</code></td><td>Servidor local, API em JSON e as telas em HTML, CSS e JavaScript, sem regra de jogo.</td></tr>
+<tr><td><code>dados/</code></td><td>JSON e CSV</td><td>Cenários, custódia, quiz e registros fictícios.</td></tr>
+</tbody>
+</table>
+<p>As fases jogadas (e o mapa) cumprem o mesmo contrato: <code>estado_inicial</code>,
+<code>acoes_candidatas</code>, <code>validar</code> (devolve permitido e motivo, sem mudar nada),
+<code>aplicar</code> (devolve o estado novo e um registro de desfazer), <code>desfazer</code> e
+<code>objetivo</code>; as que a busca percorre (mapa e custódia) têm também <code>chave</code>. A
+Fase 5 compõe duas dessas partidas, a custódia e a rota. A partida manual (<code>SessaoManual</code>) chama <code>validar</code> e
+<code>aplicar</code>; o solver gera os sucessores com <b>as mesmas duas funções</b>. Assim, o que o
+solver acha o jogador consegue fazer, e não existe um segundo conjunto de regras. A interface só lê o
+estado e mostra o motivo das recusas. Os algoritmos aceitam um observador opcional que recebe eventos
+(comparar, mover, descobrir, rotação), preparado para animação; ligá-lo não muda resultado nem
+contagem.</p>
+
+<h2>4.1 Interface no navegador</h2>
+<p><code>python3 -m urna_logica</code> sobe um servidor da própria biblioteca padrão
+(<code>http.server</code>) que só escuta em 127.0.0.1 e abre o jogo no navegador, sem pip, npm,
+build, CDN nem fonte baixada (um cabeçalho CSP barra recursos de fora). Cada jogada é um pedido à
+API em JSON. A API chama o mesmo <code>validar</code> e <code>aplicar</code> do terminal e do solver
+e responde sempre com <code>ok</code>, <code>motivo</code>, <code>resultado</code>,
+<code>aviso</code>, <code>estado</code>, <code>saidas</code>, <code>eventos</code> e
+<code>selos</code>. <b>O JavaScript só desenha o estado e anima os eventos</b>: não decide se uma
+jogada vale, não calcula chave nem rotação. Os eventos são os que os algoritmos e as estruturas já
+emitem pelo observador opcional (comparar, mover, transferir, rotação, descobrir, expandir), por
+isso a animação mostra o passo que o código realmente deu.</p>
+<p><b>Visualização animada, extensão do §18 do enunciado</b> (fila, pilha, lista ligada, AVL e
+árvore de busca): na Fase 2 a evidência passa da fila para a pilha, a lista dupla ou o arquivo
+(Figura 2); na Fase 4 a chave desce a AVL, o nó desbalanceado é marcado e a rotação acontece na tela
+(Figura 3); em Resolver, a BFS e a DFS fazem crescer a árvore de busca, com a fila ou a pilha de
+chamadas ao lado (Figura 4). A Fase 1 também anima as três ordenações. As reproduções longas podem
+ser pausadas, avançadas passo a passo ou puladas para o fim.</p>
+<figure class="tela"><img src="figura-custodia.png" alt="Fase 2 no navegador: fila de entrada, pilha temporária, lista de custódia e arquivo, com a recusa de retirar o topo errado">
+<figcaption>Figura 2 — Fase 2: fila, pilha e lista dupla na tela; a recusa diz por que o topo E3 não
+sai.</figcaption></figure>
+<figure class="tela"><img src="figura-avl.png" alt="Fase 4 no navegador: árvore AVL com o nó 10 desbalanceado e os quatro casos de rotação">
+<figcaption>Figura 3 — Fase 4: a AVL antes da rotação, com h e fb de cada nó e o caso certo na
+recusa.</figcaption></figure>
+<figure class="tela"><img src="figura-busca.png" alt="Resolver no navegador: BFS do cenário S1 no passo 19, com a árvore de busca, a fila e os visitados">
+<figcaption>Figura 4 — Resolver: BFS de S1 no passo 19 de 46, com a árvore de busca, a fila e os
+contadores.</figcaption></figure>
+
+<h1>5. Implementação das estruturas de dados</h1>
+<table>
+<thead><tr><th>Estrutura</th><th>Como é feita e custo</th><th>Onde o jogo usa</th></tr></thead>
+<tbody>
+<tr><td><b>Vetor de registros</b></td><td>Acesso por índice O(1); as ordenações trabalham no próprio vetor.</td><td>Fases 1 e 5.</td></tr>
+<tr><td><b>Fila</b> (FIFO)</td><td>Nós ligados, com início e fim: enfileirar, desenfileirar, frente e <code>devolver_frente</code> em O(1).</td><td>Fila de chegada da custódia; fronteira da BFS.</td></tr>
+<tr><td><b>Pilha</b> (LIFO)</td><td>Nós ligados pelo topo: empilhar, desempilhar e topo em O(1).</td><td>Pilha temporária da custódia; histórico do desfazer; DFS iterativa.</td></tr>
+<tr><td><b>Lista duplamente ligada</b></td><td>Duas sentinelas; inserir e remover nas pontas ou num nó conhecido em O(1); buscar em O(n). Cada nó guarda a lista dona e recusa nó alheio.</td><td>Custódia e arquivo; trilha da partida; rota do solver; log do progresso.</td></tr>
+<tr><td><b>AVL</b></td><td>Busca, inserção e <code>teto</code> em O(log n).</td><td>Estados visitados do solver; quiz da Fase 4.</td></tr>
+<tr><td><b>Árvore de busca sem balanceamento</b></td><td>Inserção O(h), sem recursão.</td><td>Só para medir o contraste com a AVL.</td></tr>
+</tbody>
+</table>
+<p><b>Por que a lista é dupla.</b> O jogo precisa remover o fim (desfazer na custódia e na trilha) e
+inserir no começo (a rota é remontada do destino para a origem). Numa lista simples, remover o fim
+custa O(n), porque é preciso percorrer até o predecessor; com ponteiro para o anterior custa O(1). As
+sentinelas eliminam o caso especial da lista vazia. Os limites de jogo (pilha de 3 vagas) são regra da
+fase, não da estrutura.</p>
+<p><b>Estrutura vazia e jogada inválida.</b> Remover ou consultar uma estrutura vazia levanta um erro
+próprio (<code>ErroEstruturaVazia</code>; <code>ErroNoInvalido</code> para nó de outra lista). No jogo
+esse erro não chega à tela: as funções de regra da custódia (<code>pode_aceitar</code>,
+<code>pode_guardar</code>, <code>pode_retirar</code>, <code>pode_arquivar</code>) conferem antes e
+recusam com o motivo ("fila vazia", "pilha vazia", "pilha temporária cheia"), sem mudar nada (EP §6.4). Nenhum módulo usa
+<code>deque</code>, <code>heapq</code> ou <code>bisect</code>; o teste das camadas reprova quem
+importar.</p>
+
+<h2>5.1 Árvore AVL</h2>
+<p>Convenções: altura do nulo 0 e da folha 1; fb = altura(esquerda) − altura(direita). A inserção é
+recursiva e, na volta, cada ancestral recalcula a altura; se o fb chega a +2 ou −2, aplica-se uma
+rotação (<code>_rebalancear</code>). Em uma inserção há no máximo uma rotação, simples ou dupla.</p>
+<table class="inteira">
+<thead><tr><th>Caso</th><th>Condição no nó desbalanceado</th><th>Rotações</th><th class="n">primitivas</th></tr></thead>
+<tbody>
+<tr><td>LL</td><td>fb = +2 e a chave nova é menor que a do filho esquerdo</td><td>o nó à direita</td><td class="n">1</td></tr>
+<tr><td>RR</td><td>fb = −2 e a chave nova é maior que a do filho direito</td><td>o nó à esquerda</td><td class="n">1</td></tr>
+<tr><td>LR</td><td>fb = +2 e a chave nova é maior que a do filho esquerdo</td><td>o filho à esquerda, o nó à direita</td><td class="n">2</td></tr>
+<tr><td>RL</td><td>fb = −2 e a chave nova é menor que a do filho direito</td><td>o filho à direita, o nó à esquerda</td><td class="n">2</td></tr>
+</tbody>
+</table>
+<div class='grade2'><div class='rotacao'><div class='titulo'><b>LL</b> &middot; inserir 30, 20, 10: 30 à direita</div><div class='passos'><div class='passo'><svg class='avl' viewBox='0 0 130 118' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='60' x2='22' y2='100'/><line class='aresta-fina' x1='90' y1='20' x2='56' y2='60'/><circle class='no' cx='22' cy='100' r='13'/><text class='k' x='22' y='104'>10</text><text class='fb' x='40' y='91'>0</text><circle class='no' cx='56' cy='60' r='13'/><text class='k' x='56' y='64'>20</text><text class='fb' x='74' y='51'>+1</text><circle class='alvo' cx='90' cy='20' r='13'/><text class='k' x='90' y='24'>30</text><text class='fb ruim' x='108' y='11'>+2</text></svg><span>antes</span></div><div class='seta'>&rarr;</div><div class='passo'><svg class='avl' viewBox='0 0 130 78' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='20' x2='22' y2='60'/><line class='aresta-fina' x1='56' y1='20' x2='90' y2='60'/><circle class='no' cx='22' cy='60' r='13'/><text class='k' x='22' y='64'>10</text><text class='fb' x='40' y='51'>0</text><circle class='no' cx='56' cy='20' r='13'/><text class='k' x='56' y='24'>20</text><text class='fb' x='74' y='11'>0</text><circle class='no' cx='90' cy='60' r='13'/><text class='k' x='90' y='64'>30</text><text class='fb' x='108' y='51'>0</text></svg><span>depois</span></div></div></div><div class='rotacao'><div class='titulo'><b>RR</b> &middot; inserir 10, 20, 30: 10 à esquerda</div><div class='passos'><div class='passo'><svg class='avl' viewBox='0 0 130 118' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='22' y1='20' x2='56' y2='60'/><line class='aresta-fina' x1='56' y1='60' x2='90' y2='100'/><circle class='alvo' cx='22' cy='20' r='13'/><text class='k' x='22' y='24'>10</text><text class='fb ruim' x='40' y='11'>−2</text><circle class='no' cx='56' cy='60' r='13'/><text class='k' x='56' y='64'>20</text><text class='fb' x='74' y='51'>−1</text><circle class='no' cx='90' cy='100' r='13'/><text class='k' x='90' y='104'>30</text><text class='fb' x='108' y='91'>0</text></svg><span>antes</span></div><div class='seta'>&rarr;</div><div class='passo'><svg class='avl' viewBox='0 0 130 78' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='20' x2='22' y2='60'/><line class='aresta-fina' x1='56' y1='20' x2='90' y2='60'/><circle class='no' cx='22' cy='60' r='13'/><text class='k' x='22' y='64'>10</text><text class='fb' x='40' y='51'>0</text><circle class='no' cx='56' cy='20' r='13'/><text class='k' x='56' y='24'>20</text><text class='fb' x='74' y='11'>0</text><circle class='no' cx='90' cy='60' r='13'/><text class='k' x='90' y='64'>30</text><text class='fb' x='108' y='51'>0</text></svg><span>depois</span></div></div></div></div><div class='grade2'><div class='rotacao'><div class='titulo'><b>LR</b> &middot; inserir 30, 10, 20: 10 à esquerda, depois 30 à direita</div><div class='passos'><div class='passo'><svg class='avl' viewBox='0 0 130 118' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='22' y1='60' x2='56' y2='100'/><line class='aresta-fina' x1='90' y1='20' x2='22' y2='60'/><circle class='no' cx='22' cy='60' r='13'/><text class='k' x='22' y='64'>10</text><text class='fb' x='40' y='51'>−1</text><circle class='no' cx='56' cy='100' r='13'/><text class='k' x='56' y='104'>20</text><text class='fb' x='74' y='91'>0</text><circle class='alvo' cx='90' cy='20' r='13'/><text class='k' x='90' y='24'>30</text><text class='fb ruim' x='108' y='11'>+2</text></svg><span>antes</span></div><div class='seta'>&rarr;</div><div class='passo'><svg class='avl' viewBox='0 0 130 118' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='60' x2='22' y2='100'/><line class='aresta-fina' x1='90' y1='20' x2='56' y2='60'/><circle class='no' cx='22' cy='100' r='13'/><text class='k' x='22' y='104'>10</text><text class='fb' x='40' y='91'>0</text><circle class='no' cx='56' cy='60' r='13'/><text class='k' x='56' y='64'>20</text><text class='fb' x='74' y='51'>+1</text><circle class='alvo' cx='90' cy='20' r='13'/><text class='k' x='90' y='24'>30</text><text class='fb ruim' x='108' y='11'>+2</text></svg><span>meio</span></div><div class='seta'>&rarr;</div><div class='passo'><svg class='avl' viewBox='0 0 130 78' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='20' x2='22' y2='60'/><line class='aresta-fina' x1='56' y1='20' x2='90' y2='60'/><circle class='no' cx='22' cy='60' r='13'/><text class='k' x='22' y='64'>10</text><text class='fb' x='40' y='51'>0</text><circle class='no' cx='56' cy='20' r='13'/><text class='k' x='56' y='24'>20</text><text class='fb' x='74' y='11'>0</text><circle class='no' cx='90' cy='60' r='13'/><text class='k' x='90' y='64'>30</text><text class='fb' x='108' y='51'>0</text></svg><span>depois</span></div></div></div><div class='rotacao'><div class='titulo'><b>RL</b> &middot; inserir 10, 30, 20: 30 à direita, depois 10 à esquerda</div><div class='passos'><div class='passo'><svg class='avl' viewBox='0 0 130 118' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='22' y1='20' x2='90' y2='60'/><line class='aresta-fina' x1='90' y1='60' x2='56' y2='100'/><circle class='alvo' cx='22' cy='20' r='13'/><text class='k' x='22' y='24'>10</text><text class='fb ruim' x='40' y='11'>−2</text><circle class='no' cx='56' cy='100' r='13'/><text class='k' x='56' y='104'>20</text><text class='fb' x='74' y='91'>0</text><circle class='no' cx='90' cy='60' r='13'/><text class='k' x='90' y='64'>30</text><text class='fb' x='108' y='51'>+1</text></svg><span>antes</span></div><div class='seta'>&rarr;</div><div class='passo'><svg class='avl' viewBox='0 0 130 118' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='22' y1='20' x2='56' y2='60'/><line class='aresta-fina' x1='56' y1='60' x2='90' y2='100'/><circle class='alvo' cx='22' cy='20' r='13'/><text class='k' x='22' y='24'>10</text><text class='fb ruim' x='40' y='11'>−2</text><circle class='no' cx='56' cy='60' r='13'/><text class='k' x='56' y='64'>20</text><text class='fb' x='74' y='51'>−1</text><circle class='no' cx='90' cy='100' r='13'/><text class='k' x='90' y='104'>30</text><text class='fb' x='108' y='91'>0</text></svg><span>meio</span></div><div class='seta'>&rarr;</div><div class='passo'><svg class='avl' viewBox='0 0 130 78' style='width:35.1mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='20' x2='22' y2='60'/><line class='aresta-fina' x1='56' y1='20' x2='90' y2='60'/><circle class='no' cx='22' cy='60' r='13'/><text class='k' x='22' y='64'>10</text><text class='fb' x='40' y='51'>0</text><circle class='no' cx='56' cy='20' r='13'/><text class='k' x='56' y='24'>20</text><text class='fb' x='74' y='11'>0</text><circle class='no' cx='90' cy='60' r='13'/><text class='k' x='90' y='64'>30</text><text class='fb' x='108' y='51'>0</text></svg><span>depois</span></div></div></div></div>
+<p style="font-size:8.2pt;color:#555">Figura 5 — Os quatro casos, antes e depois (os números pequenos
+são os fatores de balanceamento; em destaque, o nó desbalanceado). Todos terminam em 20 com filhos 10
+e 30; uma rotação não altera a ordem das chaves.</p>
+
+<h2>5.2 Uma sequência que provoca rotações</h2>
+<p>Inserindo <code>10, 20, 30, 40, 50, 25</code>: o 30 provoca RR em 10; o 50 provoca RR em 30; o 25
+entra à esquerda do 40, filho direito do 20, e provoca RL em 20 (primeiro 40 gira à direita, depois 20
+à esquerda).</p>
+<div class='grade2'><div class='rotacao'><div class='titulo'>inserir 50: <b>RR</b> em 30</div><div class='passos'><div class='passo'><svg class='avl' viewBox='0 0 198 158' style='width:53.5mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='20' x2='22' y2='60'/><line class='aresta-fina' x1='56' y1='20' x2='90' y2='60'/><line class='aresta-fina' x1='90' y1='60' x2='124' y2='100'/><line class='aresta-fina' x1='124' y1='100' x2='158' y2='140'/><circle class='no' cx='22' cy='60' r='13'/><text class='k' x='22' y='64'>10</text><text class='fb' x='40' y='51'>0</text><circle class='no' cx='56' cy='20' r='13'/><text class='k' x='56' y='24'>20</text><text class='fb ruim' x='74' y='11'>−2</text><circle class='alvo' cx='90' cy='60' r='13'/><text class='k' x='90' y='64'>30</text><text class='fb ruim' x='108' y='51'>−2</text><circle class='no' cx='124' cy='100' r='13'/><text class='k' x='124' y='104'>40</text><text class='fb' x='142' y='91'>−1</text><circle class='no' cx='158' cy='140' r='13'/><text class='k' x='158' y='144'>50</text><text class='fb' x='176' y='131'>0</text></svg><span>antes</span></div><div class='seta'>&rarr;</div><div class='passo'><svg class='avl' viewBox='0 0 198 118' style='width:53.5mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='20' x2='22' y2='60'/><line class='aresta-fina' x1='56' y1='20' x2='124' y2='60'/><line class='aresta-fina' x1='124' y1='60' x2='90' y2='100'/><line class='aresta-fina' x1='124' y1='60' x2='158' y2='100'/><circle class='no' cx='22' cy='60' r='13'/><text class='k' x='22' y='64'>10</text><text class='fb' x='40' y='51'>0</text><circle class='no' cx='56' cy='20' r='13'/><text class='k' x='56' y='24'>20</text><text class='fb' x='74' y='11'>−1</text><circle class='no' cx='90' cy='100' r='13'/><text class='k' x='90' y='104'>30</text><text class='fb' x='108' y='91'>0</text><circle class='no' cx='124' cy='60' r='13'/><text class='k' x='124' y='64'>40</text><text class='fb' x='142' y='51'>0</text><circle class='no' cx='158' cy='100' r='13'/><text class='k' x='158' y='104'>50</text><text class='fb' x='176' y='91'>0</text></svg><span>depois</span></div></div></div><div class='rotacao'><div class='titulo'>inserir 25: <b>RL</b> em 20</div><div class='passos'><div class='passo'><svg class='avl' viewBox='0 0 232 158' style='width:62.6mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='20' x2='22' y2='60'/><line class='aresta-fina' x1='56' y1='20' x2='158' y2='60'/><line class='aresta-fina' x1='124' y1='100' x2='90' y2='140'/><line class='aresta-fina' x1='158' y1='60' x2='124' y2='100'/><line class='aresta-fina' x1='158' y1='60' x2='192' y2='100'/><circle class='no' cx='22' cy='60' r='13'/><text class='k' x='22' y='64'>10</text><text class='fb' x='40' y='51'>0</text><circle class='alvo' cx='56' cy='20' r='13'/><text class='k' x='56' y='24'>20</text><text class='fb ruim' x='74' y='11'>−2</text><circle class='no' cx='90' cy='140' r='13'/><text class='k' x='90' y='144'>25</text><text class='fb' x='108' y='131'>0</text><circle class='no' cx='124' cy='100' r='13'/><text class='k' x='124' y='104'>30</text><text class='fb' x='142' y='91'>+1</text><circle class='no' cx='158' cy='60' r='13'/><text class='k' x='158' y='64'>40</text><text class='fb' x='176' y='51'>+1</text><circle class='no' cx='192' cy='100' r='13'/><text class='k' x='192' y='104'>50</text><text class='fb' x='210' y='91'>0</text></svg><span>antes</span></div><div class='seta'>&rarr;</div><div class='passo'><svg class='avl' viewBox='0 0 232 118' style='width:62.6mm' role='img' aria-label='árvore'><line class='aresta-fina' x1='56' y1='60' x2='22' y2='100'/><line class='aresta-fina' x1='56' y1='60' x2='90' y2='100'/><line class='aresta-fina' x1='124' y1='20' x2='56' y2='60'/><line class='aresta-fina' x1='124' y1='20' x2='158' y2='60'/><line class='aresta-fina' x1='158' y1='60' x2='192' y2='100'/><circle class='no' cx='22' cy='100' r='13'/><text class='k' x='22' y='104'>10</text><text class='fb' x='40' y='91'>0</text><circle class='no' cx='56' cy='60' r='13'/><text class='k' x='56' y='64'>20</text><text class='fb' x='74' y='51'>0</text><circle class='no' cx='90' cy='100' r='13'/><text class='k' x='90' y='104'>25</text><text class='fb' x='108' y='91'>0</text><circle class='no' cx='124' cy='20' r='13'/><text class='k' x='124' y='24'>30</text><text class='fb' x='142' y='11'>0</text><circle class='no' cx='158' cy='60' r='13'/><text class='k' x='158' y='64'>40</text><text class='fb' x='176' y='51'>−1</text><circle class='no' cx='192' cy='100' r='13'/><text class='k' x='192' y='104'>50</text><text class='fb' x='210' y='91'>0</text></svg><span>depois</span></div></div></div></div>
+<p style="font-size:8.2pt;color:#555">Figura 6 — Os dois últimos rebalanceamentos da sequência.</p>
+<p>Na árvore final, <b>buscar 25</b> (chave existente) compara 30, 20 e 25 e acha em 3 passos;
+<b>buscar 35</b> (inexistente) compara 30 e 40, não acha e para em 2 passos; <code>teto(35)</code>
+devolve 40, a menor chave maior ou igual. Sem rotações, a mesma sequência daria 5 níveis em vez de 3.
+O comando <code>relatorio</code> da Fase 4 imprime essa sequência com h e fb de cada nó antes e depois
+de cada rotação, as duas buscas e os 7 estados repetidos da BFS exata em S1 que a AVL reconheceu e
+que o solver não expandiu de novo (coluna "dupl." da tabela 6.3).</p>
+<p><b>Por que AVL nos visitados.</b> (i) O pior caso é O(log n) mesmo com chaves chegando quase em
+ordem, o que acontece aqui; (ii) por ser ordenada, o <code>teto</code> responde em uma descida se
+existe estado igual com energia maior ou igual (dominância, seção 6.4); (iii) é determinística, sem
+colisões. Uma tabela de dispersão seria O(1) esperado, mas não responderia à segunda pergunta. A
+complexidade da busca e da inserção é O(h), e o balanceamento garante h ≤ 1,4405·log₂(n+2) − 0,3277.</p>
+
+<h1>6. Implementação e comparação dos algoritmos</h1>
+<h2>6.1 Embaralhamento e ordenações</h2>
+<p><b>Fisher–Yates</b> (<code>embaralhar</code>): de trás para a frente, a posição i troca com um
+sorteado entre 0 e i; Θ(n), e as n! ordens são equiprováveis. Usa só <code>random()</code>, cuja
+sequência o CPython mantém entre versões, para a semente reproduzir a mesma ordem.</p>
+<table class="inteira">
+<thead><tr><th>Algoritmo</th><th>Ideia e invariante</th><th>Estável</th><th>Melhor / médio / pior</th><th>Memória</th><th class="n">C / M nos 12 registros</th></tr></thead>
+<tbody>
+<tr><td><b>Bubble</b></td><td>Troca vizinhos fora de ordem; após a passada p, as p+1 últimas posições são finais. Para na passada sem troca.</td><td>sim</td><td>n / n² / n²</td><td>O(1)</td><td class="n">63 / 99</td></tr>
+<tr><td><b>Merge</b></td><td>Ordena as metades por recursão e intercala com um vetor auxiliar; antes de escrever v[k], v[lo..k−1] tem os menores, em ordem.</td><td>sim</td><td>n log n em todos</td><td>O(n)</td><td class="n">27 / 88</td></tr>
+<tr><td><b>Quick</b></td><td>Pivô do meio e partição em três faixas (menores, iguais, maiores); recorre na ponta menor e repete o laço na maior.</td><td>não</td><td>n (chaves iguais) / n log n / n²</td><td>pilha O(log n)</td><td class="n">54 / 95</td></tr>
+</tbody>
+</table>
+<p><b>Contagem</b> (Ziviani, cap. 4): comparação é uma chamada ao comparador; movimentação é cada
+atribuição de registro (vetor, auxiliar ou temporária). Uma troca vale 3, trocar uma posição com ela
+mesma vale 0 e copiar o pivô vale 1. A contagem fica num único lugar (<code>_Passos</code>), usado
+pelos três. Na tabela, C / M são os 12 registros da Fase 1 ordenados pelo critério da auditoria (zona,
+seção, horário), os mesmos números do comando <code>comparar</code> do jogo.</p>
+<p><b>Estabilidade e o enigma.</b> Ordenar só pela zona deixa registros empatados em qualquer ordem;
+a auditoria pede a ordem lexicográfica (zona, seção, horário). Duas saídas: o critério composto com
+qualquer algoritmo, ou três passadas do campo menos ao mais importante (horário, seção, zona) só com
+algoritmo estável, a ideia do radix sort. Com Quick, que troca elementos distantes, a segunda saída
+falha: nos 200 lotes gerados nos testes ele falhou nos 200 e Bubble e Merge em nenhum. O pivô do meio
+evita o pior caso em entradas já ordenadas ou invertidas, e a partição de três faixas evita a
+degeneração com poucas chaves distintas (3 zonas).</p>
+<p><b>Recursão</b> está em <code>_merge_sort</code> (base: um elemento), em <code>_quick_sort</code>,
+na inserção da AVL (<code>_inserir</code>) e na DFS (<code>explorar</code>), esta com dois casos-base:
+sucesso (o estado é o objetivo) e falha (nenhum sucessor novo leva a ele). A profundidade de cada uma
+é limitada: cerca de log₂ n no Merge; O(log n) no Quick, porque a chamada vai para a ponta menor; h na
+AVL; e, na DFS, a energia inicial, porque cada nível gasta 1 (14 em S3, a coluna "prof." da tabela
+6.3). Por isso o limite de recursão do Python nunca é ameaçado.</p>
+
+<h2>6.2 BFS e DFS sobre o grafo de estados</h2>
+<p>As duas buscas marcam o estado na <b>descoberta</b>; a BFS testa o objetivo ao <b>retirar da
+fila</b> e a DFS ao <b>entrar na chamada</b> ("visitado" é o estado testado). As duas param na
+primeira solução, porque o desafio pede uma rota válida; na BFS ela já é a de menos movimentos. A DFS
+iterativa, extra, marca ao desempilhar e empilha os sucessores em ordem reversa, para visitar na mesma
+ordem da recursiva.</p>
+<figure>
+<div class='arvores'><div><svg class='busca' viewBox='0 0 420 219' style='width:93.2mm' role='img' aria-label='árvore de busca'><line class='ramo caminho' x1='288.75' y1='32.0' x2='187.5' y2='48.0'/><line class='ramo' x1='288.75' y1='32.0' x2='390.0' y2='48.0'/><line class='ramo' x1='187.5' y1='78.0' x2='105.0' y2='94.0'/><line class='ramo caminho' x1='187.5' y1='78.0' x2='270.0' y2='94.0'/><line class='ramo' x1='390.0' y1='78.0' x2='390.0' y2='94.0'/><line class='ramo' x1='105.0' y1='124.0' x2='60.0' y2='140.0'/><line class='ramo' x1='105.0' y1='124.0' x2='150.0' y2='140.0'/><line class='ramo' x1='270.0' y1='124.0' x2='210.0' y2='140.0'/><line class='ramo' x1='270.0' y1='124.0' x2='270.0' y2='140.0'/><line class='ramo caminho' x1='270.0' y1='124.0' x2='330' y2='140.0'/><line class='ramo' x1='390.0' y1='124.0' x2='390' y2='140.0'/><line class='ramo' x1='60.0' y1='170.0' x2='30' y2='186.0'/><line class='ramo' x1='60.0' y1='170.0' x2='90' y2='186.0'/><line class='ramo' x1='150.0' y1='170.0' x2='150' y2='186.0'/><line class='ramo' x1='210.0' y1='170.0' x2='210' y2='186.0'/><line class='ramo' x1='270.0' y1='170.0' x2='270' y2='186.0'/><rect class='caixa caminho' x='260.75' y='2.0' width='56' height='30' rx='4'/><text class='l1' x='288.75' y='15'>A</text><text class='l2' x='288.75' y='27'>e6 · 1º</text><rect class='caixa caminho' x='159.5' y='48.0' width='56' height='30' rx='4'/><text class='l1' x='187.5' y='61'>B</text><text class='l2' x='187.5' y='73'>e5 · 2º</text><rect class='caixa' x='362.0' y='48.0' width='56' height='30' rx='4'/><text class='l1' x='390.0' y='61'>C</text><text class='l2' x='390.0' y='73'>e5 · 3º</text><rect class='caixa' x='77.0' y='94.0' width='56' height='30' rx='4'/><text class='l1' x='105.0' y='107'>A</text><text class='l2' x='105.0' y='119'>e4 · 4º</text><rect class='caixa caminho' x='242.0' y='94.0' width='56' height='30' rx='4'/><text class='l1' x='270.0' y='107'>D{AUT}</text><text class='l2' x='270.0' y='119'>e4 · 5º</text><rect class='caixa' x='362.0' y='94.0' width='56' height='30' rx='4'/><text class='l1' x='390.0' y='107'>E{SEQ}</text><text class='l2' x='390.0' y='119'>e4 · 6º</text><rect class='caixa' x='32.0' y='140.0' width='56' height='30' rx='4'/><text class='l1' x='60.0' y='153'>B</text><text class='l2' x='60.0' y='165'>e3 · 7º</text><rect class='caixa' x='122.0' y='140.0' width='56' height='30' rx='4'/><text class='l1' x='150.0' y='153'>C</text><text class='l2' x='150.0' y='165'>e3 · 8º</text><rect class='caixa' x='182.0' y='140.0' width='56' height='30' rx='4'/><text class='l1' x='210.0' y='153'>B{AUT}</text><text class='l2' x='210.0' y='165'>e3 · 9º</text><rect class='caixa' x='242.0' y='140.0' width='56' height='30' rx='4'/><text class='l1' x='270.0' y='153'>C{AUT}</text><text class='l2' x='270.0' y='165'>e3 · 10º</text><rect class='caixa caminho' x='302.0' y='140.0' width='56' height='30' rx='4'/><text class='l1' x='330' y='153'>F{AUT}</text><text class='l2' x='330' y='165'>e3 · 11º</text><rect class='caixa fila' x='362.0' y='140.0' width='56' height='30' rx='4'/><text class='l1' x='390' y='153'>C{SEQ}</text><text class='l2' x='390' y='165'>e3</text><rect class='caixa fila' x='2.0' y='186.0' width='56' height='30' rx='4'/><text class='l1' x='30' y='199'>A</text><text class='l2' x='30' y='211'>e2</text><rect class='caixa fila' x='62.0' y='186.0' width='56' height='30' rx='4'/><text class='l1' x='90' y='199'>D{AUT}</text><text class='l2' x='90' y='211'>e2</text><rect class='caixa fila' x='122.0' y='186.0' width='56' height='30' rx='4'/><text class='l1' x='150' y='199'>E{SEQ}</text><text class='l2' x='150' y='211'>e2</text><rect class='caixa fila' x='182.0' y='186.0' width='56' height='30' rx='4'/><text class='l1' x='210' y='199'>A{AUT}</text><text class='l2' x='210' y='211'>e2</text><rect class='caixa fila' x='242.0' y='186.0' width='56' height='30' rx='4'/><text class='l1' x='270' y='199'>E{AUT,SEQ}</text><text class='l2' x='270' y='211'>e2</text></svg><span>BFS: A-B-D-F, 17 descobertos, 11 visitados</span></div><div><svg class='busca' viewBox='0 0 360 311' style='width:79.9mm' role='img' aria-label='árvore de busca'><line class='ramo caminho' x1='187.5' y1='32.0' x2='187.5' y2='48.0'/><line class='ramo caminho' x1='187.5' y1='78.0' x2='187.5' y2='94.0'/><line class='ramo caminho' x1='187.5' y1='124.0' x2='187.5' y2='140.0'/><line class='ramo' x1='187.5' y1='170.0' x2='105.0' y2='186.0'/><line class='ramo' x1='105.0' y1='216.0' x2='60.0' y2='232.0'/><line class='ramo' x1='60.0' y1='262.0' x2='30' y2='278.0'/><line class='ramo' x1='60.0' y1='262.0' x2='90' y2='278.0'/><line class='ramo' x1='105.0' y1='216.0' x2='150.0' y2='232.0'/><line class='ramo' x1='150.0' y1='262.0' x2='150' y2='278.0'/><line class='ramo caminho' x1='187.5' y1='170.0' x2='270.0' y2='186.0'/><line class='ramo' x1='270.0' y1='216.0' x2='210.0' y2='232.0'/><line class='ramo' x1='210.0' y1='262.0' x2='210' y2='278.0'/><line class='ramo' x1='270.0' y1='216.0' x2='270.0' y2='232.0'/><line class='ramo' x1='270.0' y1='262.0' x2='270' y2='278.0'/><line class='ramo caminho' x1='270.0' y1='216.0' x2='330' y2='232.0'/><rect class='caixa caminho' x='159.5' y='2.0' width='56' height='30' rx='4'/><text class='l1' x='187.5' y='15'>A</text><text class='l2' x='187.5' y='27'>e6 · 1º</text><rect class='caixa caminho' x='159.5' y='48.0' width='56' height='30' rx='4'/><text class='l1' x='187.5' y='61'>B</text><text class='l2' x='187.5' y='73'>e5 · 2º</text><rect class='caixa caminho' x='159.5' y='94.0' width='56' height='30' rx='4'/><text class='l1' x='187.5' y='107'>A</text><text class='l2' x='187.5' y='119'>e4 · 3º</text><rect class='caixa caminho' x='159.5' y='140.0' width='56' height='30' rx='4'/><text class='l1' x='187.5' y='153'>B</text><text class='l2' x='187.5' y='165'>e3 · 4º</text><rect class='caixa' x='77.0' y='186.0' width='56' height='30' rx='4'/><text class='l1' x='105.0' y='199'>A</text><text class='l2' x='105.0' y='211'>e2 · 5º</text><rect class='caixa' x='32.0' y='232.0' width='56' height='30' rx='4'/><text class='l1' x='60.0' y='245'>B</text><text class='l2' x='60.0' y='257'>e1 · 6º</text><rect class='caixa' x='2.0' y='278.0' width='56' height='30' rx='4'/><text class='l1' x='30' y='291'>A</text><text class='l2' x='30' y='303'>e0 · 7º</text><rect class='caixa' x='62.0' y='278.0' width='56' height='30' rx='4'/><text class='l1' x='90' y='291'>D{AUT}</text><text class='l2' x='90' y='303'>e0 · 8º</text><rect class='caixa' x='122.0' y='232.0' width='56' height='30' rx='4'/><text class='l1' x='150.0' y='245'>C</text><text class='l2' x='150.0' y='257'>e1 · 9º</text><rect class='caixa' x='122.0' y='278.0' width='56' height='30' rx='4'/><text class='l1' x='150' y='291'>E{SEQ}</text><text class='l2' x='150' y='303'>e0 · 10º</text><rect class='caixa caminho' x='242.0' y='186.0' width='56' height='30' rx='4'/><text class='l1' x='270.0' y='199'>D{AUT}</text><text class='l2' x='270.0' y='211'>e2 · 11º</text><rect class='caixa' x='182.0' y='232.0' width='56' height='30' rx='4'/><text class='l1' x='210.0' y='245'>B{AUT}</text><text class='l2' x='210.0' y='257'>e1 · 12º</text><rect class='caixa' x='182.0' y='278.0' width='56' height='30' rx='4'/><text class='l1' x='210' y='291'>A{AUT}</text><text class='l2' x='210' y='303'>e0 · 13º</text><rect class='caixa' x='242.0' y='232.0' width='56' height='30' rx='4'/><text class='l1' x='270.0' y='245'>C{AUT}</text><text class='l2' x='270.0' y='257'>e1 · 14º</text><rect class='caixa' x='242.0' y='278.0' width='56' height='30' rx='4'/><text class='l1' x='270' y='291'>E{AUT,SEQ}</text><text class='l2' x='270' y='303'>e0 · 15º</text><rect class='caixa caminho' x='302.0' y='232.0' width='56' height='30' rx='4'/><text class='l1' x='330' y='245'>F{AUT}</text><text class='l2' x='330' y='257'>e1 · 16º</text></svg><span>DFS: A-B-A-B-D-F, 16 descobertos, 16 visitados</span></div></div>
+<figcaption>Figura 7 — Árvores de busca em S1 (<code>resolver s1 bfs --arvore</code> mostra a mesma
+árvore em texto). Cada caixa é um estado: local, pistas, energia e ordem de visita; tracejado: ficou
+na fila; azul: a rota devolvida.</figcaption>
+</figure>
+<p><b>Quando a BFS dá o menor número de arestas:</b> (i) toda ação custa o mesmo, (ii) a fila é FIFO,
+(iii) o estado é marcado na descoberta e (iv) o objetivo é testado na descoberta ou na saída da fila.
+Com pesos, não: no grafo A–B(1), B–F(10), A–C(1), C–D(1), D–F(1), a BFS devolve A-B-F (custo 11) e
+A-C-D-F custa 3; seria preciso Dijkstra. <b>A BFS foi escolhida para o desafio do mapa</b> porque cada
+movimento custa 1 de energia: a rota mais curta é também a mais econômica.</p>
+
+<h2>6.3 Comparação medida</h2>
+<table class="fino inteira">
+<thead><tr><th>cen.</th><th>busca</th><th>política</th><th class="n">mov.</th><th class="n">desc.</th><th class="n">visit.</th><th class="n">expand.</th><th class="n">dupl.</th><th class="n">fila máx. / prof.</th><th class="n">altura AVL (sem bal.)</th><th class="n">rot. prim.</th><th class="n">tempo (ms)</th></tr></thead>
+<tbody>
+<tr><td>S0</td><td>BFS</td><td>exata</td><td class='n'>4</td><td class='n'>10</td><td class='n'>10</td><td class='n'>9</td><td class='n'>1</td><td class='n'>4</td><td class='n'>4 (5)</td><td class='n'>3</td><td class='n'>0,059</td></tr>
+<tr><td>S0</td><td>DFS</td><td>exata</td><td class='n'>4</td><td class='n'>10</td><td class='n'>10</td><td class='n'>9</td><td class='n'>1</td><td class='n'>4</td><td class='n'>4 (5)</td><td class='n'>1</td><td class='n'>0,054</td></tr>
+<tr class="grupo"><td>S1</td><td>BFS</td><td>exata</td><td class='n'>3</td><td class='n'>17</td><td class='n'>11</td><td class='n'>10</td><td class='n'>7</td><td class='n'>7</td><td class='n'>5 (7)</td><td class='n'>7</td><td class='n'>0,117</td></tr>
+<tr><td>S1</td><td>DFS</td><td>exata</td><td class='n'>5</td><td class='n'>16</td><td class='n'>16</td><td class='n'>15</td><td class='n'>5</td><td class='n'>6</td><td class='n'>5 (6)</td><td class='n'>10</td><td class='n'>0,114</td></tr>
+<tr class="grupo"><td>S1</td><td>BFS</td><td>dominância</td><td class='n'>3</td><td class='n'>11</td><td class='n'>8</td><td class='n'>7</td><td class='n'>6</td><td class='n'>4</td><td class='n'>4 (7)</td><td class='n'>6</td><td class='n'>0,079</td></tr>
+<tr><td>S1</td><td>DFS</td><td>dominância</td><td class='n'>5</td><td class='n'>13</td><td class='n'>13</td><td class='n'>12</td><td class='n'>8</td><td class='n'>6</td><td class='n'>5 (7)</td><td class='n'>7</td><td class='n'>0,099</td></tr>
+<tr class="grupo"><td>S2</td><td>BFS</td><td>exata</td><td class='n'>5</td><td class='n'>55</td><td class='n'>36</td><td class='n'>35</td><td class='n'>21</td><td class='n'>20</td><td class='n'>7 (13)</td><td class='n'>37</td><td class='n'>0,461</td></tr>
+<tr><td>S2</td><td>DFS</td><td>exata</td><td class='n'>8</td><td class='n'>37</td><td class='n'>37</td><td class='n'>36</td><td class='n'>12</td><td class='n'>8</td><td class='n'>6 (9)</td><td class='n'>23</td><td class='n'>0,314</td></tr>
+<tr class="grupo"><td>S2</td><td>BFS</td><td>dominância</td><td class='n'>5</td><td class='n'>23</td><td class='n'>17</td><td class='n'>16</td><td class='n'>11</td><td class='n'>8</td><td class='n'>6 (9)</td><td class='n'>13</td><td class='n'>0,195</td></tr>
+<tr><td>S2</td><td>DFS</td><td>dominância</td><td class='n'>6</td><td class='n'>17</td><td class='n'>17</td><td class='n'>16</td><td class='n'>9</td><td class='n'>8</td><td class='n'>5 (9)</td><td class='n'>13</td><td class='n'>0,152</td></tr>
+<tr class="grupo"><td>S3</td><td>BFS</td><td>exata</td><td class='n'>11</td><td class='n'>1 444</td><td class='n'>1 146</td><td class='n'>1 145</td><td class='n'>2 020</td><td class='n'>320</td><td class='n'>13 (26)</td><td class='n'>1 070</td><td class='n'>22,36</td></tr>
+<tr><td>S3</td><td>DFS</td><td>exata</td><td class='n'>14</td><td class='n'>985</td><td class='n'>985</td><td class='n'>984</td><td class='n'>1 238</td><td class='n'>14</td><td class='n'>12 (24)</td><td class='n'>742</td><td class='n'>14,38</td></tr>
+<tr class="grupo"><td>S3</td><td>BFS</td><td>dominância</td><td class='n'>11</td><td class='n'>271</td><td class='n'>242</td><td class='n'>241</td><td class='n'>463</td><td class='n'>47</td><td class='n'>10 (16)</td><td class='n'>198</td><td class='n'>4,21</td></tr>
+<tr><td>S3</td><td>DFS</td><td>dominância</td><td class='n'>14</td><td class='n'>331</td><td class='n'>331</td><td class='n'>330</td><td class='n'>351</td><td class='n'>14</td><td class='n'>10 (21)</td><td class='n'>244</td><td class='n'>4,44</td></tr>
+</tbody>
+</table>
+<p>Tempos: mediana de 201 execuções (31 em S3), no ambiente da seção 8.1. "mov." é também a energia
+gasta, porque cada movimento custa 1. "fila máx." vale para a BFS e "prof." (profundidade máxima da
+recursão) para a DFS.</p>
+<ul>
+<li><b>Rota:</b> a BFS acha a mais curta (3 × 5 movimentos em S1, 5 × 8 em S2, 11 × 14 em S3). A DFS
+segue o primeiro vizinho até a energia acabar, então a primeira solução pode ser longa: em S3 ela tem
+14 movimentos, toda a energia.</li>
+<li><b>Ordem de exploração</b> em S1: a BFS testa (A,∅,e6) (B,∅,e5) (C,∅,e5) (A,∅,e4)…, camada por
+camada; a DFS testa (A,∅,e6) (B,∅,e5) (A,∅,e4) (B,∅,e3)…, descendo.</li>
+<li><b>Memória:</b> além dos visitados, que as duas guardam, a fila da BFS chega a uma camada inteira
+(320 estados em S3); a DFS recursiva só mantém o caminho atual, limitado pela energia (14).</li>
+<li><b>Trabalho:</b> com a política exata, em S2 e S3 a DFS descobriu menos estados que a BFS e
+terminou antes, ao preço de uma rota pior; com dominância, em S3, quem descobre menos é a BFS (271
+contra 331). Depende do mapa e da ordem dos vizinhos, não é garantia.</li>
+</ul>
+
+<h2>6.4 Dominância</h2>
+<p>Dois estados com a mesma configuração (posição, pistas, portas, k): o de energia maior permite tudo
+o que o de energia menor permite, porque a energia só aparece na condição e ≥ 1. Logo o menor é
+descartável sem perder solução, e a BFS continua mínima, porque a primeira chegada a uma configuração
+é a de maior energia. Como a energia é o último campo da chave, <code>teto(chave)</code> na AVL
+responde à pergunta em O(log n). Em S3, a BFS cai de 1&#8239;444 para 271 estados descobertos. Na
+partida manual, é a dominância que dispara o aviso <code>JÁ EXPLORADO</code>: com a chave exata ele
+nunca sairia, pois a energia sempre diminui.</p>
+
+<h2>6.5 Custódia e Auditoria Final</h2>
+<p>A dica da Fase 2 é a mesma BFS a partir do estado atual. Com capacidade 3 há 32 estados, a menor
+solução tem 7 ações (existem 2) e 18 estados não têm mais saída: em 9 deles nenhuma ação vale (o
+jogo avisa na hora) e nos outros 9 ainda há jogadas, por isso a dica precisa buscar. O desfazer é a <b>operação inversa</b>: o registro (ação, item, origem, destino) diz de onde
+tirar e para onde devolver, e o que veio da fila volta à <b>frente</b> (<code>devolver_frente</code>),
+senão a ordem de chegada se perderia.</p>
+<p>Na Fase 5 nada é resposta gravada: as evidências são os registros <code>DIVERGENTE</code> rotulados
+pela chave total (zona, seção, horário, id); a cadeia são as que têm a seção hospedada no mapa,
+ordenadas por (horário, id) com o Merge Sort: E2, E4, E1, E6, nos locais J, I, K, L. O arquivo
+<code>cenario_s3.json</code> grava a cadeia vazia. O relatório de encerramento confere 7 itens
+derivando tudo de novo do lote e refazendo a rota com <code>validar_rota</code>; um teste troca dois
+horários no arquivo e a cadeia muda junto.</p>
+
+<h1>7. Estratégia e resultados dos testes</h1>
+<p>Os testes usam <code>unittest</code>. Cada fatia do plano tem critérios escritos antes
+("WHEN… THEN…"), e os testes saem deles, não da leitura do código; segundo o registro de IAG, foram
+escritos pela ferramenta antes do código e vistos falhar. Os números de referência foram conferidos
+com um oráculo independente (<code>outputs/oraculo/</code>), que serve só para conferir e não é fonte
+de código.
+<b>Resultado: 635 testes, todos passando</b> (cerca de 75 s, com os testes no Chrome sem janela,
+que são pulados onde não há Chrome).</p>
+<table>
+<thead><tr><th>Módulo (enunciado, §15)</th><th>O que é testado</th><th>Arquivos em <code>tests/</code></th></tr></thead>
+<tbody>
+<tr><td>Registros e vetor</td><td>Vazio, um registro, id repetido recusado, carga válida, semente reproduzível.</td><td><code>test_registros, test_embaralhamento, test_lote</code></td></tr>
+<tr><td>Ordenação</td><td>Ordenado, inverso, repetidos, chave composta, vazio e um elemento; com a chave total, os três dão o mesmo vetor em 200 lotes; contagens.</td><td><code>test_ordenacao, test_enigma, test_benchmark</code></td></tr>
+<tr><td>Pilha, fila, lista</td><td>Vazias, um e vários elementos, erro ao remover de vazia, inserir e remover no início, meio e fim; comparação com um modelo em 20 sementes.</td><td><code>test_pilha, test_fila, test_lista_dupla, test_estruturas</code></td></tr>
+<tr><td>Grafo, BFS e DFS</td><td>Destino isolado e inalcançável, ciclos, caminhos alternativos, aresta repetida recusada, ordem de visita conhecida e uma DFS errada de propósito que precisa reprovar.</td><td><code>test_busca, test_mapa, test_mapa_s2, test_resolver_s3</code></td></tr>
+<tr><td>Estados e AVL</td><td>Mesma posição com pistas diferentes, chave repetida, busca existente e inexistente, os quatro casos, invariantes em muitas árvores e três árvores corrompidas.</td><td><code>test_avl, test_arvore_busca, test_visitados, test_dominancia</code></td></tr>
+<tr><td>Regras do jogo</td><td>Jogada válida e inválida, porta bloqueada, pista, energia, desfazer, reiniciar e conclusão em cada fase.</td><td><code>test_fase1/2/4/5, test_custodia*, test_sessao, test_progresso_arquivo</code></td></tr>
+<tr><td>Integração e interface</td><td>O modo manual aceita exatamente os sucessores do solver em todo estado jogável; roteiros pela entrada padrão; menu; camadas e biblioteca padrão.</td><td><code>test_sessao, test_menu_texto, test_texto_fase*, test_instrucoes_resultados, test_revisao_jogabilidade, test_estrutura</code></td></tr>
+<tr><td>Interface no navegador</td><td>Servidor só em 127.0.0.1, CSP e nada de fora; a API recusa o que o domínio recusa; refazer os eventos dá o estado da resposta; teclado e telas no Chrome sem janela.</td><td><code>test_web_*</code></td></tr>
+</tbody>
+</table>
+<p>Três reforços além dos casos mínimos: (i) 400 mapas aleatórios em que as cinco buscas precisam
+concordar sobre existir solução, com força bruta conferindo o comprimento mínimo nos 245 mapas
+solúveis de energia até 8; (ii) 19 armadilhas de implementação (30 defeitos plantados numa cópia) —
+todas foram apanhadas por algum teste; (iii) um comparador adversário que força o pior caso do Quick
+e confere a pilha O(log n). Um agente de IA que não tinha lido o código também jogou
+as cinco fases pela web só com a tela de Instruções e as telas do jogo; os pontos em que travou e os
+ajustes estão em <code>docs/jogabilidade/T18.md</code>.</p>
+
+<h1>8. Análise de complexidade e desempenho</h1>
+<table>
+<thead><tr><th>Operação</th><th>Teoria</th><th>Observação</th></tr></thead>
+<tbody>
+<tr><td>Pilha, fila e lista (pontas)</td><td>O(1)</td><td>buscar na lista é O(n); n ≤ 6 na custódia</td></tr>
+<tr><td>Bubble Sort</td><td>O(n²); O(n) se ordenado</td><td>memória O(1)</td></tr>
+<tr><td>Merge Sort</td><td>Θ(n log n)</td><td>memória O(n)</td></tr>
+<tr><td>Quick Sort (três faixas)</td><td>O(n log n) esperado; O(n²) pior; Θ(n) com chaves iguais</td><td>pilha O(log n)</td></tr>
+<tr><td>AVL: buscar, inserir, teto</td><td>O(h) = O(log n)</td><td>rotação O(1)</td></tr>
+<tr><td>BFS e DFS no grafo de estados</td><td>O((V + E) log V)</td><td>o log é da AVL; com lista de visitados seria O(V·E)</td></tr>
+<tr><td>Conferir uma rota de r passos</td><td>O(r·(g + p))</td><td>g = grau do local, p = número de portas: cada passo confere a aresta e as portas que a chegada abre</td></tr>
+<tr><td>Árvore de busca sem visitados</td><td>exponencial na profundidade</td><td>b<sup>d</sup></td></tr>
+</tbody>
+</table>
+<h2>8.1 Ordenação: o experimento</h2>
+<p>Ambiente: Apple M3, macOS 15.7.4 (arm64), Python 3.14.6. <code>python3 -m urna_logica
+benchmark</code> mede n = 100, 1&#8239;000, 2&#8239;000 e 5&#8239;000 em quatro entradas, com a mediana de 5
+repetições (uma só para o Bubble com n = 5&#8239;000), cronometrando só a ordenação. "Poucos valores"
+ordena apenas pela zona.</p>
+<table class="fino inteira">
+<thead>
+<tr><th rowspan="2" class="n">n</th><th rowspan="2">entrada</th><th colspan="3" class="sep">Bubble</th><th colspan="3" class="sep">Merge</th><th colspan="3" class="sep">Quick</th></tr>
+<tr><th class="n sep">ms</th><th class="n">C</th><th class="n">M</th><th class="n sep">ms</th><th class="n">C</th><th class="n">M</th><th class="n sep">ms</th><th class="n">C</th><th class="n">M</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan='4' class='n'><b>100</b></td><td>aleatória</td><td class='n sep'>1,99</td><td class='n'>4 895</td><td class='n'>7 500</td><td class='n sep'>0,31</td><td class='n'>548</td><td class='n'>1 344</td><td class='n sep'>0,34</td><td class='n'>745</td><td class='n'>1 588</td></tr>
+<tr><td>ordenada</td><td class='n sep'>0,03</td><td class='n'>99</td><td class='n'>0</td><td class='n sep'>0,26</td><td class='n'>356</td><td class='n'>1 344</td><td class='n sep'>0,25</td><td class='n'>586</td><td class='n'>840</td></tr>
+<tr><td>inversa</td><td class='n sep'>2,45</td><td class='n'>4 950</td><td class='n'>14 850</td><td class='n sep'>0,25</td><td class='n'>316</td><td class='n'>1 344</td><td class='n sep'>0,24</td><td class='n'>573</td><td class='n'>809</td></tr>
+<tr><td>poucos valores</td><td class='n sep'>1,34</td><td class='n'>4 355</td><td class='n'>5 031</td><td class='n sep'>0,27</td><td class='n'>515</td><td class='n'>1 344</td><td class='n sep'>0,06</td><td class='n'>202</td><td class='n'>303</td></tr>
+<tr class='grupo'><td rowspan='4' class='n'><b>1 000</b></td><td>aleatória</td><td class='n sep'>212</td><td class='n'>498 797</td><td class='n'>747 507</td><td class='n sep'>5,00</td><td class='n'>8 716</td><td class='n'>19 952</td><td class='n sep'>5,69</td><td class='n'>12 026</td><td class='n'>22 827</td></tr>
+<tr><td>ordenada</td><td class='n sep'>0,32</td><td class='n'>999</td><td class='n'>0</td><td class='n sep'>3,95</td><td class='n'>5 044</td><td class='n'>19 952</td><td class='n sep'>4,17</td><td class='n'>9 375</td><td class='n'>13 927</td></tr>
+<tr><td>inversa</td><td class='n sep'>260</td><td class='n'>499 500</td><td class='n'>1 498 500</td><td class='n sep'>3,99</td><td class='n'>4 932</td><td class='n'>19 952</td><td class='n sep'>4,09</td><td class='n'>9 279</td><td class='n'>13 744</td></tr>
+<tr><td>poucos valores</td><td class='n sep'>144</td><td class='n'>444 885</td><td class='n'>498 804</td><td class='n sep'>4,16</td><td class='n'>7 746</td><td class='n'>19 952</td><td class='n sep'>0,67</td><td class='n'>2 011</td><td class='n'>3 033</td></tr>
+<tr class='grupo'><td rowspan='4' class='n'><b>2 000</b></td><td>aleatória</td><td class='n sep'>909</td><td class='n'>1 994 905</td><td class='n'>3 066 654</td><td class='n sep'>11,8</td><td class='n'>19 407</td><td class='n'>43 904</td><td class='n sep'>13,1</td><td class='n'>26 412</td><td class='n'>48 099</td></tr>
+<tr><td>ordenada</td><td class='n sep'>0,67</td><td class='n'>1 999</td><td class='n'>0</td><td class='n sep'>9,41</td><td class='n'>11 088</td><td class='n'>43 904</td><td class='n sep'>10,1</td><td class='n'>20 902</td><td class='n'>31 121</td></tr>
+<tr><td>inversa</td><td class='n sep'>1 062</td><td class='n'>1 999 000</td><td class='n'>5 997 000</td><td class='n sep'>9,02</td><td class='n'>10 864</td><td class='n'>43 904</td><td class='n sep'>9,86</td><td class='n'>20 741</td><td class='n'>30 843</td></tr>
+<tr><td>poucos valores</td><td class='n sep'>603</td><td class='n'>1 780 209</td><td class='n'>2 084 178</td><td class='n sep'>9,35</td><td class='n'>17 007</td><td class='n'>43 904</td><td class='n sep'>1,42</td><td class='n'>3 976</td><td class='n'>5 922</td></tr>
+<tr class='grupo'><td rowspan='4' class='n'><b>5 000</b></td><td>aleatória</td><td class='n sep'>5 696</td><td class='n'>12 496 797</td><td class='n'>18 518 121</td><td class='n sep'>33,2</td><td class='n'>55 216</td><td class='n'>123 616</td><td class='n sep'>37,1</td><td class='n'>72 206</td><td class='n'>143 042</td></tr>
+<tr><td>ordenada</td><td class='n sep'>1,82</td><td class='n'>4 999</td><td class='n'>0</td><td class='n sep'>26,1</td><td class='n'>32 004</td><td class='n'>123 616</td><td class='n sep'>28,2</td><td class='n'>59 188</td><td class='n'>87 936</td></tr>
+<tr><td>inversa</td><td class='n sep'>6 692</td><td class='n'>12 497 500</td><td class='n'>37 492 500</td><td class='n sep'>25,2</td><td class='n'>29 804</td><td class='n'>123 616</td><td class='n sep'>27,7</td><td class='n'>58 788</td><td class='n'>87 265</td></tr>
+<tr><td>poucos valores</td><td class='n sep'>3 740</td><td class='n'>11 150 239</td><td class='n'>12 233 079</td><td class='n sep'>26,0</td><td class='n'>48 469</td><td class='n'>123 616</td><td class='n sep'>3,47</td><td class='n'>10 057</td><td class='n'>15 171</td></tr>
+</tbody>
+</table>
+<p><b>Teoria × experimento.</b></p>
+<ul>
+<li>No Bubble com entrada inversa as contagens batem exatamente: C = n(n−1)/2 = 12&#8239;497&#8239;500 e
+M = 3n(n−1)/2 = 37&#8239;492&#8239;500 para n = 5&#8239;000. Ordenada: n−1 comparações e nenhuma movimentação, e
+ele é o mais rápido dos três (1,8 ms).</li>
+<li>Com dados aleatórios, de 1&#8239;000 para 2&#8239;000 o tempo do Bubble cresce 4,3 vezes (n²: 4) e de
+2&#8239;000 para 5&#8239;000, 6,3 vezes (6,25).</li>
+<li>Merge cresce 2,4 e 2,8 vezes, e Quick 2,3 e 2,8 (n log n prevê 2,2 e 2,8). As movimentações do
+Merge não dependem da entrada, perto de 2n·log₂ n.</li>
+<li>Com poucos valores, o Quick de três faixas é o mais rápido (3,5 ms contra 26 ms do Merge): os
+iguais ao pivô saem da recursão de uma vez.</li>
+<li>Os tempos incluem o custo de contar (igual para os três) e mudam de máquina para máquina; as
+contagens não mudam.</li>
+</ul>
+
+<h2>8.2 Busca e AVL: o experimento</h2>
+<table style="width:75%">
+<thead><tr><th>execução (política exata)</th><th class="n">estados descobertos</th><th class="n">sucessores gerados</th><th class="n">tempo (ms)</th><th class="n">µs por sucessor</th></tr></thead>
+<tbody>
+<tr><td>S1 BFS</td><td class='n'>17</td><td class='n'>23</td><td class='n'>0,12</td><td class='n'>5,1</td></tr>
+<tr><td>S1 DFS</td><td class='n'>16</td><td class='n'>20</td><td class='n'>0,11</td><td class='n'>5,7</td></tr>
+<tr><td>S2 BFS</td><td class='n'>55</td><td class='n'>75</td><td class='n'>0,46</td><td class='n'>6,1</td></tr>
+<tr><td>S2 DFS</td><td class='n'>37</td><td class='n'>48</td><td class='n'>0,31</td><td class='n'>6,5</td></tr>
+<tr><td>S3 BFS</td><td class='n'>1 444</td><td class='n'>3 463</td><td class='n'>22,36</td><td class='n'>6,5</td></tr>
+<tr><td>S3 DFS</td><td class='n'>985</td><td class='n'>2 222</td><td class='n'>14,38</td><td class='n'>6,5</td></tr>
+</tbody>
+</table>
+<p>O tempo por sucessor gerado fica perto de 5 a 7 µs enquanto o número de estados cresce quase 100
+vezes: o custo é linear nos sucessores, com um fator logarítmico pequeno, como a teoria prevê. As
+alturas da AVL ficam dentro do limite teórico (13 com 1&#8239;444 chaves, limite 14), enquanto a árvore
+sem balanceamento chega a 26 com as mesmas chaves na mesma ordem.</p>
+<p><b>Por que a exploração fica cara.</b> Sem controle de visitados, os nós por nível em S3 são 1, 4,
+10, 32, 91, 279, 828, 2&#8239;537 e 7&#8239;691 (profundidades 0 a 8): quase o triplo a cada movimento. Só a
+profundidade 7 já tem mais nós (2&#8239;537) que os 2&#8239;074 estados distintos do mapa inteiro. Os visitados transformam uma busca
+exponencial numa busca linear no espaço de estados; cada condição nova (pista, porta, cadeia, energia)
+multiplica esse espaço. Nos cenários do jogo, toda busca termina em menos de 25 ms; o limite prático
+está no Bubble, que leva cerca de 6 s com 5&#8239;000 registros e por isso a tela de Resultados lê o
+benchmark gravado em vez de medir na hora.</p>
+
+<h1>9. Uso de IAG e curadoria humana</h1>
+<p>O projeto foi feito com apoio intenso de IA generativa: Codex numa primeira análise do enunciado e
+Claude Code (Opus 5.5 e Sonnet 5.5) na síntese, no planejamento, no código, nos testes, nas revisões e
+na redação deste relatório. O registro completo, uma linha por interação relevante, está em
+<code>docs/uso_iag.md</code> e aparece no jogo em Resultados → Uso de IAG. Decisões do aluno
+registradas: seguir os planos sem paradas para aprovação, aceitando as recomendações da IA (AD-002),
+e pedir uma execução mais econômica, com Sonnet no trabalho geral e Opus nos pontos críticos
+(AD-021). As decisões técnicas (DEC-01…27 e os AD) foram propostas pela IA e aceitas por essa
+delegação. Na tabela, "Como foi validado" descreve conferências feitas pelas próprias ferramentas; a
+validação humana é o quadro no fim desta seção. A revisão do código linha a linha pelo aluno
+ainda não foi feita; até aqui, a validação humana foi jogar as cinco fases e rodar os testes.</p>
+<table class="fino">
+<thead><tr><th style="width:13%">Ferramenta e data</th><th style="width:19%">Objetivo do prompt</th>
+<th style="width:24%">Trecho/ideia aproveitada</th><th style="width:22%">Alterações feitas por você</th>
+<th style="width:22%">Como foi validado</th></tr></thead>
+<tbody>
+<tr><td>Codex, 06/12/2026</td><td>Analisar o enunciado e propor requisitos, projeto e tarefas.</td><td>Motor único para manual e solver; BFS testando o objetivo na saída da fila; desfazer inverso devolvendo à frente; trava da Fase 5.</td><td>Nenhuma (a IA mudou na síntese: grafo não dirigido, porta por mecanismo, aviso por dominância).</td><td>Afirmações reproduzidas num oráculo e conferidas por enumeração.</td></tr>
+<tr><td>Claude Code, 06/12/2026</td><td>Análise independente às cegas, confronto e síntese final.</td><td>Rastreabilidade por requisito; dominância com <code>teto</code>; cenários S1 a S3; enigma de estabilidade.</td><td>Nenhuma (a IA corrigiu na síntese: teste da BFS, desfazer, pivô e contagem).</td><td><code>conferencia_final.py</code>: 255 de 255 verificações.</td></tr>
+<tr><td>Claude Code, 06 e 07/12/2026</td><td>Planejar o núcleo e a interface web e derivar os critérios.</td><td>Dois planos com critérios testáveis e as decisões AD-005 a AD-020.</td><td>Nenhuma nos planos. O aluno decidiu seguir sem aprovações intermediárias e economizar execução.</td><td>Validadores de plano e de critérios com 0 erros.</td></tr>
+<tr><td>Claude Code, 07/12/2026</td><td>Mapa, regras R1–R7, BFS, DFS e AVL (tarefas T02, T03, T05).</td><td>Estado imutável e chave com máscaras; três buscas sobre <code>sucessores</code>; AVL com os quatro casos.</td><td>Nenhuma.</td><td>Testes escritos antes do código; rotas, contagens e rotações conferidas com os números de referência.</td></tr>
+<tr><td>Claude Code, 07/12/2026</td><td>Fase 1: registros, Fisher–Yates e as três ordenações (T06).</td><td>Algoritmos com contagem e eventos; diagnóstico do primeiro erro; benchmark.</td><td>Nenhuma (a IA acrescentou: teste do pior caso do Quick).</td><td>Defeitos plantados numa cópia reprovados; 48 medições conferidas.</td></tr>
+<tr><td>Claude Code, 07/12/2026</td><td>Fase 2: custódia com desfazer inverso e dica (T07).</td><td>Funções <code>pode_*</code>, <code>devolver_frente</code>, BFS como dica.</td><td>Nenhuma (a IA registrou: AD-018 e AD-025).</td><td>12 defeitos plantados reprovados; partida no terminal.</td></tr>
+<tr><td>Claude Code (Opus), 07/12/2026</td><td>Revisão crítica: jogar como quem nunca viu o projeto e plantar as armadilhas.</td><td>Aviso de que S0 e S1 são treino; comandos com maiúscula e acento; parte que falta para o Selo 4.</td><td>Nenhuma (a IA não mudou as regras do domínio).</td><td>30 defeitos apanhados; cada correção com teste que falhou antes.</td></tr>
+<tr><td>Claude Code, 07/12/2026</td><td>Redigir este relatório, o roteiro de demonstração e o guia de estudo (T14).</td><td>Texto, figuras geradas pelo próprio código e tabelas.</td><td>Nenhuma.</td><td>Números medidos rodando o jogo; PDF conferido página a página.</td></tr>
+<tr><td>Claude Code, 07/12/2026</td><td>Interface no navegador, sobre o mesmo domínio (T15 a T18).</td><td>Servidor local, API com estado e eventos, telas animadas e testes.</td><td>Nenhuma.</td><td>Testes de API e no Chrome sem janela; 28 capturas comparadas com as telas de referência.</td></tr>
+<tr><td>Claude Code, 07/12/2026</td><td>Jogar a web sem ler o código, ajustar o que travou e descrever a web neste relatório (T18).</td><td>Textos mais claros, tecla para a Parte B, botão do Cofre, pistas do mapa final e três figuras.</td><td>Nenhuma.</td><td><code>python3 -m unittest</code>, capturas refeitas e PDF conferido página a página.</td></tr>
+<tr><td>Claude Code (Opus 5.5), 07/12/2026</td><td>Revisar este relatório como a avaliadora: cada número e afirmação contra o código e o enunciado.</td><td>Rotas recusadas do EP §7.5, profundidade da recursão, estrutura vazia, custo de conferir rota, atribuições à IA.</td><td>Nenhuma.</td><td>Números refeitos com <code>resolver</code>, <code>benchmark.json</code> e <code>unittest</code>; roteiro rodado numa pasta temporária.</td></tr>
+</tbody>
+</table>
+<p><b>O que a curadoria apanhou até aqui</b> (feita pelas próprias rodadas de IA, o que não substitui
+a revisão humana): a primeira análise usava grafo dirigido, que podia tornar o destino inalcançável; a
+análise independente tinha erros no teste da BFS e no desfazer, corrigidos na síntese; dois critérios do plano se contradiziam
+(desfazer depois da vitória, AD-025); e um jogador real travaria ao digitar "Merge" ou "critério"
+(AD-029).</p>
+<div class="aviso"><b>Curadoria do aluno</b><br>
+☒ rodei os testes (<code>python3 -m unittest</code>: 635 testes sem falhas) e joguei as cinco fases até abrir o Cofre;<br>
+☒ decidi como executar o trabalho: seguir os planos sem paradas para aprovação e usar o modelo mais forte só nos pontos críticos.</div>
+
+<h1>10. Dificuldades, limitações, melhorias e conclusão</h1>
+<h2>10.1 Ambiguidades do enunciado e decisões</h2>
+<p>Propostas na análise feita com IA e aceitas pela delegação do AD-002; a justificativa de cada uma
+está em <code>outputs/contexto-final/requirements.md</code> (AMB e DEC).</p>
+<table class="inteira">
+<thead><tr><th>Dificuldade</th><th>Decisão</th></tr></thead>
+<tbody>
+<tr><td>"Arquivo Oeste" não existe na tabela de vértices.</td><td>Novo vértice G, que exige SEQ para entrar (DEC-01).</td></tr>
+<tr><td>"Todos os selos recuperados" na abertura da Fase 5, com cinco fases.</td><td>Selos 1 a 4 liberam a Fase 5; o 5 abre o Cofre (DEC-02).</td></tr>
+<tr><td><code>portas_liberadas</code> seria redundante se toda porta dependesse só de pista.</td><td>Uma porta por mecanismo (painel), o que torna as portas parte real da chave (DEC-03).</td></tr>
+<tr><td>Com energia na chave, um aviso "já explorado" por chave exata nunca dispara.</td><td>Aviso por dominância (DEC-04).</td></tr>
+<tr><td>Quick não estável contra "comparar o resultado dos três".</td><td>A comparação entre algoritmos usa a chave total (com o id) (DEC-10).</td></tr>
+<tr><td>"Estados visitados" não está definido.</td><td>Contar separados descobertos, visitados, expandidos, duplicados, fila máxima e profundidade (DEC-11).</td></tr>
+</tbody>
+</table>
+<h2>10.2 Dificuldades técnicas</h2>
+<p>As três primeiras apareceram nas rodadas com IA e estão registradas nos AD e nas notas de tarefa.</p>
+<ul>
+<li>A DFS iterativa só repete a ordem da recursiva se marcar ao desempilhar e empilhar em ordem
+reversa; a versão que marca ao empilhar é reprovada por um teste.</li>
+<li>No retrato da árvore antes de uma rotação, as alturas guardadas dos ancestrais ainda são antigas;
+o retrato calcula h e fb pela forma da árvore.</li>
+<li>Desfazer depois da vitória contradizia o critério de desfazer todas as jogadas da Fase 2; a regra
+única é recusar (AD-014, AD-025).</li>
+<li>Dificuldade pessoal: reconhecer, na AVL, os casos LL, RR, LR e RL pelo fator de balanceamento (a figura da seção 5.1 mostra os quatro).</li>
+</ul>
+<h2>10.3 Limitações e melhorias</h2>
+<ul>
+<li>A interface web é para uma pessoa, no próprio computador, em tela de computador (não foi
+feita para celular). Os mapas são pequenos (até 12 vértices), com desenho fixo.</li>
+<li>O arquivo de progresso não é assinado (pode ser editado à mão) e não guarda partida no meio de
+uma fase.</li>
+<li>A AVL não remove (o enunciado não pede); a dominância não vale para a DFS iterativa.</li>
+<li>Tempos medidos numa única máquina; o Bubble é inviável acima de alguns milhares de registros.</li>
+<li><b>Melhorias:</b> geração
+procedural de mapas com verificação de solução reaproveitando a BFS, heurística A* comparada às duas
+buscas e editor de fases em JSON.</li>
+</ul>
+<h2>10.4 Conclusão</h2>
+<p>Cada estrutura aparece no jogo porque a regra precisa dela: a fila impõe a ordem de chegada, a
+pilha obriga a pensar no que se enterra, a lista dupla permite desfazer em O(1), o grafo de estados
+mostra que "mesmo lugar" não é "mesmo estado" e a AVL guarda essa memória em tempo logarítmico. Os
+experimentos confirmam as ordens de crescimento previstas, inclusive onde o Bubble é o melhor
+(entrada ordenada) e onde a DFS é mais rápida mas devolve uma rota pior. O que ainda falta é a
+revisão do código linha a linha pelo aluno.</p>
+</body>
+</html>

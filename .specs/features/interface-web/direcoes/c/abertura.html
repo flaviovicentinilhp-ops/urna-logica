@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · abertura · direção C, Fio condutor</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/fio.css">
+<link rel="stylesheet" href="css/fio-diagrama.css">
+<link rel="stylesheet" href="css/abertura.css">
+</head>
+<body>
+<!-- Quadro final da abertura, sem progresso salvo: cinco selos vazados e o Cofre fechado.
+     Ícones: traçados de icones/seta.svg e icones/cadeado.svg (derivados do Lucide, ISC; ver icones/LICENSE-lucide.txt). -->
+<main id="movimento" class="palco" aria-labelledby="titulo-jogo">
+  <header class="ab-topo surge">
+    <p class="sobretitulo">Jogo educacional · Estruturas de dados e algoritmos</p>
+    <p class="ab-teclas nota">
+      <span><kbd class="tecla">P</kbd> modo projetor</span>
+      <span><kbd class="tecla">?</kbd> ajuda</span>
+    </p>
+  </header>
+
+  <h1 id="titulo-jogo" class="ab-titulo titulo-jogo" aria-label="Urna Lógica"><span class="surge" aria-hidden="true">Urna</span> <span class="surge atraso-2" aria-hidden="true">Lógica</span></h1>
+  <p class="ab-subtitulo subtitulo surge atraso-3">O Enigma da Eleição de Verídia</p>
+
+  <svg class="diagrama" viewBox="0 0 1920 1080" role="img" aria-labelledby="fio-titulo fio-desc">
+    <title id="fio-titulo">Os cinco selos e o Cofre</title>
+    <desc id="fio-desc">Um fio sai do botão Jogar e passa pelos cinco selos, todos vazados: Arquivo, Custódia, Rota, Estados e Auditoria. O fio termina no cadeado fechado do Cofre. Nenhum selo foi ganho.</desc>
+
+    <!-- o fio: trecho ainda não percorrido em --linha de 3 px; desenha-se de Jogar até o cadeado -->
+    <path class="fio fio--grosso desenha atraso-5" pathLength="1" d="M392 660 H1650"/>
+    <!-- o próximo trecho, de Jogar até o primeiro selo pendente, em tinta -->
+    <path class="fio fio--tinta desenha desenha--rapido atraso-5" pathLength="1" d="M392 660 H540"/>
+
+    <!-- selos vazados: acendem quando o fio passa por eles -->
+    <g class="acende atraso-6">
+      <circle class="ab-selo" cx="560" cy="660" r="20"/>
+      <text class="t-rotulo ancora-meio" x="560" y="728">Arquivo</text>
+      <text class="t-nota ancora-meio" x="560" y="758">Fase 1</text>
+    </g>
+    <g class="acende atraso-7">
+      <circle class="ab-selo" cx="776" cy="660" r="20"/>
+      <text class="t-rotulo ancora-meio" x="776" y="728">Custódia</text>
+      <text class="t-nota ancora-meio" x="776" y="758">Fase 2</text>
+    </g>
+    <g class="acende atraso-8">
+      <circle class="ab-selo" cx="992" cy="660" r="20"/>
+      <text class="t-rotulo ancora-meio" x="992" y="728">Rota</text>
+      <text class="t-nota ancora-meio" x="992" y="758">Fase 3</text>
+    </g>
+    <g class="acende atraso-9">
+      <circle class="ab-selo" cx="1208" cy="660" r="20"/>
+      <text class="t-rotulo ancora-meio" x="1208" y="728">Estados</text>
+      <text class="t-nota ancora-meio" x="1208" y="758">Fase 4</text>
+    </g>
+    <g class="acende atraso-10">
+      <circle class="ab-selo" cx="1424" cy="660" r="20"/>
+      <text class="t-rotulo ancora-meio" x="1424" y="728">Auditoria</text>
+      <text class="t-nota ancora-meio" x="1424" y="758">Fase 5 · travada</text>
+    </g>
+
+    <!-- o Cofre: cadeado de 80 px com traço de 3 px -->
+    <g class="ab-cadeado acende atraso-11">
+      <g transform="translate(1640 605) scale(3.3333)">
+        <path class="icone-svg" d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/>
+        <path class="icone-svg" d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </g>
+      <text class="t-rotulo ancora-meio" x="1680" y="728">Cofre</text>
+      <text class="t-nota ancora-meio" x="1680" y="758">fechado</text>
+    </g>
+  </svg>
+
+  <p class="ab-manchete manchete surge atraso-12">Cinco selos. Um cofre. Nenhum palpite.</p>
+
+  <nav aria-label="Menu principal">
+    <ol class="menu">
+      <li class="menu__item menu__item--principal surge atraso-4">
+        <span class="menu__tecla" aria-hidden="true">1</span>
+        <button class="botao botao--principal" type="button" autofocus aria-keyshortcuts="1">Jogar
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+        </button>
+      </li>
+      <li class="menu__item surge atraso-12">
+        <span class="menu__tecla" aria-hidden="true">2</span>
+        <button class="botao botao--texto" type="button" aria-keyshortcuts="2">Resolver</button>
+      </li>
+      <li class="menu__item surge atraso-12">
+        <span class="menu__tecla" aria-hidden="true">3</span>
+        <button class="botao botao--texto" type="button" aria-keyshortcuts="3">Instruções</button>
+      </li>
+      <li class="menu__item surge atraso-13">
+        <span class="menu__tecla" aria-hidden="true">4</span>
+        <button class="botao botao--texto" type="button" aria-keyshortcuts="4">Resultados</button>
+      </li>
+      <li class="menu__item surge atraso-13">
+        <span class="menu__tecla" aria-hidden="true">0</span>
+        <button class="botao botao--texto" type="button" aria-keyshortcuts="0">Sair</button>
+      </li>
+    </ol>
+  </nav>
+
+  <p class="ab-nota nota-media surge atraso-14">Nenhum selo ainda. As fases 1 a 4 podem ser jogadas em qualquer ordem; a Fase 5 abre com os quatro primeiros selos, e o Cofre, com os cinco.</p>
+</main>
+</body>
+</html>

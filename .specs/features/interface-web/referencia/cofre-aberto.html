@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Cofre de Verificação aberto</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g6-fase5-cofre.css">
+</head>
+<body>
+<!-- Captura 26 (capturas-28.md): cofre-aberto.
+     Rota reproduzível: #/cofre?progresso=cinco-selos&movimento=0
+     Estado exato: progresso cinco-selos carregado (selos [1, 2, 3, 4, 5], feito jogando a Fase 5
+     até o relatório consistente); GET /api/estado com cofre_aberto true (critério 206). O texto
+     do Cofre aberto é o do domínio (nucleo, critério 414): "Cofre de Verificação aberto: os cinco
+     selos estão reunidos e a trilha é consistente.". Último quadro (movimento=0).
+     Números: os cinco selos. Nenhum número calculado.
+     Desenho (regras para T17; identidade §9.8; critérios 217 e 232):
+     - faixa: "Cofre de Verificação", os cinco pontos cheios, o cadeado aberto, "5 de 5 selos" e
+       os comandos Esc, ? e P;
+     - corpo: o cadeado grande aberto (símbolo cadeado-aberto, mesma caixa do fechado: o corpo não
+       sai do lugar e só a alça sobe) com o mostrador de cofre-fechado: os cinco pontos cheios e "5
+       de 5 selos"; a partir da coluna 5, a manchete (o texto do domínio até os dois-pontos) e o
+       lede (o resto, com a inicial em maiúscula pelo CSS);
+     - animação (fora da captura, movimento=1): os pontos viajam dos selos da faixa até o corpo do
+       cadeado, a alça sobe e a manchete aparece, nessa ordem; com movimento=0 ou depois de End, a
+       tela vai direto a este quadro;
+     - a região aria-live anuncia o texto do domínio inteiro. -->
+<main class="palco tela-trava" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Cofre de Verificação</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 5 de 5. Cofre aberto."><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="icone icone-cadeado-aberto" aria-hidden="true"></span><span class="selos-texto">5 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="trava-corpo" aria-label="Cofre de Verificação">
+    <div class="trava-figura" role="img" aria-label="Cofre aberto, com os cinco selos dentro">
+      <svg class="trava-cadeado" viewBox="2.5 0.5 19 22" width="323" height="374" aria-hidden="true" focusable="false"><use class="svg-icone" href="icones/simbolos.svg#cadeado-aberto" width="24" height="24"/></svg>
+      <div class="trava-mostrador" aria-hidden="true"><span class="trava-selos"><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span></span><span class="trava-contagem">5 de 5 selos</span></div>
+    </div>
+    <div class="trava-texto">
+      <h1 class="manchete" id="manchete">Cofre de Verificação aberto</h1>
+      <p class="lede trava-lede">os cinco selos estão reunidos e a trilha é consistente.</p>
+    </div>
+  </section>
+
+  <p class="so-leitor" aria-live="polite">Cofre de Verificação aberto: os cinco selos estão reunidos e a trilha é consistente.</p>
+</main>
+</body>
+</html>

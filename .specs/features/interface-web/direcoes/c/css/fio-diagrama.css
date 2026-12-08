@@ -1,0 +1,103 @@
+/* Direção C, "Fio condutor": diagramas em SVG (fios, nós, vértices), movimento e modo projetor.
+   Os fios são de 2 px (estrutura) ou 3 px (destaque); o azul só aparece onde o algoritmo trabalha. */
+
+/* ---------- camada do diagrama: SVG do tamanho do palco, coordenadas = pixels do palco ---------- */
+.diagrama {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--palco-l);
+  height: var(--palco-a);
+  overflow: visible;
+  pointer-events: none;
+}
+.diagrama text { font-family: var(--fonte); font-variant-numeric: tabular-nums; }
+
+/* ---------- fios ---------- */
+.fio { fill: none; stroke: var(--linha); stroke-width: var(--fio); stroke-linecap: round; stroke-linejoin: round; }
+.fio--grosso { stroke-width: var(--fio-destaque); }
+.fio--algoritmo { stroke: var(--algoritmo); stroke-width: var(--fio-destaque); }
+.fio--tinta { stroke: var(--ink); stroke-width: var(--fio-destaque); }
+.juncao { fill: var(--algoritmo); }
+.terminal { fill: var(--bg); stroke: var(--algoritmo); stroke-width: var(--fio-destaque); }
+
+/* ---------- nós da árvore e contas da fila: retângulo de raio 8 e rótulo de 24 px ---------- */
+.no rect { stroke-width: var(--fio-destaque); }
+.no text { font-size: var(--t-rotulo); font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.no--visitado rect { fill: var(--algoritmo-tinta); stroke: var(--algoritmo-tinta); }
+.no--visitado text { fill: var(--bg); }
+.no--fronteira rect { fill: var(--bg); stroke: var(--algoritmo); }
+.no--fronteira text { fill: var(--ink); }
+.no--atual rect { fill: var(--algoritmo-claro); stroke: var(--algoritmo); }
+.no--atual text { fill: var(--ink); font-weight: 700; }
+
+/* ---------- conta da ordem de visita: ponto no fio ---------- */
+.conta--visitada { fill: var(--algoritmo-tinta); }
+.amostra-visitado { fill: var(--algoritmo-tinta); }
+.amostra-fila { fill: var(--bg); stroke: var(--algoritmo); stroke-width: var(--fio-destaque); }
+.conta--atual { fill: var(--algoritmo-claro); stroke: var(--algoritmo); stroke-width: var(--fio-destaque); }
+
+/* ---------- vértices do mapa ---------- */
+.vertice circle { stroke-width: var(--fio-destaque); }
+.vertice text { font-size: 28px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vertice--visitado circle { fill: var(--algoritmo-tinta); stroke: var(--algoritmo-tinta); }
+.vertice--visitado text { fill: var(--bg); }
+.vertice--atual circle { fill: var(--algoritmo-claro); stroke: var(--algoritmo); }
+.vertice--fronteira circle { fill: var(--bg); stroke: var(--algoritmo); }
+.vertice--neutro circle { fill: var(--bg); stroke: var(--mut-2); stroke-width: var(--fio); }
+.vertice--atual text, .vertice--fronteira text, .vertice--neutro text { fill: var(--ink); }
+.vertice__brilho { fill: none; stroke: var(--algoritmo-claro); stroke-width: 8px; }
+
+/* ---------- textos dentro do SVG (piso de 20 px) ---------- */
+.t-rotulo { font-size: var(--t-rotulo); font-weight: 600; fill: var(--ink); }
+.t-rotulo-forte { font-size: var(--t-rotulo); font-weight: 700; fill: var(--ink); }
+.t-nota { font-size: var(--t-nota); fill: var(--ink-2); }
+.t-nota-forte { font-size: var(--t-nota); font-weight: 600; fill: var(--ink); }
+.t-evento { font-size: var(--t-nota); font-weight: 600; fill: var(--algoritmo-tinta); }
+.t-chave { font-family: var(--fonte-mono); font-size: var(--t-nota); fill: var(--ink); }
+.t-cabeca { font-size: var(--t-nota); fill: var(--ink-2); }
+.ancora-fim { text-anchor: end; }
+.ancora-meio { text-anchor: middle; }
+
+/* ---------- pistas, portas e ícones no mapa ---------- */
+.pista--aut { fill: var(--dado-1); }
+.pista--seq { fill: var(--dado-2); }
+.porta__fundo { fill: var(--bg); }
+.icone-svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.icone-svg--tinta { color: var(--ink); }
+.icone-svg--aut { color: var(--dado-1); }
+.icone-svg--fio { stroke-width: var(--fio-destaque); }
+.icone-svg--fino { stroke-width: var(--fio); }
+
+/* ---------- movimento: fios que se desenham e entrada orquestrada ---------- */
+@keyframes fio-desenha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes surge { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes acende { from { opacity: 0; } to { opacity: 1; } }
+/* A entrada só roda com #movimento na rota (o palco vira :target). Sem isso, e com movimento
+   reduzido, a tela abre direto no quadro final, como movimento=0 nas rotas reproduzíveis. */
+@media (prefers-reduced-motion: no-preference) {
+  .palco:target .desenha {
+    stroke-dasharray: 1;
+    animation: fio-desenha var(--dur-cena) var(--curva-entra) both;
+    animation-delay: var(--atraso, 0s);
+  }
+  .palco:target .desenha--rapido { animation-duration: var(--dur-base); }
+  .palco:target .surge { animation: surge var(--dur-base) var(--curva-entra) both; animation-delay: var(--atraso, 0s); }
+  .palco:target .acende { animation: acende var(--dur-base) var(--curva-entra) both; animation-delay: var(--atraso, 0s); }
+}
+.atraso-1 { --atraso: 0.07s; }  .atraso-2 { --atraso: 0.14s; }  .atraso-3 { --atraso: 0.21s; }
+.atraso-4 { --atraso: 0.3s; }   .atraso-5 { --atraso: 0.45s; }  .atraso-6 { --atraso: 0.6s; }
+.atraso-7 { --atraso: 0.8s; }   .atraso-8 { --atraso: 1s; }     .atraso-9 { --atraso: 1.2s; }
+.atraso-10 { --atraso: 1.4s; }  .atraso-11 { --atraso: 1.6s; }  .atraso-12 { --atraso: 1.8s; }
+.atraso-13 { --atraso: 2s; }    .atraso-14 { --atraso: 2.2s; }
+
+/* ---------- modo projetor (tecla P): fios de 3 px, --mut vira --ink-2, menos texto de apoio ---------- */
+.modo-projetor { --fio: 3px; --mut: var(--ink-2); }
+.modo-projetor .secundario { display: none; }

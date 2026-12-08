@@ -1,0 +1,226 @@
+/* Direção B: tela de abertura (identidade §9, item 1).
+   O título em escala de herói, o medidor dos cinco selos com o cadeado do Cofre, a manchete e o
+   menu do RF01 como seletor de instrumento: tecla escrita ao lado, linhas separadas por fio. */
+
+.abertura {
+  grid-template-rows:
+    24px          /* sobretítulo */
+    16px
+    198px         /* título: 220 px x 0,9 */
+    36px          /* folga para a descendente do g */
+    52px          /* subtítulo */
+    36px
+    var(--fio)
+    40px
+    1fr;          /* manchete, medidor e atalhos | menu */
+}
+
+.abertura__sobre {
+  grid-row: 1;
+  grid-column: 1 / -1;
+}
+
+.abertura__titulo {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  font-size: var(--t-heroi);
+  font-weight: var(--peso-heroi);
+  line-height: 0.9;
+  letter-spacing: var(--track-heroi);
+  white-space: nowrap;
+}
+
+.abertura__subtitulo {
+  grid-row: 5;
+  grid-column: 1 / -1;
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-titulo);
+  line-height: 1.15;
+  letter-spacing: var(--track-titulo);
+  color: var(--ink-2);
+}
+
+.abertura > .fio {
+  grid-row: 7;
+}
+
+/* ---------- manchete e medidor dos selos ---------- */
+
+.abertura__selos {
+  grid-row: 9;
+  grid-column: 1 / 8;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+.abertura__selos .abertura__atalhos {
+  margin-top: auto;
+}
+
+.medidor {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-items: start;
+}
+
+/* o trilho do medidor: fio de 2 px que liga o primeiro selo ao cadeado */
+.medidor::before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: var(--fio);
+  background: var(--linha);
+}
+
+.medidor__posto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.selo--grande {
+  width: 56px;
+  height: 56px;
+  border-width: var(--fio-destaque);
+  background: var(--bg);
+}
+
+.medidor__cofre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: var(--bg);
+}
+
+.medidor__cofre .icone {
+  width: 48px;
+  height: 48px;
+}
+
+.medidor__rotulo {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.medidor__posto--cofre .medidor__rotulo {
+  font-weight: 700;
+}
+
+.medidor__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 164px;
+  text-align: center;
+}
+
+.medidor__conteudo {
+  font-size: var(--t-nota);
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+
+.medidor__leitura {
+  margin-top: 32px;
+  font-size: var(--t-rotulo);
+  color: var(--ink-2);
+}
+
+.medidor__leitura strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- menu do RF01 ---------- */
+
+.menu {
+  grid-row: 9;
+  grid-column: 9 / -1;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu__titulo {
+  margin-bottom: 12px;
+}
+
+.menu__lista {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--fio) solid var(--linha);
+}
+
+.menu__item {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  column-gap: 20px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.menu__item .tecla {
+  width: 56px;
+  height: 56px;
+  font-size: 26px;
+  color: var(--ink);
+}
+
+.menu__botao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 72px;
+  padding: 6px 20px;
+  border-radius: var(--raio);
+  text-align: left;
+}
+
+.menu__nome {
+  font-size: 40px;
+  font-weight: var(--peso-titulo);
+  line-height: 1.1;
+  letter-spacing: var(--track-titulo);
+}
+
+.menu__desc {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.menu__botao--principal {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.menu__botao--principal .menu__desc {
+  color: var(--bg);
+}
+
+/* ---------- atalhos globais ---------- */
+
+.abertura__atalhos {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+}
+
+.abertura__atalhos span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}

@@ -1,0 +1,215 @@
+/* Direção C, "Fio condutor": palco, tipografia e componentes comuns.
+   Valores só de tokens.css (cópia de outputs/identidade/tokens.css, que não se edita).
+   Sem biblioteca, sem fonte baixada, sem estilo embutido no HTML (CSP default-src 'self').
+   Anima só transform, opacity e stroke-dashoffset. Texto abaixo de 26 px usa --ink-2, nunca --mut. */
+
+/* ---------- palco de 1920 x 1080 ---------- */
+:root {
+  /* escala sem JavaScript: tan(atan2(a, b)) devolve a razão a/b como número */
+  --escala: min(tan(atan2(100vw, 1920px)), tan(atan2(100vh, 1080px)));
+  /* início de cada coluna: área segura de 96 px, colunas de 120 px, calha de 24 px */
+  --c1: 96px;  --c2: 240px;  --c3: 384px;  --c4: 528px;  --c5: 672px;  --c6: 816px;
+  --c7: 960px; --c8: 1104px; --c9: 1248px; --c10: 1392px; --c11: 1536px; --c12: 1680px;
+  --fim-grade: 1800px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); }
+body {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--fonte);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, ul, ol, li, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+.palco {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--palco-l);
+  height: var(--palco-a);
+  overflow: hidden;
+  background: var(--bg);
+}
+/* fora de 1920 x 1080 o palco escala e centraliza; a sobra fica branca */
+@media (width < 1920px), (width > 1920px), (height < 1080px), (height > 1080px) {
+  .palco {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(var(--escala));
+  }
+}
+
+/* ---------- tipografia (escala da identidade, seção 3) ---------- */
+.sobretitulo {
+  font-size: var(--t-sobre);
+  font-weight: 600;
+  letter-spacing: var(--track-sobre);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  line-height: 1.2;
+}
+.titulo-jogo {
+  font-size: var(--t-heroi);
+  font-weight: var(--peso-heroi);
+  letter-spacing: var(--track-heroi);
+  line-height: 0.9;
+}
+.manchete {
+  font-size: var(--t-manchete);
+  font-weight: var(--peso-heroi);
+  letter-spacing: var(--track-manchete);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.subtitulo {
+  font-size: var(--t-titulo);
+  font-weight: 400;
+  letter-spacing: var(--track-titulo);
+  color: var(--ink-2);
+  line-height: 1.15;
+}
+.titulo-painel {
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--track-titulo);
+  line-height: 1.15;
+}
+.corpo { font-size: var(--t-corpo); line-height: 1.35; max-width: 60ch; }
+.nota { font-size: var(--t-nota); color: var(--ink-2); line-height: 1.3; }
+.nota-media { font-size: var(--t-rotulo); color: var(--ink-2); line-height: 1.35; }
+.num { font-variant-numeric: tabular-nums; }
+.chave { font-family: var(--fonte-mono); font-variant-numeric: tabular-nums; }
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- foco visível: 3 px de tinta, afastado 3 px ---------- */
+:focus-visible { outline: var(--foco-largura) solid var(--ink); outline-offset: 3px; }
+
+/* ---------- ícones: traço de 24 x 24, linha de 2 px, currentColor ---------- */
+.icone {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- selos: cinco pontos de 16 px e o cadeado do Cofre ---------- */
+.selos { display: flex; align-items: center; gap: 12px; }
+.selos__rotulo { font-size: var(--t-nota); color: var(--ink-2); margin-right: 4px; }
+.selo {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: var(--fio) solid var(--ink);
+  background: var(--bg);
+}
+.selo--ganho { background: var(--ink); }
+
+/* ---------- botões: tinta cheia (principal) ou só texto; raio 8; 56 px ---------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  cursor: pointer;
+}
+.botao--principal { background: var(--ink); color: var(--bg); }
+.botao--compacto { font-size: var(--t-rotulo); padding: 0 20px; }
+.botao--texto { padding: 0 12px; }
+.atalho { font-size: var(--t-nota); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* tecla: rótulo de 22 px num contorno de 2 px, raio 8 (não é pílula nem botão) */
+.atalho kbd, .tecla {
+  display: inline-block;
+  min-width: 34px;
+  padding: 1px 8px;
+  border: var(--fio) solid var(--linha);
+  border-radius: var(--raio);
+  font: inherit;
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* ---------- abas sublinhadas: fio de 3 px em tinta, sem caixa ---------- */
+.abas { display: flex; align-items: center; gap: 4px; }
+.abas + .abas { margin-left: 48px; }
+.abas__rotulo { font-size: var(--t-nota); color: var(--ink-2); margin-right: 8px; }
+.aba {
+  position: relative;
+  min-height: 56px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-corpo);
+  font-weight: 400;
+  cursor: pointer;
+}
+.aba[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+.aba[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: var(--fio-destaque);
+  background: var(--ink);
+}
+
+/* ---------- placar: até 3 números de 128 px, sem caixa, separados por fio ---------- */
+.placar { display: flex; align-items: flex-start; }
+.placar__item { padding: 0 40px; border-left: var(--fio) solid var(--linha); }
+.placar__item:first-child { padding-left: 0; border-left: 0; }
+.placar__numero {
+  display: block;
+  font-size: var(--t-placar);
+  font-weight: var(--peso-heroi);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.placar__legenda { display: block; margin-top: 8px; font-size: var(--t-rotulo); font-weight: 600; color: var(--ink-2); }
+.placar__extra { display: flex; align-items: baseline; gap: 12px; }
+.placar__extra .placar__numero { display: inline; font-size: var(--t-titulo); letter-spacing: -0.015em; }
+.placar__extra .placar__legenda { display: inline; margin: 0; }
+
+/* ---------- selo de execução: ponto de 10 px e texto, sem borda e sem pílula ---------- */
+.execucao { display: inline-flex; align-items: center; gap: 12px; font-size: var(--t-nota); color: var(--ink-2); }
+.execucao__ponto { width: 10px; height: 10px; border-radius: 50%; border: var(--fio) solid var(--ink); }
+.execucao--rodando .execucao__ponto,
+.execucao--pausado .execucao__ponto { background: var(--ink); }
+
+/* ---------- controles de passo ---------- */
+.controles { display: flex; align-items: center; gap: 28px; }
+.controles__grupo { display: flex; align-items: center; gap: 8px; }
+.passo { font-size: var(--t-rotulo); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.progresso { display: block; width: 160px; height: 8px; overflow: visible; }
+.progresso line { stroke-width: var(--fio-destaque); stroke-linecap: round; }
+.progresso__trilho { stroke: var(--linha); }
+.progresso__feito { stroke: var(--ink); }

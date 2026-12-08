@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Instruções da Fase 3</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g7-resultados-instrucoes.css">
+</head>
+<body>
+<!-- Captura 28 (capturas-28.md): instrucoes-3.
+     Rota reproduzível: #/instrucoes/3?movimento=0 (servidor novo, sem progresso: 0 de 5 selos).
+     Estado exato: GET /api/instrucoes/3 (critérios 233, 234, 245 e 249 do plano interface-web) com
+     a aba Fase 3 ativa e o exemplo no último quadro, depois das 5 respostas de exemplo.respostas.
+     - titulo "O Mapa das Seções" (EP §7, ep.txt linha 356); objetivo, comandos, selo e regras: os
+       textos de instrucoes(3) do domínio (plano nucleo, porta P54), propostos aqui e listados em
+       textos/g7-resultados-instrucoes.md. Cada regra traz o literal do domínio, sem mudança:
+       "sem conexão", "porta AUT@BF fechada (requer AUT)" (AD-008), "energia insuficiente",
+       "nada a desfazer", "fase concluída" (AD-014) e o aviso "JÁ EXPLORADO" (plano nucleo, P11).
+     - exemplo: fase 3, cenário s0, ações B, F, D, B e F numa SessaoManual temporária
+       (critério 234). Respostas, uma por ação:
+       1. MOVER(B): ACEITO, aviso ""; estado (B, ∅, ∅, 0, 3).
+       2. MOVER(F): BLOQUEADO, motivo "porta AUT@BF fechada (requer AUT)"; estado igual.
+       3. MOVER(D): ACEITO; eventos andar B→D energia 2, pista AUT, porta AUT@BF; estado
+          (D, {AUT}, {AUT@BF}, 0, 2).
+       4. MOVER(B): ACEITO, aviso "" (a configuração B com AUT ainda não tinha sido vista);
+          estado (B, {AUT}, {AUT@BF}, 0, 1).
+       5. MOVER(F): OBJETIVO; estado (F, {AUT}, {AUT@BF}, 0, 0), chave (3,1,1,0,0); trilha
+          A → B → D → B → F, a rota de S0 do design §7.9. Sem selo: o selo 3 vem só de S2 (design
+          §9), e a sessão do exemplo não toca no progresso.
+     Números: E0 = 4 e as regras R1 a R7 de S0 (design §7.2 e §7.3); o 2º e o 5º resultado estão
+     no critério 234. Os estados de cada resposta, a ausência de aviso na 4ª jogada e a chave final
+     foram calculados no rascunho do grupo (regras do design §7.3, chave do §7.4) e conferidos no
+     oráculo (mapa_final.S0, só para conferir).
+     Mapa: coordenadas/s0.json (do grupo g3) com escala 0,45 e deslocamento (1, −71), 1 unidade =
+     1 px: A (46, 64), B (271, 64), D (271, 154), F (496, 64). Locais de raio 24, como no Resolver;
+     a ficha (raio 30, halo 34) cobre F, com o ícone pessoa e a letra. A trilha cinza de 10 px passa
+     por A, B, D, B e F. A porta AUT@BF está liberada (cadeado aberto); o id fica embaixo, 13 px à
+     esquerda do centro, a 40 px da pista que a ficha carrega (README: dois rótulos na mesma altura
+     a 40 px ou mais). Nenhum azul: quem move a ficha é o jogador. Só uma cor de dado (--dado-1,
+     a chave da pista AUT).
+     Desenho: título, objetivo, selo 3 e comandos na lateral (grade 4 + 8: o título cabe em 2 linhas
+     de 552 px); no palco, as regras numa tabela (regra à esquerda, resposta do jogo à direita, com
+     ícone e rótulo: BLOQUEADO em carmim com o ícone recusa e o motivo em tinta; ACEITO e o aviso
+     JÁ EXPLORADO em tinta) e, embaixo, o exemplo: mapa e energia à esquerda, as 5 jogadas com o
+     estado depois de cada uma e a trilha à direita. No rodapé, a reprodução do exemplo (Espaço
+     reproduz do início; End e → ficam inativos no último quadro) e o contador de jogadas.
+     A faixa não traz "? ajuda": esta já é a tela de ajuda (como a abertura, que é o menu, não traz
+     "Esc menu"). Modo projetor (P): os comandos somem (.projetor-oculto). -->
+<main class="palco tela-fase tela-g7" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Instruções</p>
+    <div class="faixa-abas">
+      <div class="abas" role="tablist" aria-label="Fase">
+        <button class="aba" type="button" role="tab" aria-selected="false">Fase 1</button>
+        <button class="aba" type="button" role="tab" aria-selected="false">Fase 2</button>
+        <button class="aba" type="button" role="tab" aria-selected="true">Fase 3</button>
+        <button class="aba" type="button" role="tab" aria-selected="false">Fase 4</button>
+        <button class="aba" type="button" role="tab" aria-selected="false">Fase 5</button>
+      </div>
+    </div>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 0 de 5. Cofre fechado."><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">0 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral" aria-label="Título, objetivo, selo e comandos da Fase 3">
+    <h1 class="manchete" id="manchete">O Mapa das Seções</h1>
+    <p class="lede g7-objetivo">Leve a ficha de A até F sem esgotar a energia; F só abre com a pista AUT.</p>
+    <section class="g7-selo-bloco" aria-labelledby="g7-titulo-selo">
+      <h2 class="sobretitulo" id="g7-titulo-selo">Selo 3</h2>
+      <p class="g7-selo-linha"><span class="selo" aria-hidden="true"></span><span class="selo-nome">Rota</span><span class="selo-estrutura">grafo com portas</span></p>
+      <p class="g7-selo-condicao">chegue a F no mapa S2 jogando à mão</p>
+    </section>
+    <section class="g7-comandos-bloco projetor-oculto" aria-labelledby="g7-titulo-comandos">
+      <h2 class="sobretitulo" id="g7-titulo-comandos">Comandos</h2>
+      <dl class="g7-comandos">
+        <div class="g7-comando"><dt><kbd class="tecla">A–H</kbd></dt><dd>move a ficha para o local</dd></div>
+        <div class="g7-comando"><dt><kbd class="tecla">↑</kbd><kbd class="tecla">↓</kbd><kbd class="tecla">Enter</kbd></dt><dd>escolhe uma saída e move</dd></div>
+        <div class="g7-comando"><dt><kbd class="tecla">U</kbd></dt><dd>desfaz a última jogada aceita</dd></div>
+        <div class="g7-comando"><dt><kbd class="tecla">R</kbd></dt><dd>reinicia o mapa; R de novo confirma</dd></div>
+      </dl>
+    </section>
+  </section>
+
+  <section class="palco-principal" aria-label="Regras da Fase 3 e exemplo em S0">
+    <section class="g7-regras-bloco" aria-labelledby="g7-titulo-regras">
+      <div class="g7-topo">
+        <h2 class="sobretitulo" id="g7-titulo-regras">Regras</h2>
+        <p class="nota">com a resposta que o jogo mostra</p>
+      </div>
+      <table class="g7-regras">
+        <colgroup><col class="g7-col-regra"><col class="g7-col-resposta"></colgroup>
+        <tbody>
+          <tr><th scope="row">Só se anda por uma conexão do mapa.</th><td><p class="resultado resultado-bloqueado g7-resposta"><span class="icone icone-recusa" aria-hidden="true"></span><span class="resultado-rotulo">BLOQUEADO</span><span class="resultado-motivo">sem conexão</span></p></td></tr>
+          <tr><th scope="row">Uma porta só abre com a pista que ela pede.</th><td><p class="resultado resultado-bloqueado g7-resposta"><span class="icone icone-recusa" aria-hidden="true"></span><span class="resultado-rotulo">BLOQUEADO</span><span class="resultado-motivo">porta AUT@BF fechada (requer AUT)</span></p></td></tr>
+          <tr><th scope="row">Cada movimento gasta 1 de energia.</th><td><p class="resultado resultado-bloqueado g7-resposta"><span class="icone icone-recusa" aria-hidden="true"></span><span class="resultado-rotulo">BLOQUEADO</span><span class="resultado-motivo">energia insuficiente</span></p></td></tr>
+          <tr><th scope="row">U desfaz a última jogada aceita, se houver uma.</th><td><p class="resultado resultado-bloqueado g7-resposta"><span class="icone icone-recusa" aria-hidden="true"></span><span class="resultado-rotulo">BLOQUEADO</span><span class="resultado-motivo">nada a desfazer</span></p></td></tr>
+          <tr><th scope="row">Ao chegar a F, a fase termina; R reinicia.</th><td><p class="resultado resultado-bloqueado g7-resposta"><span class="icone icone-recusa" aria-hidden="true"></span><span class="resultado-rotulo">BLOQUEADO</span><span class="resultado-motivo">fase concluída</span></p></td></tr>
+          <tr><th scope="row">Voltar a um local com as mesmas pistas e portas de antes é aceito, com aviso.</th><td><p class="resultado g7-resposta"><span class="icone icone-check" aria-hidden="true"></span><span class="resultado-rotulo">ACEITO</span><span class="g7-separador" aria-hidden="true">·</span><span class="icone icone-ja-explorado" aria-hidden="true"></span><span class="resultado-rotulo">JÁ EXPLORADO</span></p></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="g7-exemplo" aria-labelledby="g7-titulo-exemplo">
+      <div class="g7-topo">
+        <h2 class="sobretitulo" id="g7-titulo-exemplo">Exemplo em S0</h2>
+        <p class="nota">último quadro das jogadas B, F, D, B e F</p>
+      </div>
+      <div class="g7-exemplo-corpo">
+        <figure class="g7-exemplo-mapa">
+          <svg class="mapa" viewBox="0 0 552 212" width="552" height="212" role="img" aria-label="Mapa S0 no último quadro do exemplo: A, B, D e F; A é o início e F, o destino. A ficha está em F com a pista AUT e 0 de energia; a trilha foi A, B, D, B, F. D tem a pista AUT. A porta AUT@BF, entre B e F, está liberada.">
+            <!-- conexões, em ordem de id -->
+            <line class="mapa-aresta" x1="46" y1="64" x2="271" y2="64"/>
+            <line class="mapa-aresta" x1="271" y1="64" x2="271" y2="154"/>
+            <line class="mapa-aresta" x1="271" y1="64" x2="496" y2="64"/>
+            <!-- trilha percorrida: A, B, D, B, F (cinza de 10 px, sob portas e locais) -->
+            <path class="mapa-trilha" d="M 46 64 L 271 64 L 271 154 L 271 64 L 496 64"/>
+            <!-- porta AUT@BF liberada: halo de raio 18 e cadeado aberto; o id embaixo -->
+            <circle class="mapa-halo" cx="383.5" cy="64" r="18"/>
+            <use class="svg-icone" href="icones/simbolos.svg#cadeado-aberto" x="371.5" y="52" width="24" height="24"/>
+            <text class="mapa-nota-forte" x="370" y="98" text-anchor="middle" dominant-baseline="central">AUT@BF</text>
+            <!-- locais: disco branco com a letra; a ficha cobre F -->
+            <g class="vertice"><circle class="vertice-disco" cx="46" cy="64" r="24"/><text class="vertice-letra" x="46" y="64">A</text></g>
+            <g class="vertice"><circle class="vertice-disco" cx="271" cy="64" r="24"/><text class="vertice-letra" x="271" y="64">B</text></g>
+            <g class="vertice"><circle class="vertice-disco" cx="271" cy="154" r="24"/><text class="vertice-letra" x="271" y="154">D</text></g>
+            <g class="vertice"><circle class="vertice-disco" cx="496" cy="64" r="24"/><text class="vertice-letra" x="496" y="64">F</text></g>
+            <!-- papéis: início em cima de A (alinhado à borda esquerda do local), destino em cima de F
+                 (alinhado à borda direita), pista AUT embaixo de D (centrada) -->
+            <use class="svg-icone" href="icones/simbolos.svg#casa" x="22" y="0" width="24" height="24"/>
+            <text class="mapa-nota-forte" x="52" y="12" dominant-baseline="central">início</text>
+            <use class="svg-icone" href="icones/simbolos.svg#alvo" x="415.3" y="0" width="24" height="24"/>
+            <text class="mapa-nota-forte" x="445.3" y="12" dominant-baseline="central">destino</text>
+            <use class="svg-icone svg-icone-aut" href="icones/simbolos.svg#chave" x="207.15" y="186" width="24" height="24"/>
+            <text class="mapa-nota-forte" x="237.15" y="198" dominant-baseline="central">pista AUT</text>
+            <!-- ficha do jogador em F: tinta com halo branco, o ícone pessoa e a letra -->
+            <g class="ficha"><circle class="ficha-halo" cx="496" cy="64" r="34"/><circle class="ficha-disco" cx="496" cy="64" r="30"/><use class="svg-icone" href="icones/simbolos.svg#pessoa" x="486" y="40" width="20" height="20"/><text class="g7-ficha-letra" x="496" y="75">F</text></g>
+            <!-- pista que a ficha carrega: a chave na cor da pista e o id, logo abaixo da ficha -->
+            <g><rect class="mapa-halo" x="455.1" y="102" width="81.8" height="28"/><use class="svg-icone svg-icone-aut" href="icones/simbolos.svg#chave" x="459.1" y="104" width="24" height="24"/><text class="mapa-nota-forte" x="489.1" y="116" dominant-baseline="central">AUT</text></g>
+          </svg>
+          <div class="g7-energia">
+            <p class="sobretitulo">Energia</p>
+            <p class="placar-menor"><span class="placar-menor-numero">0</span><span class="placar-legenda">de 4</span></p>
+            <ol class="g7-segmentos" aria-hidden="true"><li class="g7-segmento"></li><li class="g7-segmento"></li><li class="g7-segmento"></li><li class="g7-segmento"></li></ol>
+          </div>
+        </figure>
+        <div class="g7-exemplo-lado">
+          <ol class="g7-jogadas" aria-label="Jogadas do exemplo, com a resposta e o estado depois de cada uma">
+            <li class="g7-jogada"><span class="g7-jogada-numero">1</span><span class="g7-jogada-movimento">A → B</span><span class="resultado"><span class="icone icone-check" aria-hidden="true"></span><span class="resultado-rotulo">ACEITO</span></span><span class="estado">(B,∅,e3)</span></li>
+            <li class="g7-jogada"><span class="g7-jogada-numero">2</span><span class="g7-jogada-movimento">B → F</span><span class="resultado resultado-bloqueado"><span class="icone icone-recusa" aria-hidden="true"></span><span class="resultado-rotulo">BLOQUEADO</span></span><span class="estado">(B,∅,e3)</span><span class="resultado-motivo g7-jogada-linha2">porta AUT@BF fechada (requer AUT)</span></li>
+            <li class="g7-jogada"><span class="g7-jogada-numero">3</span><span class="g7-jogada-movimento">B → D</span><span class="resultado"><span class="icone icone-check" aria-hidden="true"></span><span class="resultado-rotulo">ACEITO</span></span><span class="estado">(D,{AUT},e2)</span><span class="g7-jogada-eventos g7-jogada-linha2">coletou a pista AUT e liberou a porta AUT@BF</span></li>
+            <li class="g7-jogada"><span class="g7-jogada-numero">4</span><span class="g7-jogada-movimento">D → B</span><span class="resultado"><span class="icone icone-check" aria-hidden="true"></span><span class="resultado-rotulo">ACEITO</span></span><span class="estado">(B,{AUT},e1)</span></li>
+            <li class="g7-jogada"><span class="g7-jogada-numero">5</span><span class="g7-jogada-movimento">B → F</span><span class="resultado"><span class="icone icone-alvo" aria-hidden="true"></span><span class="resultado-rotulo">OBJETIVO</span></span><span class="estado">(F,{AUT},e0)</span></li>
+          </ol>
+          <div class="g7-trilha">
+            <p class="sobretitulo">Trilha</p>
+            <p class="g7-trilha-texto">A → B → D → B → F</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <footer class="rodape g7-rodape" aria-label="Reprodução do exemplo">
+    <div class="controles">
+      <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="Space"><span class="icone icone-reproduzir" aria-hidden="true"></span>Reproduzir do início</button><kbd class="tecla">Espaço</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="ArrowRight" disabled><span class="icone icone-seta" aria-hidden="true"></span>Avançar</button><kbd class="tecla">→</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="End" disabled><span class="icone icone-fim" aria-hidden="true"></span>Pular para o fim</button><kbd class="tecla">End</kbd></span>
+      <fieldset class="velocidade">
+        <legend class="so-leitor">Velocidade</legend>
+        <span class="velocidade-rotulo" aria-hidden="true"><span class="icone icone-ajuste"></span>Velocidade</span>
+        <button class="opcao" type="button" aria-pressed="false">0,5×</button>
+        <button class="opcao" type="button" aria-pressed="true">1×</button>
+        <button class="opcao" type="button" aria-pressed="false">2×</button>
+        <button class="opcao" type="button" aria-pressed="false">4×</button>
+      </fieldset>
+    </div>
+    <span class="passo-contador">jogada 5 de 5</span>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">Exemplo em S0, jogada 5 de 5: B → F, OBJETIVO.</p>
+</main>
+</body>
+</html>

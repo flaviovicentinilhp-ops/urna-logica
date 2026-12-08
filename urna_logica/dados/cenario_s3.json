@@ -1,0 +1,27 @@
+{
+  "id": "s3",
+  "nome": "S3 — mapa ampliado da auditoria",
+  "vertices": [
+    {"id": "A", "nome": "Central de Auditoria", "descricao": "Ponto inicial.", "x": 100, "y": 300},
+    {"id": "B", "nome": "Arquivo Norte", "descricao": "Guarda registros recebidos.", "x": 550, "y": 300},
+    {"id": "C", "nome": "Arquivo Sul", "descricao": "Guarda cópias de conferência.", "x": 100, "y": 700},
+    {"id": "D", "nome": "Unidade Leste", "descricao": "Possui uma pista de autenticação.", "pista": "AUT", "x": 1100, "y": 700},
+    {"id": "E", "nome": "Unidade Oeste", "descricao": "Possui uma pista de sequência.", "pista": "SEQ", "x": 400, "y": 600},
+    {"id": "F", "nome": "Centro de Validação", "descricao": "Destino da trilha.", "x": 1100, "y": 300},
+    {"id": "G", "nome": "Arquivo Oeste", "descricao": "Só recebe quem traz a pista de sequência.", "x": 650, "y": 700},
+    {"id": "H", "nome": "Sala de Controle", "descricao": "O painel libera a passagem do Arquivo Norte à Unidade Leste.", "mecanismo": "PAINEL", "x": 550, "y": 100},
+    {"id": "I", "nome": "Escola Aurora", "descricao": "Local de votação fictício; hospeda a seção 021.", "secao": "021", "x": 400, "y": 400},
+    {"id": "J", "nome": "Escola Brisa", "descricao": "Local de votação fictício; hospeda a seção 012.", "secao": "012", "x": 250, "y": 500},
+    {"id": "K", "nome": "Ginásio Cedro", "descricao": "Local de votação fictício; hospeda a seção 011.", "secao": "011", "x": 650, "y": 500},
+    {"id": "L", "nome": "Biblioteca Duna", "descricao": "Local de votação fictício; hospeda a seção 031.", "secao": "031", "x": 800, "y": 600}
+  ],
+  "arestas": [["A", "B"], ["A", "C"], ["A", "H"], ["A", "I"], ["B", "D"], ["B", "I"], ["C", "E"], ["C", "G"], ["C", "J"], ["D", "F"], ["D", "G"], ["E", "G"], ["E", "K"], ["F", "H"], ["G", "L"], ["H", "L"], ["I", "J"], ["J", "K"], ["K", "L"]],
+  "portas": [{"aresta": ["B", "D"], "requisito": "PAINEL"}, {"aresta": ["G", "L"], "requisito": "SEQ"}],
+  "requisitos_entrada": {"F": "AUT", "G": "SEQ"},
+  "inicio": "A",
+  "destino": "F",
+  "energia_inicial": 14,
+  "requisitos_objetivo": ["AUT"],
+  "cadeia": [],
+  "locais_cadeia": {}
+}

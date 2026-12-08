@@ -1,0 +1,23 @@
+{
+  "id": "s2",
+  "nome": "S2 — mapa final das seções",
+  "vertices": [
+    {"id": "A", "nome": "Central de Auditoria", "descricao": "Ponto inicial.", "x": 100, "y": 395},
+    {"id": "B", "nome": "Arquivo Norte", "descricao": "Guarda registros recebidos.", "x": 433, "y": 395},
+    {"id": "C", "nome": "Arquivo Sul", "descricao": "Guarda cópias de conferência.", "x": 267, "y": 515},
+    {"id": "D", "nome": "Unidade Leste", "descricao": "Possui uma pista de autenticação.", "pista": "AUT", "x": 767, "y": 395},
+    {"id": "E", "nome": "Unidade Oeste", "descricao": "Possui uma pista de sequência.", "pista": "SEQ", "x": 433, "y": 580},
+    {"id": "F", "nome": "Centro de Validação", "descricao": "Destino da trilha.", "x": 1100, "y": 395},
+    {"id": "G", "nome": "Arquivo Oeste", "descricao": "Só recebe quem traz a pista de sequência.", "x": 767, "y": 515},
+    {"id": "H", "nome": "Sala de Controle", "descricao": "O painel libera a passagem do Arquivo Norte à Unidade Leste.", "mecanismo": "PAINEL", "x": 750, "y": 260}
+  ],
+  "arestas": [["A", "B"], ["A", "C"], ["A", "H"], ["B", "D"], ["C", "E"], ["C", "G"], ["D", "F"], ["D", "G"], ["E", "G"], ["F", "H"]],
+  "portas": [{"aresta": ["B", "D"], "requisito": "PAINEL"}],
+  "requisitos_entrada": {"F": "AUT", "G": "SEQ"},
+  "inicio": "A",
+  "destino": "F",
+  "energia_inicial": 8,
+  "requisitos_objetivo": [],
+  "cadeia": [],
+  "locais_cadeia": {}
+}

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 4, Parte A, resposta do par 1</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g5-fase4.css">
+</head>
+<body>
+<!-- Captura 19 (capturas-28.md): fase4-a-resposta.
+     Rota reproduzível: #/fase/4?jogadas=diferente,qual:2&movimento=0
+     Estado exato: depois de RESPONDER_CHAVE "diferente" (certa) e RESPONDER_F 2 (certa; resultado
+     ACEITO, a última resposta); parte_a ainda no par 1 de 6, revelado true, chaves (4,2,0,0,2) e
+     (4,3,3,0,2), difere nos componentes P e L (2º e 3º), movimentos [C] e [C, F]; 1 par certo
+     de 6; selos []. Saída: PROXIMO_PAR.
+     Números: chaves, difere e movimentos refeitos no rascunho do grupo pelas regras do design
+     §7.3 e §7.4 (máscaras sobre ids em ordem crescente, D15) e conferidos no oráculo; são os de
+     tasks.md T-F4-01 e do design §8.3. Motivo de E para F no estado 1: literal do domínio
+     (AD-008), "porta AUT@EF fechada (requer AUT)", conferido no oráculo. Pares certos: 1 de 6
+     (as duas respostas do par 1 estão certas; seis pares no design §8.3). Pesos da Regra
+     (A = 0 … F = 5; AUT = 1 e SEQ = 2; AUT@DF = 1 e AUT@EF = 2): regra do design §7.4 com D15
+     (índice = posição na lista ordenada de vértices; bit 2^i para o i-ésimo valor de pista ou id
+     de porta, em ordem crescente), refeitos no rascunho do grupo e conferidos no oráculo; com
+     eles, E = 4, {SEQ} = 2, {AUT,SEQ} = 3, nenhuma porta = 0 e as duas portas = 3.
+     Regras de desenho da Parte A (valem para T17):
+     - Cartão de estado: um por item de parte_a.estados, de cima para baixo (estado 1 em cima).
+       Rótulo (posição, pistas, energia) a 44 px; "pela rota" com parte_a.rotas; a chave na grade
+       mono de 11 colunas, com pos, P, L, k e e embaixo dos dígitos. Antes da resposta
+       (revelado false) os cinco dígitos são "?" e a última linha diz que a chave aparece depois.
+     - Depois da resposta: os dígitos de parte_a.chaves; cada índice de parte_a.difere ganha a
+       caixa de 3 px em tinta, que pega o dígito e a letra, nos dois cartões; a última linha é a
+       chave lida parte por parte, com as partes que diferem em 600. Cada parte é um bloco que não
+       quebra (.f4-parte ou .f4-parte-difere, com &nbsp; antes do "·"): a linha só quebra depois de
+       um separador " · " e tem até 470 px, para terminar 54 px ou mais antes da lista
+       "movimentos válidos" que fica na mesma altura.
+     - Mapa pequeno: S1 na escala do Resolver (coordenadas/s1.json, s = 0,45, oy = -78), com
+       552 × 216 px (14 px a mais que o do Resolver para "pista SEQ" caber embaixo da ficha).
+       Rótulos nas posições do Resolver e do README: "pista AUT" com a chave em x 205,5 e o
+       texto em x 235,5 (y 15), 42 px antes de AUT@DF, porque dois rótulos na mesma altura ficam
+       a 40 px ou mais; só "pista SEQ" desce 13 px (y 202).
+       Trilha cinza da rota; a ficha cobre o vértice do estado, como na Fase 3 (raio 34, halo 38,
+       ícone pessoa e a letra em branco); cadeados pelas portas do estado de cada cartão (não do
+       cenário). Setas em tinta só depois da resposta, uma por destino de movimentos do estado,
+       saindo da borda da ficha e passando por baixo do halo do cadeado; embaixo, "movimentos
+       válidos" com a lista e, para cada vizinho fora da lista, o motivo do domínio.
+     - Nenhum azul na Parte A: nenhum algoritmo trabalha nela; o destaque é em tinta.
+     - Coluna lateral: manchete; resultado da última resposta; explicação e Regra; no pé, o
+       progresso (par, cenário e pares certos) e as Últimas ações, as 5 primeiras de
+       estado.historico, com "← topo" na primeira (L26). No modo projetor (P) a coluna fica só
+       com a manchete e o resultado: o resto leva .projetor-oculto (§10).
+     - Regra depois da resposta: diz como a chave vira número (pos é o índice do local; P e L são
+       somas de pesos), para o componente que acende se ler sem explicação oral (§9.6, §11 p. 9).
+       Antes da resposta, a Regra só nomeia as cinco partes da chave. Os &nbsp; prendem cada
+       "X = n" e "P soma", "L soma" e "O caminho": a Regra quebra em quatro linhas, uma por
+       regra.
+     - Rodapé como nas Fases 1, 2, 3 e 5: Desfazer (U) e Reiniciar (R) primeiro, sob a coluna
+       lateral, a partir de x 108; as ações da fase (aqui, Próximo par) sob o palco, a partir da
+       coluna 5 (x 684). -->
+<main class="palco tela-fase tela-f4" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 4 · O Cofre dos Estados</p>
+    <div class="faixa-abas">
+      <div class="abas" role="tablist" aria-label="Parte da Fase 4">
+        <button class="aba" type="button" role="tab" aria-selected="true">Parte A</button>
+        <button class="aba" type="button" role="tab" aria-selected="false">Parte B</button>
+      </div>
+    </div>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 0 de 5. Cofre fechado."><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">0 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral f4-lateral" aria-label="Conclusão, resultado, progresso e últimas ações">
+    <h1 class="manchete" id="manchete">Só o estado&nbsp;2 entra em F.</h1>
+    <p class="resultado f4-depois-manchete" role="status"><span class="icone icone-check" aria-hidden="true"></span><span class="resultado-rotulo">ACEITO</span></p>
+    <p class="corpo projetor-oculto">As chaves diferem em P e L: a pista AUT, coletada em D, liberou as portas AUT@DF e AUT@EF.</p>
+    <div class="callout projetor-oculto">
+      <p class="sobretitulo">Regra</p>
+      <p class="callout-texto">Na chave, pos é o índice do local (A&nbsp;=&nbsp;0&nbsp;…&nbsp;F&nbsp;=&nbsp;5); P&nbsp;soma AUT&nbsp;=&nbsp;1 e SEQ&nbsp;=&nbsp;2; L&nbsp;soma AUT@DF&nbsp;=&nbsp;1 e AUT@EF&nbsp;=&nbsp;2. O&nbsp;caminho não entra nela.</p>
+    </div>
+    <div class="f4-pe projetor-oculto">
+      <dl class="decodificado">
+        <dt class="sobretitulo">Progresso</dt>
+        <dd class="decodificado-linha">par 1 de 6 · cenário S1 · pares certos: 1 de 6</dd>
+      </dl>
+      <section class="f4-bloco" aria-labelledby="titulo-historico">
+        <h2 class="sobretitulo" id="titulo-historico">Últimas ações</h2>
+        <ol class="f4-historico">
+          <li class="f4-acao"><span class="icone icone-commit" aria-hidden="true"></span><span class="f4-acao-texto"><span class="forte">Estado 2</span> · entra em F</span><span class="ponteiro">← topo</span></li>
+          <li class="f4-acao"><span class="icone icone-commit" aria-hidden="true"></span><span class="f4-acao-texto"><span class="forte">Chaves diferentes</span> · par 1</span></li>
+        </ol>
+      </section>
+    </div>
+  </section>
+
+  <section class="palco-principal f4-palco-a" aria-label="Par 1 de 6: dois estados do cenário S1">
+    <div class="f4-palco-topo">
+      <p class="sobretitulo">Parte A · O estado que parece igual · par 1 de 6</p>
+      <p class="nota">cada estado aparece como (posição, pistas, energia)</p>
+    </div>
+    <div class="f4-cartoes">
+        <article class="f4-cartao" aria-labelledby="estado-1">
+          <div class="f4-cartao-texto">
+            <p class="sobretitulo">Estado 1</p>
+            <p class="f4-estado-rotulo" id="estado-1"><span class="so-leitor">Estado 1: </span>(E,{SEQ},e2)</p>
+            <p class="f4-rota">pela rota <span class="forte">A → B → A → C → E</span></p>
+            <div class="f4-chave" role="img" aria-label="chave (4,2,0,0,2): P e L diferem da chave do outro estado">
+              <span class="f4-chave-rotulo" aria-hidden="true">chave</span>
+              <span class="f4-chave-grade" aria-hidden="true">
+                <span class="f4-difere f4-col-4"></span>
+                <span class="f4-difere f4-col-6"></span>
+                <span class="chave-estado f4-col-1">(</span><span class="chave-estado f4-col-2">4</span><span class="chave-estado f4-col-3">,</span><span class="chave-estado f4-col-4 f4-digito-difere">2</span><span class="chave-estado f4-col-5">,</span><span class="chave-estado f4-col-6 f4-digito-difere">0</span><span class="chave-estado f4-col-7">,</span><span class="chave-estado f4-col-8">0</span><span class="chave-estado f4-col-9">,</span><span class="chave-estado f4-col-10">2</span><span class="chave-estado f4-col-11">)</span>
+                <span class="f4-letra f4-col-2">pos</span><span class="f4-letra f4-col-4 f4-letra-difere">P</span><span class="f4-letra f4-col-6 f4-letra-difere">L</span><span class="f4-letra f4-col-8">k</span><span class="f4-letra f4-col-10">e</span>
+              </span>
+            </div>
+            <p class="decodificado-linha f4-leitura"><span class="f4-parte">posição E</span>&nbsp;· <b class="f4-parte-difere">pistas {SEQ}</b>&nbsp;· <b class="f4-parte-difere">nenhuma porta liberada</b>&nbsp;· <span class="f4-parte">cadeia 0</span>&nbsp;· <span class="f4-parte">energia 2</span></p>
+          </div>
+          <div class="f4-cartao-mapa">
+            <svg class="mapa f4-mapa" viewBox="0 0 552 216" width="552" height="216" role="img" aria-label="Mapa do cenário S1 no estado 1: rota A-B-A-C-E em cinza; personagem em E; portas AUT@DF e AUT@EF fechadas. Movimentos válidos: C.">
+          <!-- arestas de S1 (coordenadas/s1.json, escala 0,45 como no Resolver) -->
+          <line class="mapa-aresta" x1="45" y1="57" x2="194.8" y2="57"/>
+          <line class="mapa-aresta" x1="45" y1="57" x2="120.2" y2="147"/>
+          <line class="mapa-aresta" x1="194.8" y1="57" x2="345.2" y2="57"/>
+          <line class="mapa-aresta" x1="120.2" y1="147" x2="345.2" y2="57"/>
+          <line class="mapa-aresta" x1="120.2" y1="147" x2="270" y2="147"/>
+          <line class="mapa-aresta" x1="345.2" y1="57" x2="495" y2="57"/>
+          <line class="mapa-aresta" x1="270" y1="147" x2="495" y2="57"/>
+          <!-- trilha da rota A-B-A-C-E: o que já passou é cinza -->
+          <path class="mapa-trilha" d="M 45 57 L 194.8 57 M 45 57 L 120.2 147 M 120.2 147 L 270 147"/>
+          <!-- movimentos válidos do estado (resposta da API): setas em tinta, o que o personagem pode fazer -->
+          <path class="f4-movimento" d="M 228 147 L 150.2 147"/><path class="f4-movimento" d="M 160.4 155 L 150.2 147 L 160.4 139"/>
+          <!-- portas do estado: cadeado aberto quando a porta está liberada (L) -->
+          <circle class="mapa-halo" cx="420.1" cy="57" r="18"/>
+          <use class="svg-icone" href="icones/simbolos.svg#cadeado" x="408.1" y="45" width="24" height="24"/>
+          <circle class="mapa-halo" cx="382.5" cy="102" r="18"/>
+          <use class="svg-icone" href="icones/simbolos.svg#cadeado" x="370.5" y="90" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="420.1" y="23" text-anchor="middle" dominant-baseline="central">AUT@DF</text>
+          <text class="mapa-nota-forte" x="382.5" y="136" text-anchor="middle" dominant-baseline="central">AUT@EF</text>
+          <!-- vértices -->
+          <g class="vertice"><circle class="vertice-disco" cx="45" cy="57" r="24"/><text class="vertice-letra" x="45" y="57">A</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="194.8" cy="57" r="24"/><text class="vertice-letra" x="194.8" y="57">B</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="120.2" cy="147" r="24"/><text class="vertice-letra" x="120.2" y="147">C</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="345.2" cy="57" r="24"/><text class="vertice-letra" x="345.2" y="57">D</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="270" cy="147" r="24"/><text class="vertice-letra" x="270" y="147">E</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="495" cy="57" r="24"/><text class="vertice-letra" x="495" y="57">F</text></g>
+          <!-- papéis e pistas, com ícone e texto. início, destino e pista AUT nas posições do Resolver: a chave AUT em x 205,5 e o texto em x 235,5, que termina 42 px antes de AUT@DF (README: 40 px ou mais entre dois rótulos na mesma altura). pista SEQ 13 px abaixo da do Resolver, para caber sob a ficha -->
+          <use class="svg-icone" href="icones/simbolos.svg#casa" x="3.6" y="3" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="33.6" y="15" dominant-baseline="central">início</text>
+          <use class="svg-icone" href="icones/simbolos.svg#alvo" x="442.6" y="87" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="472.6" y="99" dominant-baseline="central">destino</text>
+          <use class="svg-icone svg-icone-aut" href="icones/simbolos.svg#chave" x="205.5" y="3" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="235.5" y="15" dominant-baseline="central">pista AUT</text>
+          <use class="svg-icone svg-icone-seq" href="icones/simbolos.svg#chave" x="206.5" y="190" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="236.5" y="202" dominant-baseline="central">pista SEQ</text>
+          <!-- o personagem em E: a ficha cobre o vértice, como na Fase 3 (tinta, halo branco, ícone pessoa e a letra) -->
+          <g class="ficha"><circle class="ficha-halo" cx="270" cy="147" r="38"/><circle class="ficha-disco" cx="270" cy="147" r="34"/><use class="svg-icone" href="icones/simbolos.svg#pessoa" x="260" y="120" width="20" height="20"/><text class="f4-ficha-letra" x="270" y="160">E</text></g>
+        </svg>
+            <ul class="f4-movimentos">
+              <li class="f4-movimento-item"><span class="icone icone-seta" aria-hidden="true"></span>movimentos válidos: <span class="forte">[C]</span></li>
+              <li class="f4-movimento-item"><span class="icone icone-cadeado" aria-hidden="true"></span>F: porta AUT@EF fechada (requer AUT)</li>
+            </ul>
+          </div>
+        </article>
+        <article class="f4-cartao" aria-labelledby="estado-2">
+          <div class="f4-cartao-texto">
+            <p class="sobretitulo">Estado 2</p>
+            <p class="f4-estado-rotulo" id="estado-2"><span class="so-leitor">Estado 2: </span>(E,{AUT,SEQ},e2)</p>
+            <p class="f4-rota">pela rota <span class="forte">A → B → D → C → E</span></p>
+            <div class="f4-chave" role="img" aria-label="chave (4,3,3,0,2): P e L diferem da chave do outro estado">
+              <span class="f4-chave-rotulo" aria-hidden="true">chave</span>
+              <span class="f4-chave-grade" aria-hidden="true">
+                <span class="f4-difere f4-col-4"></span>
+                <span class="f4-difere f4-col-6"></span>
+                <span class="chave-estado f4-col-1">(</span><span class="chave-estado f4-col-2">4</span><span class="chave-estado f4-col-3">,</span><span class="chave-estado f4-col-4 f4-digito-difere">3</span><span class="chave-estado f4-col-5">,</span><span class="chave-estado f4-col-6 f4-digito-difere">3</span><span class="chave-estado f4-col-7">,</span><span class="chave-estado f4-col-8">0</span><span class="chave-estado f4-col-9">,</span><span class="chave-estado f4-col-10">2</span><span class="chave-estado f4-col-11">)</span>
+                <span class="f4-letra f4-col-2">pos</span><span class="f4-letra f4-col-4 f4-letra-difere">P</span><span class="f4-letra f4-col-6 f4-letra-difere">L</span><span class="f4-letra f4-col-8">k</span><span class="f4-letra f4-col-10">e</span>
+              </span>
+            </div>
+            <p class="decodificado-linha f4-leitura"><span class="f4-parte">posição E</span>&nbsp;· <b class="f4-parte-difere">pistas {AUT,SEQ}</b>&nbsp;· <b class="f4-parte-difere">portas AUT@DF e AUT@EF liberadas</b>&nbsp;· <span class="f4-parte">cadeia 0</span>&nbsp;· <span class="f4-parte">energia 2</span></p>
+          </div>
+          <div class="f4-cartao-mapa">
+            <svg class="mapa f4-mapa" viewBox="0 0 552 216" width="552" height="216" role="img" aria-label="Mapa do cenário S1 no estado 2: rota A-B-D-C-E em cinza; personagem em E; portas AUT@DF e AUT@EF liberadas. Movimentos válidos: C e F.">
+          <!-- arestas de S1 (coordenadas/s1.json, escala 0,45 como no Resolver) -->
+          <line class="mapa-aresta" x1="45" y1="57" x2="194.8" y2="57"/>
+          <line class="mapa-aresta" x1="45" y1="57" x2="120.2" y2="147"/>
+          <line class="mapa-aresta" x1="194.8" y1="57" x2="345.2" y2="57"/>
+          <line class="mapa-aresta" x1="120.2" y1="147" x2="345.2" y2="57"/>
+          <line class="mapa-aresta" x1="120.2" y1="147" x2="270" y2="147"/>
+          <line class="mapa-aresta" x1="345.2" y1="57" x2="495" y2="57"/>
+          <line class="mapa-aresta" x1="270" y1="147" x2="495" y2="57"/>
+          <!-- trilha da rota A-B-D-C-E: o que já passou é cinza -->
+          <path class="mapa-trilha" d="M 45 57 L 194.8 57 M 194.8 57 L 345.2 57 M 120.2 147 L 345.2 57 M 120.2 147 L 270 147"/>
+          <!-- movimentos válidos do estado (resposta da API): setas em tinta, o que o personagem pode fazer -->
+          <path class="f4-movimento" d="M 228 147 L 150.2 147"/><path class="f4-movimento" d="M 160.4 155 L 150.2 147 L 160.4 139"/>
+          <path class="f4-movimento" d="M 309 131.4 L 467.1 68.1"/><path class="f4-movimento" d="M 454.7 64.5 L 467.1 68.1 L 460.6 79.4"/>
+          <!-- portas do estado: cadeado aberto quando a porta está liberada (L) -->
+          <circle class="mapa-halo" cx="420.1" cy="57" r="18"/>
+          <use class="svg-icone" href="icones/simbolos.svg#cadeado-aberto" x="408.1" y="45" width="24" height="24"/>
+          <circle class="mapa-halo" cx="382.5" cy="102" r="18"/>
+          <use class="svg-icone" href="icones/simbolos.svg#cadeado-aberto" x="370.5" y="90" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="420.1" y="23" text-anchor="middle" dominant-baseline="central">AUT@DF</text>
+          <text class="mapa-nota-forte" x="382.5" y="136" text-anchor="middle" dominant-baseline="central">AUT@EF</text>
+          <!-- vértices -->
+          <g class="vertice"><circle class="vertice-disco" cx="45" cy="57" r="24"/><text class="vertice-letra" x="45" y="57">A</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="194.8" cy="57" r="24"/><text class="vertice-letra" x="194.8" y="57">B</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="120.2" cy="147" r="24"/><text class="vertice-letra" x="120.2" y="147">C</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="345.2" cy="57" r="24"/><text class="vertice-letra" x="345.2" y="57">D</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="270" cy="147" r="24"/><text class="vertice-letra" x="270" y="147">E</text></g>
+          <g class="vertice"><circle class="vertice-disco" cx="495" cy="57" r="24"/><text class="vertice-letra" x="495" y="57">F</text></g>
+          <!-- papéis e pistas, com ícone e texto. início, destino e pista AUT nas posições do Resolver: a chave AUT em x 205,5 e o texto em x 235,5, que termina 42 px antes de AUT@DF (README: 40 px ou mais entre dois rótulos na mesma altura). pista SEQ 13 px abaixo da do Resolver, para caber sob a ficha -->
+          <use class="svg-icone" href="icones/simbolos.svg#casa" x="3.6" y="3" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="33.6" y="15" dominant-baseline="central">início</text>
+          <use class="svg-icone" href="icones/simbolos.svg#alvo" x="442.6" y="87" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="472.6" y="99" dominant-baseline="central">destino</text>
+          <use class="svg-icone svg-icone-aut" href="icones/simbolos.svg#chave" x="205.5" y="3" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="235.5" y="15" dominant-baseline="central">pista AUT</text>
+          <use class="svg-icone svg-icone-seq" href="icones/simbolos.svg#chave" x="206.5" y="190" width="24" height="24"/>
+          <text class="mapa-nota-forte" x="236.5" y="202" dominant-baseline="central">pista SEQ</text>
+          <!-- o personagem em E: a ficha cobre o vértice, como na Fase 3 (tinta, halo branco, ícone pessoa e a letra) -->
+          <g class="ficha"><circle class="ficha-halo" cx="270" cy="147" r="38"/><circle class="ficha-disco" cx="270" cy="147" r="34"/><use class="svg-icone" href="icones/simbolos.svg#pessoa" x="260" y="120" width="20" height="20"/><text class="f4-ficha-letra" x="270" y="160">E</text></g>
+        </svg>
+            <ul class="f4-movimentos">
+              <li class="f4-movimento-item"><span class="icone icone-seta" aria-hidden="true"></span>movimentos válidos: <span class="forte">[C, F]</span></li>
+            </ul>
+          </div>
+        </article>
+    </div>
+  </section>
+
+  <footer class="rodape f4-rodape" aria-label="Ações da fase">
+    <div class="controles f4-comandos">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="U"><span class="icone icone-estorno" aria-hidden="true"></span>Desfazer</button><kbd class="tecla">U</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="R">Reiniciar</button><kbd class="tecla">R</kbd></span>
+    </div>
+    <div class="controles f4-acoes">
+      <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="ArrowRight"><span class="icone icone-seta" aria-hidden="true"></span>Próximo par</button><kbd class="tecla">→</kbd></span>
+    </div>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">ACEITO. Chaves diferentes: (4,2,0,0,2) e (4,3,3,0,2), que diferem em P e L. Movimentos válidos: [C] no estado 1 e [C, F] no estado 2; só o estado 2 entra em F.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolver · S1 · BFS — Urna Lógica (direção A)</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/a.css">
+</head>
+<body>
+<!-- Quadro congelado logo depois do evento 19 de 46 ("visitar" do nó 4), lido de
+     dados/traco_s1.json. Rota reproduzível no produto: #/resolver?cenario=s1&algoritmo=bfs&politica=exata&passo=19 -->
+<main class="palco tela-resolver" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo faixa-titulo">Resolver · cenário S1 · protótipo do enunciado</p>
+    <div class="faixa-selos selos" role="img" aria-label="Selos: 0 de 5. Cofre de Verificação fechado.">
+      <span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span>
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span class="selos-texto">0 de 5 selos</span>
+    </div>
+    <nav class="faixa-abas" aria-label="O que resolver">
+      <div class="abas" role="tablist" aria-label="Algoritmo">
+        <button class="aba" type="button" role="tab" aria-selected="true">BFS</button>
+        <button class="aba" type="button" role="tab" aria-selected="false">DFS</button>
+      </div>
+      <div class="abas" role="tablist" aria-label="Controle de visitados">
+        <span class="abas-rotulo">visitados:</span>
+        <button class="aba" type="button" role="tab" aria-selected="true">exata</button>
+        <button class="aba" type="button" role="tab" aria-selected="false">dominância</button>
+      </div>
+    </nav>
+    <div class="faixa-comandos">
+      <button class="comando" type="button" aria-keyshortcuts="Escape"><span class="tecla">Esc</span>menu</button>
+      <button class="comando" type="button" aria-keyshortcuts="?"><span class="tecla">?</span>ajuda</button>
+      <button class="comando" type="button" aria-keyshortcuts="P"><span class="tecla">P</span>projetor</button>
+    </div>
+  </header>
+
+  <section class="lateral" aria-label="O momento da busca">
+    <h1 class="manchete" id="manchete">A fila não pula nível.</h1>
+    <p class="lede">Agora sai da fila <span class="estado">(D,{AUT},e4)</span>, filho de <span class="estado">(B,∅,e5)</span>: o 5º visitado e o primeiro com a pista AUT.</p>
+    <p class="nota lateral-chave">chave na AVL de visitados <span class="chave">(3,1,3,0,4)</span></p>
+    <dl class="placar">
+      <div class="placar-item"><dd class="placar-numero">8</dd><dt class="placar-legenda">descobertos</dt></div>
+      <div class="placar-item"><dd class="placar-numero">5</dd><dt class="placar-legenda">visitados</dt></div>
+      <div class="placar-item"><dd class="placar-numero">4</dd><dt class="placar-legenda">expandidos</dt></div>
+    </dl>
+    <p class="placar-menor"><span class="placar-menor-numero">2</span><span class="placar-legenda">duplicados descartados</span></p>
+    <p class="nota placar-detalhe"><span class="estado">(A,∅,e4)</span> e <span class="estado">(D,{AUT},e4)</span> já estavam na AVL</p>
+  </section>
+
+  <section class="palco-busca" aria-label="Mapa, árvore de busca e fila">
+    <svg class="figura" viewBox="0 0 1128 588" role="img" aria-label="Mapa do cenário S1 e árvore da BFS no passo 19 de 46. Visitados: 5; na fila: 3; estado atual (D,{AUT},e4), filho de (B,∅,e5).">
+      <g class="mapa">
+        <line class="mapa-aresta" x1="130" y1="74" x2="408" y2="74"/><line class="mapa-aresta" x1="130" y1="74" x2="262" y2="174"/><line class="mapa-aresta" x1="408" y1="74" x2="690" y2="74"/><line class="mapa-aresta" x1="262" y1="174" x2="690" y2="74"/><line class="mapa-aresta" x1="262" y1="174" x2="548" y2="174"/><line class="mapa-aresta" x1="690" y1="74" x2="998" y2="74"/><line class="mapa-aresta" x1="548" y1="174" x2="998" y2="74"/><circle class="halo" cx="844.0" cy="74.0" r="21"/><g class="svg-icone" transform="translate(830.0 59.0) scale(1.1667)"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g><circle class="halo" cx="773.0" cy="124.0" r="21"/><g class="svg-icone" transform="translate(759.0 109.0) scale(1.1667)"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g><g class="vertice vertice-visitado"><circle class="vertice-disco" cx="130" cy="74" r="26"/><text class="vertice-letra" x="130" y="83.5">A</text></g><g class="vertice vertice-visitado"><circle class="vertice-disco" cx="408" cy="74" r="26"/><text class="vertice-letra" x="408" y="83.5">B</text></g><g class="vertice vertice-atual"><circle class="vertice-disco" cx="690" cy="74" r="26"/><text class="vertice-letra" x="690" y="83.5">D</text></g><g class="vertice vertice-oculto"><circle class="vertice-disco" cx="998" cy="74" r="26"/><text class="vertice-letra" x="998" y="83.5">F</text></g><g class="vertice vertice-visitado"><circle class="vertice-disco" cx="262" cy="174" r="26"/><text class="vertice-letra" x="262" y="183.5">C</text></g><g class="vertice vertice-fronteira"><circle class="vertice-disco" cx="548" cy="174" r="26"/><text class="vertice-letra" x="548" y="183.5">E</text></g><g class="svg-icone" transform="translate(5.7 6.0) scale(1.0000)"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g><text class="mapa-nome" x="37.7" y="26">Central de Auditoria</text><text class="mapa-nome" x="332.5" y="26">Arquivo Norte</text><text class="mapa-nome" x="539.9" y="26">Unidade Leste</text><g class="svg-icone svg-icone-aut" transform="translate(712.4 6.0) scale(1.0000)"><path d="M3 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M11 12h10"/><path d="M17 12v4"/><path d="M20.5 12v3"/></g><text class="mapa-pista" x="742.4" y="26">pista AUT</text><g class="svg-icone" transform="translate(872.8 6.0) scale(1.0000)"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"/><path d="M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></g><text class="mapa-nome" x="904.8" y="26">Centro de Validação</text><text class="mapa-nome" x="200.0" y="232">Arquivo Sul</text><text class="mapa-nome" x="395.6" y="232">Unidade Oeste</text><g class="svg-icone svg-icone-seq" transform="translate(573.4 212.0) scale(1.0000)"><path d="M3 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M11 12h10"/><path d="M17 12v4"/><path d="M20.5 12v3"/></g><text class="mapa-pista" x="603.4" y="232">pista SEQ</text><text class="mapa-nota" x="860" y="146"><tspan class="mapa-nota-forte">AUT@DF e AUT@EF</tspan></text><text class="mapa-nota" x="860" y="174">só abrem com a pista AUT</text>
+      </g>
+      <g class="arvore">
+        <text class="arvore-titulo" x="0" y="300">ÁRVORE DE BUSCA</text><text class="arvore-prof" x="0" y="338">profundidade 0</text><text class="arvore-prof" x="226" y="338">profundidade 1</text><text class="arvore-prof arvore-prof-atual" x="452" y="338">profundidade 2</text><line class="onda-atual" x1="452" y1="347" x2="598" y2="347"/><text class="arvore-prof" x="678" y="338">profundidade 3</text><path class="elo" d="M129.8 376 C173.9 376 173.9 376 218.0 376"/><path class="elo" d="M129.8 376 C173.9 376 173.9 412 218.0 412"/><path class="elo" d="M354.8 376 C399.4 376 399.4 376 444.0 376"/><path class="elo elo-atual" d="M354.8 376 C399.4 376 399.4 412 444.0 412"/><path class="elo" d="M356.3 412 C400.1 412 400.1 448 444.0 448"/><path class="elo" d="M581.8 376 C625.9 376 625.9 376 670.0 376"/><path class="elo" d="M581.8 376 C625.9 376 625.9 412 670.0 412"/><circle class="marca-visitado" cx="10" cy="376" r="9"/><text class="no-rotulo" x="28" y="384.5">(A,∅,e6)</text><circle class="marca-visitado" cx="236" cy="376" r="9"/><text class="no-rotulo" x="254" y="384.5">(B,∅,e5)</text><circle class="marca-visitado" cx="236" cy="412" r="9"/><text class="no-rotulo" x="254" y="420.5">(C,∅,e5)</text><circle class="marca-visitado" cx="462" cy="376" r="9"/><text class="no-rotulo" x="480" y="384.5">(A,∅,e4)</text><rect class="caixa-atual" x="448" y="393" width="183.5" height="38" rx="8"/><circle class="marca-visitado" cx="462" cy="412" r="9"/><text class="no-rotulo" x="480" y="420.5">(D,{AUT},e4)</text><circle class="marca-fronteira" cx="462" cy="448" r="7.5"/><text class="no-rotulo" x="480" y="456.5">(E,{SEQ},e4)</text><circle class="marca-fronteira" cx="688" cy="376" r="7.5"/><text class="no-rotulo" x="706" y="384.5">(B,∅,e3)</text><circle class="marca-fronteira" cx="688" cy="412" r="7.5"/><text class="no-rotulo" x="706" y="420.5">(C,∅,e3)</text>
+      </g>
+    </svg>
+    <div class="sequencia">
+      <figure class="sequencia-grupo">
+        <figcaption class="sequencia-cabeca"><b>visitados</b>, na ordem</figcaption>
+        <ol class="sequencia-itens"><li class="item item-visitado">(A,∅,e6)</li><li class="item item-visitado">(B,∅,e5)</li><li class="item item-visitado">(C,∅,e5)</li><li class="item item-visitado">(A,∅,e4)</li><li class="item item-atual">(D,{AUT},e4)</li></ol>
+      </figure>
+      <figure class="sequencia-grupo">
+        <figcaption class="sequencia-cabeca"><b>fila</b>, da frente para o fim</figcaption>
+        <ol class="sequencia-itens"><li class="item item-fila">(E,{SEQ},e4)</li><li class="item item-fila">(B,∅,e3)</li><li class="item item-fila">(C,∅,e3)</li></ol>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="rodape-passos" aria-label="Controles da reprodução">
+    <div class="linha-tempo" aria-hidden="true"><div class="linha-tempo-feito"></div></div>
+    <span class="controle">
+      <button class="botao botao-principal" type="button" aria-keyshortcuts="Space" autofocus><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>Reproduzir</button>
+      <span class="tecla">Espaço</span>
+    </span>
+    <span class="controle">
+      <button class="botao botao-texto" type="button" aria-keyshortcuts="ArrowRight"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>Avançar</button>
+      <span class="tecla" aria-hidden="true">→</span>
+    </span>
+    <span class="controle">
+      <button class="botao botao-texto" type="button" aria-keyshortcuts="End"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5.5v13l10-6.5z"/><path d="M19 5v14"/></svg>Pular para o fim</button>
+      <span class="tecla">End</span>
+    </span>
+    <fieldset class="velocidade">
+      <legend class="so-leitor">Velocidade</legend>
+      <span class="velocidade-rotulo" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg>Velocidade</span>
+      <button class="opcao" type="button" aria-pressed="false">0,5×</button>
+      <button class="opcao" type="button" aria-pressed="true">1×</button>
+      <button class="opcao" type="button" aria-pressed="false">2×</button>
+      <button class="opcao" type="button" aria-pressed="false">4×</button>
+    </fieldset>
+    <div class="passo">
+      <span class="passo-contador">passo 19 de 46</span>
+      <span class="execucao">eventos da API · pausado</span>
+    </div>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">Passo 19 de 46: visitar (D,{AUT},e4), filho de (B,∅,e5). Na frente da fila: (E,{SEQ},e4).</p>
+</main>
+</body>
+</html>

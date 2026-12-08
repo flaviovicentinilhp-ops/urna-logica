@@ -1,0 +1,523 @@
+/* Direção B: tela Resolver (identidade §9, item 5), BFS no cenário S1.
+   Quatro vistas do mesmo instante, que um avaliador pode pausar e contar: o mapa (um ponto por
+   estado), a árvore de busca, a fita com a ordem de visita e a Fila, e o placar.
+   Codificação única nas quatro: cheio = visitado, vazado azul = na fila, azul-claro = passo atual. */
+
+.resolver {
+  grid-template-rows:
+    40px          /* 1  sobretítulo, abas e selos */
+    12px
+    72px          /* 3  manchete e comandos */
+    16px
+    var(--fio)    /* 5 */
+    16px
+    352px         /* 7  mapa | árvore | agora */
+    16px
+    var(--fio)    /* 9 */
+    16px
+    184px         /* 11 fita: ordem de visita e fila */
+    16px
+    var(--fio)    /* 13 */
+    16px
+    1fr;          /* 15 controles | placar */
+}
+
+/* ---------- faixa superior ---------- */
+
+.cabecalho {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.cabecalho__abas {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.cabecalho .selos {
+  margin-left: auto;
+}
+
+.resolver > .manchete {
+  grid-row: 3;
+  grid-column: 1 / 10;
+  align-self: end;
+  white-space: nowrap;
+}
+
+.comandos {
+  grid-row: 3;
+  grid-column: 10 / -1;
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 6px;
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+}
+
+.comandos span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resolver > .fio:nth-of-type(1) { grid-row: 5; }
+.resolver > .fio:nth-of-type(2) { grid-row: 9; }
+.resolver > .fio:nth-of-type(3) { grid-row: 13; }
+
+/* ---------- módulos do meio ---------- */
+
+.modulo {
+  grid-row: 7;
+  position: relative;
+}
+
+.modulo__titulo {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.modulo__sub {
+  position: absolute;
+  top: 28px;
+  left: 0;
+  font-size: var(--t-sobre);
+  color: var(--ink-2);
+}
+
+.modulo--mapa { grid-column: 1 / 5; }
+.modulo--arvore { grid-column: 5 / 10; }
+.modulo--agora { grid-column: 10 / -1; }
+
+/* mapa S1 */
+
+.mapa .aresta {
+  fill: none;
+  stroke: var(--neutro);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.mapa .vertice {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: var(--fio);
+}
+
+.mapa .vertice--atual {
+  fill: var(--algoritmo-claro);
+  stroke: var(--algoritmo);
+  stroke-width: var(--fio-destaque);
+}
+
+.mapa .letra {
+  font-size: 26px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.mapa .nome {
+  font-size: var(--t-sobre);
+  fill: var(--ink-2);
+}
+
+.mapa .papel,
+.mapa .pista-texto,
+.mapa .porta-texto {
+  font-size: var(--t-sobre);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.mapa .porta-fundo {
+  fill: var(--bg);
+}
+
+.mapa .cor-aut { color: var(--dado-1); }
+.mapa .cor-seq { color: var(--dado-2); }
+.mapa .cor-tinta { color: var(--ink); }
+
+.mapa .legenda {
+  font-size: var(--t-sobre);
+  fill: var(--ink-2);
+}
+
+/* um ponto por estado descoberto naquele vértice */
+.pip--visitado {
+  fill: var(--algoritmo-tinta);
+}
+
+.pip--fila {
+  fill: var(--bg);
+  stroke: var(--algoritmo);
+  stroke-width: 2.5;
+}
+
+/* árvore de busca */
+
+.arvore .ramo {
+  fill: none;
+  stroke: var(--mut-2);
+  stroke-width: var(--fio);
+}
+
+.arvore .no rect {
+  rx: 8px;
+}
+
+.arvore .no text {
+  font-size: var(--t-sobre);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+
+.no--visitado rect { fill: var(--algoritmo-tinta); }
+.no--visitado text { fill: var(--bg); }
+
+.no--atual rect {
+  fill: var(--algoritmo-claro);
+  stroke: var(--algoritmo);
+  stroke-width: var(--fio-destaque);
+}
+
+.no--atual text { fill: var(--ink); }
+
+.no--fila rect {
+  fill: var(--bg);
+  stroke: var(--algoritmo);
+  stroke-width: var(--fio-destaque);
+}
+
+.no--fila text { fill: var(--ink); }
+
+/* agora: o que o passo fez (região aria-live) */
+
+.modulo--agora {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.agora__fato {
+  font-size: var(--t-corpo);
+  line-height: 1.3;
+}
+
+.agora__pai {
+  font-size: var(--t-rotulo);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.estado {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.agora__pai .estado {
+  color: var(--ink);
+}
+
+.agora__chave {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.agora__chave-linha {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.agora__chave-linha dt {
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+}
+
+.agora__chave .chave-estado {
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.agora__proximo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+}
+
+/* ---------- fita: ordem de visita, ponteiros e Fila ---------- */
+
+.fita {
+  grid-row: 11;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.fita__grupo {
+  display: flex;
+  flex-direction: column;
+}
+
+.fita__cabeca {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  height: 64px;
+  padding-top: 4px;
+  white-space: nowrap;
+}
+
+.fita__cabeca .sobretitulo {
+  padding-top: 26px;
+}
+
+.fita__linha {
+  display: flex;
+  gap: 12px;
+}
+
+.fita__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+  padding: 0 18px;
+  border-radius: var(--raio);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fita__vaga {
+  display: flex;
+  align-items: center;
+  height: 84px;
+}
+
+.cartao--visitado {
+  height: 56px;
+  font-size: var(--t-rotulo);
+  background: var(--algoritmo-tinta);
+  color: var(--bg);
+}
+
+.cartao--atual {
+  height: 84px;
+  padding: 0 22px;
+  font-size: 32px;
+  font-weight: var(--peso-titulo);
+  background: var(--algoritmo-claro);
+  color: var(--ink);
+  border: var(--fio-destaque) solid var(--algoritmo);
+}
+
+.cartao__tag {
+  font-size: var(--t-sobre);
+  font-weight: 600;
+  letter-spacing: var(--track-sobre);
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.cartao--fila {
+  height: 68px;
+  font-size: 28px;
+  background: var(--bg);
+  color: var(--ink);
+  border: var(--fio-destaque) solid var(--algoritmo);
+}
+
+.fita__passo {
+  margin-top: 8px;
+  font-size: var(--t-sobre);
+  line-height: 1.2;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ponteiros da fila encadeada: frente e fim */
+.fita__ponteiro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 84px;
+  margin-top: 64px;
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.fita__ponteiro .icone {
+  color: var(--mut);
+  width: 32px;
+  height: 32px;
+}
+
+.fita__fim {
+  display: flex;
+  flex-direction: column;
+}
+
+.fita__legenda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: var(--t-sobre);
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* ---------- controles de passo ---------- */
+
+.controles {
+  grid-row: 15;
+  grid-column: 1 / 8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 8px;   /* o anel de foco (3 + 3 px) fica dentro da área segura */
+}
+
+.controles__leitura {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.controles__passo {
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-titulo);
+  line-height: 1;
+  letter-spacing: var(--track-titulo);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.controles__passo strong {
+  font-weight: var(--peso-heroi);
+}
+
+.regua {
+  flex: 1;
+}
+
+.regua .marca { stroke: var(--ink-2); stroke-width: var(--fio); }
+.regua .marca--futura { stroke: var(--linha); }
+.regua .cursor { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.regua .eixo-texto { font-size: var(--t-sobre); fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.controles__botoes {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.controle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.velocidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink);
+}
+
+.velocidade__opcao {
+  padding: 4px 2px 4px;
+  border-bottom: var(--fio-destaque) solid transparent;
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.velocidade__opcao[aria-checked="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* ---------- placar: até três números grandes e o quarto menor ---------- */
+
+.placar {
+  grid-row: 15;
+  grid-column: 8 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  column-gap: 24px;
+  align-items: end;
+  padding-left: 8px;
+}
+
+.placar__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.placar__numero {
+  font-size: var(--t-placar);
+  font-weight: var(--peso-heroi);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.placar__item--menor .placar__numero {
+  font-size: var(--t-manchete);
+  color: var(--ink-2);
+}
+
+.placar__rotulo {
+  font-size: var(--t-nota);
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.placar__rotulo strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* modo projetor (identidade §10): a coluna lateral fica só com o título do passo e a frase;
+   o placar já é módulo próprio */
+.palco.projetor .modulo--agora .agora__pai,
+.palco.projetor .modulo--agora .agora__chave,
+.palco.projetor .modulo--agora .agora__proximo {
+  display: none;
+}

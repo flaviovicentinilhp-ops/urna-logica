@@ -1,0 +1,19 @@
+{
+  "id": "s0",
+  "nome": "S0 — mapa mínimo",
+  "vertices": [
+    {"id": "A", "nome": "Central de Auditoria", "descricao": "Ponto inicial.", "x": 100, "y": 300},
+    {"id": "B", "nome": "Arquivo Norte", "descricao": "Guarda registros recebidos.", "x": 600, "y": 300},
+    {"id": "D", "nome": "Unidade Leste", "descricao": "Possui uma pista de autenticação.", "pista": "AUT", "x": 600, "y": 500},
+    {"id": "F", "nome": "Centro de Validação", "descricao": "Destino da trilha.", "x": 1100, "y": 300}
+  ],
+  "arestas": [["A", "B"], ["B", "D"], ["B", "F"]],
+  "portas": [],
+  "requisitos_entrada": {"F": "AUT"},
+  "inicio": "A",
+  "destino": "F",
+  "energia_inicial": 4,
+  "requisitos_objetivo": [],
+  "cadeia": [],
+  "locais_cadeia": {}
+}

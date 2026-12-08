@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 1, início</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g1-fase1.css">
+</head>
+<body>
+<!-- Captura 2 (capturas-28.md): fase1-inicial.
+     Rota reproduzível: #/fase/1?movimento=0
+     Estado exato (resposta de POST /api/fase/1/iniciar num servidor novo): seed 2026; vetor na ordem
+     de T-REGV-05 (VR-0026, VR-0014, VR-0061, VR-0072, VR-0033, VR-0052, VR-0019, VR-0081, VR-0045, VR-0038, VR-0090, VR-0007);
+     criterio null, algoritmo null, ultima_ordenacao null, ultima_comparacao null, historico [],
+     concluida false; selos []; resultado null; aviso = mensagem de abertura do EP §5 (ep.txt, linhas
+     217 a 219). Saídas: ORDENAR recusada ("escolha o critério antes de ordenar"), VALIDAR recusada
+     ("VR-0014 (03) antes de VR-0061 (02): zona") e COMPARAR_ALGORITMOS recusada ("escolha o critério
+     antes de comparar"), textos do catálogo MENSAGENS da Fase 1 (D18; T06 no plano do núcleo).
+     Registros: design §5.1. Ordem: design §5.2 e T-REGV-05, refeita no rascunho do grupo com o
+     embaralhamento do design e conferida no oráculo.
+     Textos: manchete adaptada da 1ª frase da abertura; lede = 2ª e 3ª frases da abertura; regra =
+     1ª frase do enigma do EP §5.3 (ep.txt, linhas 263 e 264); demais em textos/g1-fase1.md.
+     Regras de desenho (valem para a tela de T17):
+     - Grade: lateral de 5 colunas e palco de 7 (.lateral-5 + .palco-7) nas quatro telas da fase,
+       porque a manchete do fecho, "Selo 1 recuperado: Arquivo", não cabe em 2 linhas de 552 px e o
+       vetor não muda de lugar entre uma jogada e outra.
+     - Faixa: sobretítulo da fase, selos de `selos` (ponto cheio = ganho), cadeado do Cofre e os
+       comandos Esc, ? e P como botões.
+     - Escolhas: as abas de "Critério" sublinham a opção pronta igual a `estado.criterio`
+       (["zona"], ["zona","secao"], ["zona","secao","timestamp"]); um critério montado sublinha
+       "montar…" sem trocar o texto da aba, e a ordem dos campos aparece na linha do Estado; nulo =
+       nenhuma aba sublinhada. "montar…" liga o modo em que os rótulos do cabeçalho viram botões
+       (clicados na ordem de prioridade) e aparece "Confirmar" (plano, critério 127). As abas de
+       "Algoritmo" sublinham `estado.algoritmo`. Cada aba leva o próprio texto em `data-rotulo` e
+       reserva a largura dele em 700, então nenhuma aba e nenhum grupo mudam de lugar quando a
+       escolha muda (com os campos escritos em "montar…", os dois grupos não caberiam em 984 px).
+     - Cabeçalho do vetor: os campos de `estado.criterio` ficam em 600 e tinta.
+     - Vetor: um cartão por posição de `estado.vetor`, de cima para baixo, com "v[i]" à esquerda e a
+       faixa da zona (01 vermilhão, 02 verde-petróleo, 03 ameixa); a zona está escrita na linha.
+     - Lateral: manchete; feedback da última resposta (`resultado` com ícone e rótulo; o motivo da
+       recusa no callout "Por que foi recusado"; o `aviso` em corpo); os controles de passo quando
+       a última resposta é de ORDENAR ou de COMPARAR_ALGORITMOS (regra abaixo); placar de
+       `estado.ultima_ordenacao` (comparações e movimentações a 128 px; nada quando nulo);
+       "próximo passo:" com o `motivo` da saída ORDENAR quando ela vem recusada por falta de
+       escolha; no pé, preso ao fim da lateral, Estado (semente, critério e algoritmo, numa linha
+       só; `concluida` não ganha linha aqui, vai para a nota do rodapé) e Últimas ações
+       (`estado.historico`, do topo para a base, até cinco, com "← topo" na primeira; cada item é
+       a ação empilhada com os parâmetros dela, "Ordenar" ou "Reembaralhar · semente 2027",
+       porque só ORDENAR e REEMBARALHAR entram no histórico; vazio = "nenhuma ação ainda"). Com
+       nenhuma ou uma ação no histórico o pé começa em y 766, como nas quatro capturas; cada ação
+       a mais o sobe 32,8 px, e com as cinco da L26 ele começaria em y 634. Pendência para T17:
+       acima de y 634 não cabem o feedback de BLOQUEADO (até y 741), o de ORDENAR com os controles
+       (até y 736), o de COMPARAR (até y 687) nem o de OBJETIVO (até y 650); nesta composição
+       cabem 1, 1, 3 e 4 ações, respectivamente.
+     - Controles de passo (identidade §8.4): o rodapé já leva as seis ações da fase, então os
+       controles do rodapé do Resolver vêm para a lateral, logo depois do `resultado`, com os
+       mesmos componentes: "passo N de M" com o selo de execução (cheio enquanto reproduz, vazado
+       no último quadro); "Pausar" (Espaço) enquanto reproduz, "Reproduzir" (Espaço) parado e
+       "Reproduzir do início" (Espaço) no último quadro, cheio em tinta, ao lado de "Avançar" (→);
+       "Pular para o fim" (End) ao lado de "Velocidade" 0,5×, 1×, 2× e 4× (1× ao abrir). Avançar
+       e Pular para o fim ficam inativos no último quadro. M = número de passos: um por evento da
+       resposta ou, acima de 120 eventos, um por grupo de ⌈eventos ÷ 120⌉ eventos seguidos (plano,
+       critério 210). ORDENAR com a chave de auditoria sobre o vetor inicial dá 27 + 88 = 115
+       eventos com o Merge ("passo k de 115"), 162 com o Bubble (81 passos de 2) e 149 com o Quick
+       (75 passos de 2), um `comparar` por comparação e um `mover` por movimentação. Em ORDENAR os
+       controles ficam entre o resultado e o placar de 128 px, que conta junto; com a manchete em
+       2 linhas e uma ação no histórico a lateral fecha em y 736, acima do pé em y 766. Somem na
+       próxima resposta sem eventos de algoritmo (escolhas, VALIDAR, desfazer, REEMBARALHAR) e no
+       modo projetor, com o resto da lateral (critério 36); as teclas valem sempre.
+     - Rodapé: Desfazer (U), Reiniciar (R) e Reembaralhar… (S) sob a lateral; Ordenar (O),
+       Validar (V) e Comparar algoritmos (C) sob o palco. Ordenar fica cheio em tinta só quando a
+       saída ORDENAR vem com `ok` verdadeiro; as demais ações ficam só texto. Antes do OBJETIVO,
+       toda ação tem o desenho de ativa, recusada ou não, e continua apertável: a recusa vem do
+       domínio, com o motivo, no feedback (REQ-GER-04), e o desenho de Validar não entrega se a
+       ordem está certa. Depois do OBJETIVO (`concluida`), toda jogada e o desfazer são recusados
+       (AD-014): Desfazer, Reembaralhar…, Ordenar, Validar, Comparar algoritmos e as abas levam
+       aria-disabled="true" (texto em --ink-2 e peso 400, tecla de fio claro) e aria-describedby
+       para a nota na ponta direita do rodapé, que escreve o `motivo` das saídas recusadas ("fase
+       concluída"; o literal não pode estar no JS, plano, critério 26); Reiniciar (R) continua
+       ativo. Desfazer, Reembaralhar… e as abas não estão em `saidas` (só ORDENAR, VALIDAR e
+       COMPARAR_ALGORITMOS; núcleo, critério 197): a tela os marca por `estado.concluida`. A tecla
+       S de Reembaralhar… atende ao critério 40 (atalho escrito ao lado de todo botão) e espera um
+       AD que a ponha na L24 do plano.
+     - Modo projetor (P; plano, critério 36): a lateral fica só com a manchete e o placar; o resto
+       da lateral leva .projetor-oculto.
+     - Nenhum azul no último quadro: o contorno azul (`cartao-comparado`) só existe durante a
+       reprodução, a cada evento `comparar`. -->
+<main class="palco tela-fase tela-f1" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 1 · O Arquivo Embaralhado</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 0 de 5. Cofre fechado."><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">0 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral lateral-5 f1-lateral" aria-label="Abertura da fase, regra e estado">
+    <h1 class="manchete" id="manchete">O arquivo chegou fora de ordem.</h1>
+    <p class="lede f1-lede projetor-oculto">A sequência original foi perdida. Antes de investigar, precisamos organizar os dados sem perder nenhum registro.</p>
+    <div class="callout projetor-oculto">
+      <p class="sobretitulo">Regra</p>
+      <p class="callout-texto">A auditoria só aceita o lote quando os registros estiverem ordenados por zona, depois por seção e, em caso de empate, por horário.</p>
+    </div>
+    <p class="proximo-passo projetor-oculto"><span class="icone icone-seta" aria-hidden="true"></span>próximo passo: escolha o critério antes de ordenar</p>
+    <div class="f1-pe projetor-oculto">
+      <dl class="decodificado">
+        <dt class="sobretitulo">Estado</dt>
+        <dd class="decodificado-linha">semente 2026 · critério nenhum · algoritmo nenhum</dd>
+      </dl>
+      <section class="f1-bloco" aria-labelledby="titulo-historico">
+        <h2 class="sobretitulo" id="titulo-historico">Últimas ações</h2>
+        <p class="nota f1-historico-vazio">nenhuma ação ainda</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="palco-principal palco-7 f1-palco" aria-label="Escolhas e vetor de registros embaralhado com a semente 2026">
+    <div class="f1-escolhas">
+      <div class="f1-escolha">
+        <p class="sobretitulo" id="rotulo-criterio">Critério</p>
+        <div class="abas" role="tablist" aria-labelledby="rotulo-criterio">
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="zona">zona</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="zona, seção">zona, seção</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="zona, seção, horário">zona, seção, horário</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="montar…">montar…</button>
+        </div>
+      </div>
+      <div class="f1-escolha">
+        <p class="sobretitulo" id="rotulo-algoritmo">Algoritmo</p>
+        <div class="abas" role="tablist" aria-labelledby="rotulo-algoritmo">
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="Bubble">Bubble</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="Merge">Merge</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-rotulo="Quick">Quick</button>
+        </div>
+      </div>
+    </div>
+    <div class="f1-tabela">
+      <div class="f1-cabecalho" aria-hidden="true"><span>posição</span><span class="f1-col-registro">registro</span><span>zona</span><span>seção</span><span>horário</span><span>opção</span><span>situação</span></div>
+      <ol class="f1-vetor" aria-label="Vetor v com 12 registros, de v[0] a v[11]">
+        <li class="f1-linha"><span class="f1-indice">v[0]</span><article class="cartao cartao-zona-02 f1-registro" aria-label="v[0]: VR-0026, zona 02, seção 009, horário 18:30:00, opção OPC-2, CONFERIDO"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0026</span><span class="f1-valor">02</span><span class="f1-valor">009</span><span class="f1-valor">18:30:00</span><span class="f1-valor f1-valor-apoio">OPC-2</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">CONFERIDO</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[1]</span><article class="cartao cartao-zona-03 f1-registro" aria-label="v[1]: VR-0014, zona 03, seção 009, horário 17:15:00, opção OPC-4, CONFERIDO"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0014</span><span class="f1-valor">03</span><span class="f1-valor">009</span><span class="f1-valor">17:15:00</span><span class="f1-valor f1-valor-apoio">OPC-4</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">CONFERIDO</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[2]</span><article class="cartao cartao-zona-02 f1-registro" aria-label="v[2]: VR-0061, zona 02, seção 014, horário 18:05:00, opção OPC-1, PENDENTE"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0061</span><span class="f1-valor">02</span><span class="f1-valor">014</span><span class="f1-valor">18:05:00</span><span class="f1-valor f1-valor-apoio">OPC-1</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">PENDENTE</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[3]</span><article class="cartao cartao-zona-01 f1-registro" aria-label="v[3]: VR-0072, zona 01, seção 009, horário 17:05:10, opção OPC-4, DIVERGENTE"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0072</span><span class="f1-valor">01</span><span class="f1-valor">009</span><span class="f1-valor">17:05:10</span><span class="f1-valor f1-valor-apoio">OPC-4</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">DIVERGENTE</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[4]</span><article class="cartao cartao-zona-02 f1-registro" aria-label="v[4]: VR-0033, zona 02, seção 009, horário 17:15:00, opção OPC-3, DIVERGENTE"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0033</span><span class="f1-valor">02</span><span class="f1-valor">009</span><span class="f1-valor">17:15:00</span><span class="f1-valor f1-valor-apoio">OPC-3</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">DIVERGENTE</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[5]</span><article class="cartao cartao-zona-01 f1-registro" aria-label="v[5]: VR-0052, zona 01, seção 009, horário 17:58:30, opção OPC-2, PENDENTE"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0052</span><span class="f1-valor">01</span><span class="f1-valor">009</span><span class="f1-valor">17:58:30</span><span class="f1-valor f1-valor-apoio">OPC-2</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">PENDENTE</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[6]</span><article class="cartao cartao-zona-03 f1-registro" aria-label="v[6]: VR-0019, zona 03, seção 009, horário 18:42:10, opção OPC-1, PENDENTE"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0019</span><span class="f1-valor">03</span><span class="f1-valor">009</span><span class="f1-valor">18:42:10</span><span class="f1-valor f1-valor-apoio">OPC-1</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">PENDENTE</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[7]</span><article class="cartao cartao-zona-03 f1-registro" aria-label="v[7]: VR-0081, zona 03, seção 014, horário 18:42:10, opção OPC-2, PENDENTE"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0081</span><span class="f1-valor">03</span><span class="f1-valor">014</span><span class="f1-valor">18:42:10</span><span class="f1-valor f1-valor-apoio">OPC-2</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">PENDENTE</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[8]</span><article class="cartao cartao-zona-03 f1-registro" aria-label="v[8]: VR-0045, zona 03, seção 014, horário 17:40:20, opção OPC-5, DIVERGENTE"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0045</span><span class="f1-valor">03</span><span class="f1-valor">014</span><span class="f1-valor">17:40:20</span><span class="f1-valor f1-valor-apoio">OPC-5</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">DIVERGENTE</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[9]</span><article class="cartao cartao-zona-02 f1-registro" aria-label="v[9]: VR-0038, zona 02, seção 014, horário 17:15:00, opção OPC-5, CONFERIDO"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0038</span><span class="f1-valor">02</span><span class="f1-valor">014</span><span class="f1-valor">17:15:00</span><span class="f1-valor f1-valor-apoio">OPC-5</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">CONFERIDO</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[10]</span><article class="cartao cartao-zona-01 f1-registro" aria-label="v[10]: VR-0090, zona 01, seção 014, horário 17:20:45, opção OPC-3, CONFERIDO"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0090</span><span class="f1-valor">01</span><span class="f1-valor">014</span><span class="f1-valor">17:20:45</span><span class="f1-valor f1-valor-apoio">OPC-3</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">CONFERIDO</span></span></article></li>
+        <li class="f1-linha"><span class="f1-indice">v[11]</span><article class="cartao cartao-zona-01 f1-registro" aria-label="v[11]: VR-0007, zona 01, seção 014, horário 18:42:10, opção OPC-1, CONFERIDO"><span class="icone icone-documento" aria-hidden="true"></span><span class="cartao-id">VR-0007</span><span class="f1-valor">01</span><span class="f1-valor">014</span><span class="f1-valor">18:42:10</span><span class="f1-valor f1-valor-apoio">OPC-1</span><span class="f1-ultima"><span class="f1-valor f1-valor-apoio">CONFERIDO</span></span></article></li>
+      </ol>
+    </div>
+  </section>
+
+  <footer class="rodape f1-rodape" aria-label="Ações da fase">
+    <div class="controles">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="U"><span class="icone icone-estorno" aria-hidden="true"></span>Desfazer</button><kbd class="tecla">U</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="R">Reiniciar</button><kbd class="tecla">R</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="S">Reembaralhar…</button><kbd class="tecla">S</kbd></span>
+    </div>
+    <div class="controles">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="O">Ordenar</button><kbd class="tecla">O</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="V"><span class="icone icone-check" aria-hidden="true"></span>Validar</button><kbd class="tecla">V</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="C"><span class="icone icone-grafico" aria-hidden="true"></span>Comparar algoritmos</button><kbd class="tecla">C</kbd></span>
+    </div>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">Fase 1, O Arquivo Embaralhado. Alerta: o arquivo de registros chegou fora de ordem. A sequência original foi perdida. Antes de investigar, precisamos organizar os dados sem perder nenhum registro.</p>
+</main>
+</body>
+</html>

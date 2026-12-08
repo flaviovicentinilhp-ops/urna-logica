@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 4, Parte B, caso RL recusado como LL</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g5-fase4.css">
+</head>
+<body>
+<!-- Captura 20 (capturas-28.md): fase4-b-rl.
+     Rota reproduzível: #/fase/4?jogadas=parte:b,inserir,inserir,inserir,ll,inserir,inserir,inserir,rr,inserir,inserir,inserir,lr,inserir,inserir,inserir,ll&movimento=0
+     Estado exato: Parte B; as sequências 1 [30,20,10], 2 [10,20,30] e 3 [30,10,20] já tiveram LL,
+     RR e LR identificados; na sequência 4 de 5, [10,30,20], as três chaves entraram e a inserção
+     de 20 desbalanceou o nó 10. parte_b na sequência 4 de 5, chaves [10,30,20], as três
+     inseridas; pendente no nó 10 com fb −2 e o retrato de antes da rotação (desbalanceado.nos,
+     AD-005); LL, RR e LR identificados, RL não. A última resposta (IDENTIFICAR_ROTACAO LL)
+     voltou BLOQUEADO com "fb(10) = −2 e fb(30) = +1 → caso RL", sem eventos; selos []. A
+     resposta recusada não entra no histórico: do topo para a base, Inserir 20, Inserir 30,
+     Inserir 10 (sequência 4), LR no nó 30 e Inserir 20 (sequência 3, [30,10,20]).
+     Números: o caso de cada sequência e fb(10) = −2, fb(30) = +1 vêm de tasks.md T-AVL-04 e
+     T-F4-09 e do design §4.4; as alturas do retrato (10: h 3; 30: h 2; 20: h 1), fb(20) = 0 e as
+     subárvores vazias (h 0) foram calculadas no rascunho do grupo pelo pseudo-código do design
+     §4.4, parando antes da rotação, e conferidas no oráculo (antes de 20: 10 com h 2 e fb −1, 30
+     com h 1; depois, RL em 10 e raiz 20).
+     Regras de desenho da Parte B (valem para T17):
+     - Árvore: um disco de raio 44 por nó do retrato (desbalanceado.nos enquanto há pendente; arvore
+       depois), a chave dentro, "h n" e "fb ±n" à direita (sinal − U+2212 e +). Nó com um filho só
+       mostra a subárvore vazia do outro lado: aresta e círculo tracejados com "h 0".
+     - Nó de pendente: contorno --recusa de 4 px, fb em --recusa e, à esquerda, o ícone recusa com
+       "desbalanceado" (na tela viva o contorno pulsa). Sem azul no quadro parado: a descida e a
+       rotação só existem durante a reprodução dos eventos.
+     - Sequência: as chaves de parte_b.chaves na ordem; fio cheio quando inserida, tracejado
+       (.f4-seq-falta) quando não; a última inserida com fio de 3 px (.f4-seq-ultima).
+     - Casos: LL, RR, LR e RL com a regra pelo filho do design §4.4 e o estado de
+       parte_b.identificadas (check com "identificado" ou "falta").
+     - Coluna lateral: manchete; resultado; callout com o motivo literal do domínio; explicação
+       pelo caminho da chave; "próximo passo"; no pé, o progresso e as Últimas ações, as 5
+       primeiras de estado.historico com "← topo" (L26). Modo projetor: fica a manchete, o
+       resultado e o callout; o resto leva .projetor-oculto (§10).
+     - Rodapé como nas Fases 1, 2, 3 e 5: Desfazer (U) e Reiniciar (R) primeiro, sob a coluna
+       lateral, a partir de x 108; as ações da fase (aqui, a pergunta, LL, RR, LR, RL e Inserir
+       próxima) sob o palco, a partir da coluna 5 (x 684). -->
+<main class="palco tela-fase tela-f4" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 4 · O Cofre dos Estados</p>
+    <div class="faixa-abas">
+      <div class="abas" role="tablist" aria-label="Parte da Fase 4">
+        <button class="aba" type="button" role="tab" aria-selected="false">Parte A</button>
+        <button class="aba" type="button" role="tab" aria-selected="true">Parte B</button>
+      </div>
+    </div>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 0 de 5. Cofre fechado."><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">0 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral f4-lateral" aria-label="Conclusão, motivo da recusa, progresso e últimas ações">
+    <h1 class="manchete" id="manchete">Não é LL: o&nbsp;caso é RL.</h1>
+    <p class="resultado resultado-bloqueado f4-depois-manchete" role="status"><span class="icone icone-recusa" aria-hidden="true"></span><span class="resultado-rotulo">BLOQUEADO</span></p>
+    <div class="callout">
+      <p class="sobretitulo">Por que foi recusado</p>
+      <p class="callout-texto">fb(10) = −2 e fb(30) = +1 → caso RL</p>
+    </div>
+    <p class="corpo corpo-apoio projetor-oculto">A chave 20 desceu à direita do 10 e depois à esquerda do 30: direita e esquerda, RL.</p>
+    <p class="proximo-passo projetor-oculto"><span class="icone icone-seta" aria-hidden="true"></span>próximo passo: escolha de novo a rotação</p>
+    <div class="f4-pe projetor-oculto">
+      <dl class="decodificado">
+        <dt class="sobretitulo">Progresso</dt>
+        <dd class="decodificado-linha">sequência 4 de 5 · rotação pendente no nó 10</dd>
+      </dl>
+      <section class="f4-bloco" aria-labelledby="titulo-historico">
+        <h2 class="sobretitulo" id="titulo-historico">Últimas ações</h2>
+        <ol class="f4-historico">
+          <li class="f4-acao"><span class="icone icone-commit" aria-hidden="true"></span><span class="f4-acao-texto"><span class="forte">Inserir 20</span></span><span class="ponteiro">← topo</span></li>
+          <li class="f4-acao"><span class="icone icone-commit" aria-hidden="true"></span><span class="f4-acao-texto"><span class="forte">Inserir 30</span></span></li>
+          <li class="f4-acao"><span class="icone icone-commit" aria-hidden="true"></span><span class="f4-acao-texto"><span class="forte">Inserir 10</span></span></li>
+          <li class="f4-acao"><span class="icone icone-commit" aria-hidden="true"></span><span class="f4-acao-texto"><span class="forte">LR</span> · nó 30</span></li>
+          <li class="f4-acao"><span class="icone icone-commit" aria-hidden="true"></span><span class="f4-acao-texto"><span class="forte">Inserir 20</span></span></li>
+        </ol>
+      </section>
+    </div>
+  </section>
+
+  <section class="palco-principal f4-palco-b" aria-label="Sequência 4 de 5 na árvore AVL, antes da rotação">
+    <div class="f4-sequencia">
+      <p class="sobretitulo" id="sequencia-titulo">Parte B · O cofre se reorganiza · sequência 4 de 5</p>
+      <div class="f4-sequencia-linha">
+        <ol class="f4-seq-itens" aria-labelledby="sequencia-titulo">
+          <li class="f4-seq-item">10</li>
+          <li class="f4-seq-item">30</li>
+          <li class="f4-seq-item f4-seq-ultima">20</li>
+        </ol>
+        <p class="nota">as três já entraram, nessa ordem; a última foi 20</p>
+      </div>
+    </div>
+    <figure class="f4-arvore">
+      <figcaption class="sobretitulo">Árvore AVL · antes da rotação</figcaption>
+        <svg class="f4-avl" viewBox="0 0 600 470" width="600" height="470" role="img" aria-label="Árvore AVL antes da rotação: raiz 10 com h 3 e fb −2, desbalanceada; filho direito 30 com h 2 e fb +1; 20, filho esquerdo de 30, com h 1 e fb 0. A subárvore esquerda de 10 e a direita de 30 estão vazias, com h 0.">
+          <!-- arestas pai → filho -->
+          <line class="f4-avl-aresta" x1="250" y1="74" x2="420" y2="250"/>
+          <line class="f4-avl-aresta" x1="420" y1="250" x2="280" y2="426"/>
+          <!-- subárvores vazias dos nós com um filho só: tracejado, h 0 -->
+          <line class="f4-avl-aresta f4-avl-aresta-vazia" x1="250" y1="74" x2="120" y2="210"/>
+          <line class="f4-avl-aresta f4-avl-aresta-vazia" x1="420" y1="250" x2="550" y2="386"/>
+          <circle class="f4-avl-vazio" cx="120" cy="210" r="22"/>
+          <text class="f4-avl-h" x="120" y="254" text-anchor="middle" dominant-baseline="central">h 0</text>
+          <circle class="f4-avl-vazio" cx="550" cy="386" r="22"/>
+          <text class="f4-avl-h" x="550" y="430" text-anchor="middle" dominant-baseline="central">h 0</text>
+          <!-- nós: chave no disco; h e fb à direita. |fb| = 2: contorno carmim e o fb escrito (§6) -->
+          <circle class="f4-avl-no f4-avl-no-desbalanceado" cx="250" cy="74" r="44"/>
+          <text class="f4-avl-chave" x="250" y="74">10</text>
+          <text class="f4-avl-h" x="310" y="57" dominant-baseline="central">h 3</text>
+          <text class="f4-avl-fb f4-avl-fb-recusa" x="310" y="91" dominant-baseline="central">fb −2</text>
+          <use class="svg-icone f4-avl-icone-recusa" href="icones/simbolos.svg#recusa" x="6" y="62" width="24" height="24"/>
+          <text class="f4-avl-alerta" x="192" y="74" text-anchor="end" dominant-baseline="central">desbalanceado</text>
+          <circle class="f4-avl-no" cx="420" cy="250" r="44"/>
+          <text class="f4-avl-chave" x="420" y="250">30</text>
+          <text class="f4-avl-h" x="480" y="233" dominant-baseline="central">h 2</text>
+          <text class="f4-avl-fb" x="480" y="267" dominant-baseline="central">fb +1</text>
+          <circle class="f4-avl-no" cx="280" cy="426" r="44"/>
+          <text class="f4-avl-chave" x="280" y="426">20</text>
+          <text class="f4-avl-h" x="340" y="409" dominant-baseline="central">h 1</text>
+          <text class="f4-avl-fb" x="340" y="443" dominant-baseline="central">fb 0</text>
+        </svg>
+      <p class="nota f4-arvore-nota">h: altura (folha 1, vazio 0) · fb = h(esquerda) − h(direita)</p>
+    </figure>
+    <section class="f4-casos" aria-labelledby="casos-titulo">
+      <h2 class="sobretitulo" id="casos-titulo">Casos de rotação</h2>
+      <p class="nota">pelo fb do nó desbalanceado e do filho do lado mais alto</p>
+      <ol class="f4-casos-lista">
+          <li class="f4-caso"><span class="f4-caso-nome">LL</span><span class="f4-caso-regra">fb +2 e fb(esq) &gt; 0</span><span class="f4-caso-estado"><span class="icone icone-check" aria-hidden="true"></span>identificado</span></li>
+          <li class="f4-caso"><span class="f4-caso-nome">RR</span><span class="f4-caso-regra">fb −2 e fb(dir) &lt; 0</span><span class="f4-caso-estado"><span class="icone icone-check" aria-hidden="true"></span>identificado</span></li>
+          <li class="f4-caso"><span class="f4-caso-nome">LR</span><span class="f4-caso-regra">fb +2 e fb(esq) &lt; 0</span><span class="f4-caso-estado"><span class="icone icone-check" aria-hidden="true"></span>identificado</span></li>
+          <li class="f4-caso"><span class="f4-caso-nome">RL</span><span class="f4-caso-regra">fb −2 e fb(dir) &gt; 0</span><span class="f4-caso-estado f4-caso-falta">falta</span></li>
+      </ol>
+      <p class="nota f4-casos-selo">selo 4: um acerto de cada caso e a Parte A toda certa</p>
+    </section>
+  </section>
+
+  <footer class="rodape f4-rodape" aria-label="Identificação da rotação e ações da fase">
+    <div class="controles f4-comandos">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="U"><span class="icone icone-estorno" aria-hidden="true"></span>Desfazer</button><kbd class="tecla">U</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="R">Reiniciar</button><kbd class="tecla">R</kbd></span>
+    </div>
+    <div class="controles f4-acoes">
+      <p class="f4-pergunta" id="pergunta">qual rotação?</p>
+      <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="1" aria-describedby="pergunta">LL</button><kbd class="tecla">1</kbd></span>
+      <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="2" aria-describedby="pergunta">RR</button><kbd class="tecla">2</kbd></span>
+      <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="3" aria-describedby="pergunta">LR</button><kbd class="tecla">3</kbd></span>
+      <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="4" aria-describedby="pergunta">RL</button><kbd class="tecla">4</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="I" aria-disabled="true">Inserir próxima</button><kbd class="tecla">I</kbd></span>
+    </div>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">BLOQUEADO: fb(10) = −2 e fb(30) = +1 → caso RL. Sequência 4 de 5: 10, 30 e 20 inseridas; nó 10 desbalanceado, à espera da rotação.</p>
+</main>
+</body>
+</html>

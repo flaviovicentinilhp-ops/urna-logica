@@ -1,0 +1,962 @@
+/* Direção A, "Manchete e palco".
+   A tela é uma página editorial: a manchete-conclusão vem primeiro, um único palco ocupa
+   8 colunas, os números grandes ficam soltos no branco e a coluna lateral é curta e só de texto.
+   Valores em tokens.css (cópia de outputs/identidade/tokens.css). Regras:
+   outputs/contexto-final/identidade-visual.md. Sem <style>, sem atributo style, sem script
+   embutido: a página roda com Content-Security-Policy default-src 'self'. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--fonte);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------------------------
+   Palco fixo de 1920 x 1080, escalado só com CSS para caber na janela.
+   tan(atan2(a, b)) devolve a / b como número puro; na janela de 1920 x 1080 a
+   escala é 1. Se o navegador não entender, a escala fica 1 e nada quebra.
+   --------------------------------------------------------------------------- */
+:root {
+  --escala: min(tan(atan2(100vw, 1920px)), tan(atan2(100vh, 1080px)));
+  --t-tela: 176px; /* título da abertura: só nesta tela */
+}
+
+.palco {
+  position: relative;
+  flex: none;
+  width: var(--palco-l);
+  height: var(--palco-a);
+  padding: var(--seguro-y) var(--seguro-x);
+  transform: scale(var(--escala));
+  transform-origin: 50% 50%;
+  display: grid;
+  grid-template-columns: repeat(12, var(--coluna));
+  column-gap: var(--calha);
+  align-content: start;
+  font-size: var(--t-corpo); /* base do palco: nenhum texto herda os 16 px do navegador */
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+}
+
+/* ---------------------------------------------------------------------------
+   Tipografia (escala da identidade, seção 3). Texto abaixo de 26 px usa --ink-2:
+   --mut só aparece com 26 px ou mais.
+   --------------------------------------------------------------------------- */
+.sobretitulo {
+  margin: 0;
+  font-size: var(--t-sobre);
+  font-weight: 600;
+  letter-spacing: var(--track-sobre);
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+
+.manchete {
+  margin: 0;
+  font-size: var(--t-manchete);
+  font-weight: var(--peso-heroi);
+  letter-spacing: var(--track-manchete);
+  line-height: 1.05;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.lede {
+  margin: 0;
+  font-size: var(--t-corpo);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-2);
+  max-width: 60ch;
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--t-nota);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.chave {
+  font-family: var(--fonte-mono); /* mono só na chave de estado */
+  font-size: var(--t-nota);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.estado {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Ícones de traço: 24 x 24, linha de 2 px, currentColor.
+   --------------------------------------------------------------------------- */
+.icone {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------------------------------------------------------------------
+   Teclas: o atalho escrito ao lado do controle ("Espaço reproduzir").
+   Contorno de 2 px e raio 8: é uma tecla, não uma pílula.
+   --------------------------------------------------------------------------- */
+.tecla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: var(--fio) solid var(--neutro);
+  border-radius: var(--raio);
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Botões: principal em tinta, secundário só texto; raio 8; 56 px de altura.
+   Foco: contorno de 3 px em tinta, afastado 3 px, em todo controle.
+   --------------------------------------------------------------------------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.botao-principal {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.botao-texto {
+  padding: 0 12px;
+}
+
+:focus-visible {
+  outline: var(--foco-largura) solid var(--ink);
+  outline-offset: 3px;
+}
+
+.controle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------------------
+   Faixa superior: sobretítulo, abas sublinhadas, comandos e os cinco selos.
+   --------------------------------------------------------------------------- */
+.faixa {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: 24px 1fr;
+  row-gap: 16px;
+  align-items: end;
+  border-bottom: var(--fio) solid var(--linha); /* as abas assentam neste fio */
+}
+
+.faixa-titulo {
+  grid-column: 1 / 9;
+}
+
+.faixa-selos {
+  grid-column: 9 / -1;
+  justify-self: end;
+}
+
+.faixa-abas {
+  grid-column: 1 / 9;
+  display: flex;
+  align-items: flex-end;
+  gap: 64px;
+}
+
+.faixa-comandos {
+  grid-column: 9 / -1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 6px;
+}
+
+.comando {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.abas {
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+}
+
+.abas-rotulo {
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+  padding-bottom: 14px;
+}
+
+.aba {
+  position: relative;
+  padding: 0 0 12px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-corpo);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.aba[aria-selected="true"] {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.aba[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px; /* assenta sobre o fio de 2 px da faixa */
+  height: var(--fio-destaque);
+  background: var(--ink);
+}
+
+/* Selos: cinco pontos de 16 px, vazados quando pendentes, seguidos do cadeado. */
+.selos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.selo {
+  width: 16px;
+  height: 16px;
+  border: var(--fio) solid var(--ink);
+  border-radius: 50%;
+}
+
+.selo-ganho {
+  background: var(--ink);
+}
+
+.selos .icone {
+  margin-left: 4px;
+}
+
+.selos-texto {
+  margin-left: 8px;
+  font-size: var(--t-sobre);
+  color: var(--ink-2);
+}
+
+/* ===========================================================================
+   ABERTURA
+   =========================================================================== */
+.tela-abertura {
+  grid-template-rows: auto 1fr auto;
+  row-gap: 0;
+}
+
+.abertura-topo {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 40px;
+}
+
+.abertura-topo .faixa-comandos {
+  padding-bottom: 0;
+}
+
+.abertura-corpo {
+  grid-column: 1 / 8;
+  grid-row: 2;
+  padding-top: 64px;
+  display: flex;
+  flex-direction: column;
+}
+
+.titulo-jogo {
+  margin: 0;
+  font-size: var(--t-tela);
+  font-weight: var(--peso-heroi);
+  letter-spacing: var(--track-heroi);
+  line-height: 0.9;
+  color: var(--ink);
+}
+
+.subtitulo-jogo {
+  margin: 40px 0 0;
+  font-size: var(--t-titulo);
+  font-weight: 400;
+  letter-spacing: var(--track-titulo);
+  line-height: 1.15;
+  color: var(--ink-2);
+}
+
+/* Os cinco selos em escala de palco: o visual principal da abertura. */
+.selos-palco {
+  display: flex;
+  align-items: flex-start;
+  gap: 44px;
+  margin: 88px 0 0 8px; /* 8 px: alinha o primeiro selo com a haste do "U" de 176 px */
+  padding: 0;
+  list-style: none;
+}
+
+.selo-palco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 56px;
+}
+
+.selo-palco-ponto {
+  width: 56px;
+  height: 56px;
+  border: var(--fio-destaque) solid var(--ink);
+  border-radius: 50%;
+}
+
+.selo-palco-nome {
+  font-size: var(--t-sobre);
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.selo-palco-cofre {
+  width: 64px;
+  margin-left: 20px;
+}
+
+.icone-cofre {
+  width: 56px;
+  height: 56px;
+  stroke-width: 3;
+  color: var(--ink);
+}
+
+.icone-cofre path {
+  vector-effect: non-scaling-stroke;
+}
+
+.selos-legenda {
+  margin: 28px 0 0;
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--mut);
+}
+
+.manchete-abertura {
+  margin-top: 72px;
+}
+
+.abertura-rodape {
+  grid-column: 1 / 8;
+  grid-row: 3;
+}
+
+/* O menu do RF01 como um sumário: nome grande, linha de apoio, tecla na margem. */
+.sumario {
+  grid-column: 9 / -1;
+  grid-row: 2;
+  padding-top: 64px;
+}
+
+.sumario-cabeca {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 14px;
+}
+
+.sumario-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+/* o fio fica no item da lista; o botão guarda 8 px de cada lado para o anel de foco */
+.sumario-lista li {
+  border-top: var(--fio) solid var(--linha);
+}
+
+.sumario-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 24px;
+  row-gap: 6px;
+  align-items: center;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sumario-nome {
+  font-size: 56px;
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--track-titulo);
+  line-height: 1.1;
+}
+
+.sumario-apoio {
+  grid-column: 1 / -1;
+  font-size: var(--t-rotulo);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.sumario-item .tecla {
+  min-width: 56px;
+  height: 56px;
+  font-size: var(--t-corpo);
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+/* ===========================================================================
+   RESOLVER
+   =========================================================================== */
+/* linhas: faixa 88 · respiro 40 · palco 696 · respiro 48 · rodapé 64 = 936 px de área segura */
+.tela-resolver {
+  grid-template-rows: 88px 40px 696px 48px 64px;
+  row-gap: 0;
+  align-content: start;
+}
+
+.tela-resolver .faixa {
+  grid-row: 1;
+}
+
+.lateral {
+  grid-column: 1 / 5;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  height: 696px;
+}
+
+.lateral .lede {
+  margin-top: 28px;
+}
+
+.lateral-chave {
+  margin-top: 16px;
+}
+
+/* Placar: até três números de 128 px sem caixa, legenda em frase. */
+.placar {
+  margin-top: auto;
+  display: flex;
+  gap: 56px;
+}
+
+.placar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.placar-numero {
+  font-size: var(--t-placar);
+  font-weight: var(--peso-heroi);
+  letter-spacing: -0.035em;
+  line-height: 0.82;
+  color: var(--ink);
+}
+
+.placar-legenda {
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--mut);
+}
+
+.placar-menor {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 40px 0 0;
+}
+
+.placar-detalhe {
+  margin: 10px 0 0;
+}
+
+.placar-menor-numero {
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-heroi);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* O palco: mapa, árvore e a sequência da fila, numa só figura de 8 colunas. */
+.palco-busca {
+  grid-column: 5 / -1;
+  grid-row: 3;
+  height: 696px;
+  display: flex;
+  flex-direction: column;
+}
+
+.figura {
+  display: block;
+  width: 1128px;
+  height: 588px;
+  overflow: visible;
+}
+
+/* --- desenho do mapa ------------------------------------------------------ */
+.mapa-aresta {
+  fill: none;
+  stroke: var(--mut-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.vertice-disco {
+  fill: var(--bg);
+  stroke: var(--ink-2);
+  stroke-width: 3;
+}
+
+.vertice-letra {
+  font-size: 26px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.vertice-visitado .vertice-disco {
+  fill: var(--algoritmo-tinta);
+  stroke: var(--algoritmo-tinta);
+}
+
+.vertice-visitado .vertice-letra {
+  fill: var(--bg);
+}
+
+.vertice-fronteira .vertice-disco {
+  fill: var(--bg);
+  stroke: var(--algoritmo);
+  stroke-width: 4;
+}
+
+.vertice-atual .vertice-disco {
+  fill: var(--algoritmo-claro);
+  stroke: var(--algoritmo);
+  stroke-width: 4;
+}
+
+.vertice-atual .vertice-letra {
+  fill: var(--ink);
+}
+
+.vertice-oculto .vertice-disco {
+  stroke: var(--mut-2);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+}
+
+.mapa-nome {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.mapa-pista {
+  font-size: var(--t-nota);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.mapa-nota {
+  font-size: var(--t-nota);
+  font-weight: 400;
+  fill: var(--ink-2);
+}
+
+.mapa-nota-forte {
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.svg-icone {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.svg-icone-aut {
+  stroke: var(--dado-1); /* pista AUT: marca em vermilhão, nunca texto */
+  stroke-width: 2.5;
+}
+
+.svg-icone-seq {
+  stroke: var(--dado-2); /* pista SEQ */
+  stroke-width: 2.5;
+}
+
+.halo {
+  fill: var(--bg);
+}
+
+/* --- desenho da árvore ---------------------------------------------------- */
+.arvore-titulo {
+  font-size: var(--t-sobre);
+  font-weight: 600;
+  letter-spacing: var(--track-sobre);
+  fill: var(--ink-2);
+}
+
+.arvore-prof {
+  font-size: var(--t-nota);
+  font-weight: 400;
+  fill: var(--ink-2);
+}
+
+.arvore-prof-atual {
+  font-weight: 600;
+  fill: var(--algoritmo-tinta);
+}
+
+.onda-atual {
+  stroke: var(--algoritmo);
+  stroke-width: 3;
+}
+
+.elo {
+  fill: none;
+  stroke: var(--mut-2);
+  stroke-width: 2;
+}
+
+.elo-atual {
+  stroke: var(--algoritmo);
+  stroke-width: 3;
+}
+
+.no-rotulo {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.marca-visitado {
+  fill: var(--algoritmo-tinta);
+}
+
+.marca-fronteira {
+  fill: var(--bg);
+  stroke: var(--algoritmo);
+  stroke-width: 3;
+}
+
+.caixa-atual {
+  fill: var(--algoritmo-claro);
+  stroke: var(--algoritmo);
+  stroke-width: 3;
+}
+
+/* --- sequência: descobertos na ordem da fila -------------------------------- */
+.sequencia {
+  margin: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.sequencia-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.sequencia-cabeca {
+  position: relative;
+  padding: 0 0 12px;
+  font-size: var(--t-nota);
+  font-weight: 400;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* colchete: fio de 2 px com as pontas descendo sobre o grupo */
+.sequencia-cabeca::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  border: var(--fio) solid var(--mut-2);
+  border-bottom: 0;
+}
+
+.sequencia-cabeca b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sequencia-itens {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.item::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.item-visitado::before {
+  background: var(--algoritmo-tinta);
+}
+
+.item-fila::before {
+  border: var(--fio-destaque) solid var(--algoritmo);
+}
+
+.item-atual {
+  margin: -6px 0;
+  padding: 4px 10px 4px 8px;
+  border: var(--fio-destaque) solid var(--algoritmo);
+  border-radius: var(--raio);
+  background: var(--algoritmo-claro);
+}
+
+.item-atual::before {
+  background: var(--algoritmo-tinta);
+}
+
+/* ---------------------------------------------------------------------------
+   Rodapé: linha do tempo dos eventos e controles de passo.
+   --------------------------------------------------------------------------- */
+.rodape-passos {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 64px;
+}
+
+.linha-tempo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -22px;
+  height: var(--fio);
+  background: var(--linha);
+}
+
+/* 19 de 46 eventos já reproduzidos: 41,3% da largura */
+.linha-tempo-feito {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  width: 41.3%;
+  height: var(--fio-destaque);
+  background: var(--ink);
+}
+
+.linha-tempo-feito::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: -5.5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.velocidade {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.velocidade-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.opcao {
+  position: relative;
+  padding: 6px 4px 10px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-rotulo);
+  font-weight: 400;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.opcao[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.opcao[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fio-destaque);
+  background: var(--ink);
+}
+
+.passo {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.passo-contador {
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* Selo de execução: ponto de 10 px e texto de 20 px, sem borda nem pílula. */
+.execucao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-sobre);
+  color: var(--ink-2);
+}
+
+.execucao::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Região anunciada ao leitor de tela; fora da vista, dentro do palco. */
+.so-leitor {
+  position: absolute;
+  font-size: var(--t-corpo);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Movimento reduzido: nada se desloca, as contagens aparecem prontas.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01s !important;
+    transition-duration: 0.01s !important;
+  }
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 3, mapa S1, estado inicial</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g3-fase3.css">
+</head>
+<body>
+<!-- Captura 9 (capturas-28.md): fase3-s1-inicial.
+     Rota reproduzível: #/fase/3?cenario=s1&movimento=0
+     Estado exato: resposta de POST /api/fase/3/iniciar com {"cenario": "s1"}: pos A, pistas [],
+     portas [], k 0, energia 6, chave [0,0,0,0,6], trilha [], historico [], resultado null,
+     eventos []; saídas MOVER(B) e MOVER(C), as duas com ok true; selos [].
+     Números: estado inicial e chave de T-S1-01; E0 = 6 do design §7.2; 6 locais e 7 conexões do
+     design §7.2 (REQ-F3-02); saídas recalculadas no rascunho do grupo pelas regras R1 e R2 do
+     design §7.3 e conferidas no oráculo.
+     Textos: manchete e lede da mensagem de abertura da Fase 3 (EP §7); regra do EP §7.5, com "a
+     pista AUT" para ligar a frase ao rótulo do mapa; nomes dos locais do EP §7.1; nome do cenário
+     do design §7.2. A região aria-live fica vazia: iniciar não é jogada (critério 80).
+     Regras de desenho da Fase 3 (valem para T17; as três telas do grupo g3 usam as mesmas):
+     - Grade: lateral de 5 colunas e palco de 7 (variante do sistema), em toda a Fase 3: o fecho de
+       S2, "Rota concluída: A → C → E → G → D → F" (critério 173), não cabe em 2 linhas de 552 px, e
+       a fase não troca de grade entre um mapa e outro.
+     - Faixa: sobretítulo; "mapa:" com as abas S0, S1 e S2 (a de S2 responde a partir de W6, como
+       a aba dominância do Resolver); selos; comandos Esc, ? e P.
+     - Lateral: manchete; o momento (lede e regra no início; resultado e narração depois de uma
+       jogada); presas no pé, as últimas ações (até 5, do topo da pilha de desfazer para a base, com
+       "← topo"; o bloco só aparece com histórico) e, por último, as saídas na ordem de saidas, que
+       assim não mudam de lugar quando o histórico cresce.
+     - Saída: botão de 56 px com a tecla do local, o nome e a situação: "livre" quando ok é
+       verdadeiro; o cadeado e o motivo de validar sem mudança quando é falso (L16), com
+       aria-disabled e nome e tecla em --ink-2.
+     - Rodapé: Desfazer (U) e Reiniciar (R), sempre ativos (sem histórico a API responde "nada a
+       desfazer"), e a nota de como mover.
+     - Palco: legenda do mapa ("<id> · <nome do cenário>" e "<n> locais e <m> conexões"); o mapa; no
+       pé, energia (colunas 1 a 4 do palco) e trilha (colunas 5 a 7) e o estado decodificado.
+     - Mapa: coordenadas/<cenario>.json com x' = −48 + 0,9·x e y' = −160 + 0,9·y (1 unidade = 1 px),
+       num SVG de 984 × 400 no alto do palco; S0 e S1 usam a mesma conversão.
+     - Vértice: disco branco de raio 30 com contorno --ink-2 de 3 px e a letra de 28 px. Rótulos:
+       nome do local (24 px) a 66 px do centro e papel com ícone (22 px) a 98 px; em cima nos
+       vértices da linha de cima e embaixo nos da linha de baixo; âncora no início no vértice mais à
+       esquerda, no fim no mais à direita e no meio nos outros. Papéis: casa "início", alvo
+       "destino", chave "pista AUT" (--dado-1) e "pista SEQ" (--dado-2).
+     - Porta: cadeado de 24 px com halo branco de raio 18 no meio da aresta; cadeado-aberto quando
+       a porta está em estado.portas. O id da porta fica do lado livre do cadeado: numa aresta
+       horizontal, 38 px abaixo e centrado (AUT@BF em S0); numa aresta que sobe para a direita,
+       44 px abaixo e 20 px à direita, longe da aresta (AUT@EF em S1); quando embaixo cruzaria
+       outra conexão, 27 px acima e começando 18 px à direita do centro do cadeado (AUT@DF em S1,
+       que embaixo encostaria em E–F).
+     - Recusa: a porta da última jogada recusada ganha contorno --recusa de 3 px (r = 22) e o ícone
+       recusa ao lado do id; o motivo vai num callout 'Por que foi recusado'. Detalhes: o disco de
+       raio 22 é branco e substitui o halo de raio 18, e o cadeado continua em tinta; o ícone recusa
+       (24 px, --recusa) fica 8 px antes do id, que passa para --recusa, e o par fica no lugar do
+       id (AUT@BF em S0: centrado 38 px abaixo do cadeado). Na lateral, BLOQUEADO fica sozinho na
+       linha e o callout vem 16 px abaixo, com o motivo literal de validar (AD-008); a narração vem
+       16 px depois do callout (fase3-s0-recusa).
+     - Ficha: centrada no local atual, disco em tinta de raio 34 com halo branco de raio 38, o
+       ícone pessoa (20 px) e a letra do local (24 px) em branco. As pistas de estado.pistas ficam
+       coladas na ficha, do lado oposto aos rótulos do local (embaixo na linha de cima, em cima na
+       de baixo), centradas, uma por linha: a chave na cor da pista e o id em tinta.
+     - Trilha: cenario.inicio seguido de estado.trilha, em cinza de 10 px sob portas e vértices.
+     - Nenhum azul: quem move a ficha é o jogador, não um algoritmo (identidade §1 e §6). -->
+<main class="palco tela-fase tela-f3" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 3 · O Mapa das Seções</p>
+    <div class="faixa-abas">
+      <div class="abas">
+        <span class="abas-rotulo" id="rotulo-mapa">mapa:</span>
+        <div class="abas" role="tablist" aria-labelledby="rotulo-mapa">
+          <button class="aba" type="button" role="tab" aria-selected="false">S0</button>
+          <button class="aba" type="button" role="tab" aria-selected="true">S1</button>
+          <button class="aba" type="button" role="tab" aria-selected="false">S2</button>
+        </div>
+      </div>
+    </div>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 0 de 5. Cofre fechado."><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">0 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral lateral-5 f3-lateral" aria-label="Manchete, resultado, últimas ações e saídas">
+    <h1 class="manchete" id="manchete">Reconstrua a rota sem se perder no mapa.</h1>
+    <p class="lede f3-lede projetor-oculto">Há caminhos alternativos, conexões interrompidas e passagens que dependem de pistas já coletadas.</p>
+    <div class="callout f3-regra projetor-oculto">
+      <p class="sobretitulo">Regra</p>
+      <p class="callout-texto">A rota final precisa passar por um ponto de autenticação, a pista AUT, antes do Centro de Validação.</p>
+    </div>
+    <div class="f3-escolhas">
+      <section class="f3-bloco" aria-labelledby="titulo-saidas">
+        <h2 class="sobretitulo" id="titulo-saidas">Saídas de A</h2>
+        <ul class="f3-saidas">
+          <li><button class="f3-saida" type="button" aria-keyshortcuts="B"><kbd class="tecla">B</kbd><span class="f3-saida-nome">Arquivo Norte</span><span class="f3-saida-situacao">livre</span></button></li>
+          <li><button class="f3-saida" type="button" aria-keyshortcuts="C"><kbd class="tecla">C</kbd><span class="f3-saida-nome">Arquivo Sul</span><span class="f3-saida-situacao">livre</span></button></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="palco-principal palco-7 f3-palco" aria-label="Mapa S1, energia, trilha e estado">
+    <figure class="f3-figura">
+      <figcaption class="f3-mapa-legenda"><span class="sobretitulo">S1 · protótipo do PDF</span><span class="nota">6 locais e 7 conexões</span></figcaption>
+      <svg class="mapa f3-mapa" viewBox="0 0 984 400" width="984" height="400" role="img" aria-label="Mapa S1, 6 locais e 7 conexões. A ficha está em A, Central de Auditoria, o início. D, Unidade Leste, tem a pista AUT; E, Unidade Oeste, tem a pista SEQ. F, Centro de Validação, é o destino; as portas AUT@DF e AUT@EF estão fechadas.">
+        <!-- conexões: uma linha por aresta, em ordem de id -->
+        <line class="mapa-aresta" x1="42" y1="110" x2="341.7" y2="110"/>
+        <line class="mapa-aresta" x1="42" y1="110" x2="192.3" y2="290"/>
+        <line class="mapa-aresta" x1="341.7" y1="110" x2="642.3" y2="110"/>
+        <line class="mapa-aresta" x1="192.3" y1="290" x2="642.3" y2="110"/>
+        <line class="mapa-aresta" x1="192.3" y1="290" x2="492" y2="290"/>
+        <line class="mapa-aresta" x1="642.3" y1="110" x2="942" y2="110"/>
+        <line class="mapa-aresta" x1="492" y1="290" x2="942" y2="110"/>
+        <!-- portas: cadeado fechado, ou aberto quando a porta está liberada no estado; o id fica do
+             lado livre do cadeado: embaixo e centrado; embaixo e à direita numa aresta que sobe
+             para a direita; em cima e à direita quando embaixo cruzaria outra conexão -->
+        <circle class="mapa-halo" cx="792.2" cy="110" r="18"/>
+        <use class="svg-icone" href="icones/simbolos.svg#cadeado" x="780.2" y="98" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="810.2" y="83" text-anchor="start" dominant-baseline="central">AUT@DF</text>
+        <circle class="mapa-halo" cx="717" cy="200" r="18"/>
+        <use class="svg-icone" href="icones/simbolos.svg#cadeado" x="705" y="188" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="737" y="244" text-anchor="middle" dominant-baseline="central">AUT@EF</text>
+        <!-- locais: disco branco com a letra; a ficha cobre o vértice onde está -->
+        <g class="vertice"><circle class="vertice-disco" cx="42" cy="110" r="30"/><text class="vertice-letra" x="42" y="110">A</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="341.7" cy="110" r="30"/><text class="vertice-letra" x="341.7" y="110">B</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="192.3" cy="290" r="30"/><text class="vertice-letra" x="192.3" y="290">C</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="642.3" cy="110" r="30"/><text class="vertice-letra" x="642.3" y="110">D</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="492" cy="290" r="30"/><text class="vertice-letra" x="492" y="290">E</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="942" cy="110" r="30"/><text class="vertice-letra" x="942" y="110">F</text></g>
+        <!-- rótulos: papel (ícone + texto) e nome do local; em cima dos vértices da linha de cima,
+             embaixo dos da linha de baixo; âncora no início no vértice mais à esquerda, no fim no
+             mais à direita e no meio nos outros -->
+        <text class="mapa-nome" x="12" y="44" text-anchor="start" dominant-baseline="central">Central de Auditoria</text>
+        <use class="svg-icone" href="icones/simbolos.svg#casa" x="12" y="0" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="42" y="12" dominant-baseline="central">início</text>
+        <text class="mapa-nome" x="341.7" y="44" text-anchor="middle" dominant-baseline="central">Arquivo Norte</text>
+        <text class="mapa-nome" x="192.3" y="356" text-anchor="middle" dominant-baseline="central">Arquivo Sul</text>
+        <text class="mapa-nome" x="642.3" y="44" text-anchor="middle" dominant-baseline="central">Unidade Leste</text>
+        <use class="svg-icone svg-icone-aut" href="icones/simbolos.svg#chave" x="578.5" y="0" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="608.5" y="12" dominant-baseline="central">pista AUT</text>
+        <text class="mapa-nome" x="492" y="356" text-anchor="middle" dominant-baseline="central">Unidade Oeste</text>
+        <use class="svg-icone svg-icone-seq" href="icones/simbolos.svg#chave" x="428.5" y="376" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="458.5" y="388" dominant-baseline="central">pista SEQ</text>
+        <text class="mapa-nome" x="972" y="44" text-anchor="end" dominant-baseline="central">Centro de Validação</text>
+        <use class="svg-icone" href="icones/simbolos.svg#alvo" x="867.3" y="0" width="24" height="24"/>
+        <text class="mapa-nota-forte" x="897.3" y="12" dominant-baseline="central">destino</text>
+        <!-- ficha do jogador: tinta com halo branco, centrada no local atual; ícone pessoa e a letra -->
+        <g class="ficha"><circle class="ficha-halo" cx="42" cy="110" r="38"/><circle class="ficha-disco" cx="42" cy="110" r="34"/><use class="svg-icone" href="icones/simbolos.svg#pessoa" x="32" y="83" width="20" height="20"/><text class="f3-ficha-letra" x="42" y="123">A</text></g>
+      </svg>
+    </figure>
+    <div class="f3-painel">
+      <div class="f3-energia">
+        <p class="sobretitulo">Energia</p>
+        <div class="f3-energia-linha">
+          <p class="placar-menor"><span class="placar-menor-numero">6</span><span class="placar-legenda">de 6</span></p>
+          <ol class="f3-segmentos" aria-hidden="true"><li class="f3-segmento f3-segmento-cheio"></li><li class="f3-segmento f3-segmento-cheio"></li><li class="f3-segmento f3-segmento-cheio"></li><li class="f3-segmento f3-segmento-cheio"></li><li class="f3-segmento f3-segmento-cheio"></li><li class="f3-segmento f3-segmento-cheio"></li></ol>
+        </div>
+        <p class="nota">cada movimento gasta 1</p>
+      </div>
+      <div class="f3-trilha">
+        <p class="sobretitulo">Trilha</p>
+        <p class="f3-trilha-texto">A</p>
+      </div>
+    </div>
+    <dl class="decodificado f3-estado">
+      <dt class="sobretitulo">Estado</dt>
+      <dd class="decodificado-estado"><span class="estado">(A,∅,e6)</span> · chave <span class="chave-estado">(0,0,0,0,6)</span></dd>
+      <dd class="decodificado-linha">posição A · pistas ∅ · nenhuma porta liberada · cadeia 0 · energia 6</dd>
+    </dl>
+  </section>
+
+  <footer class="rodape f3-rodape" aria-label="Ações da fase">
+    <div class="controles">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="U"><span class="icone icone-estorno" aria-hidden="true"></span>Desfazer</button><kbd class="tecla">U</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="R">Reiniciar</button><kbd class="tecla">R</kbd></span>
+    </div>
+    <p class="nota">mover: a letra do local, ou as setas e Enter numa saída</p>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite"></p>
+</main>
+</body>
+</html>

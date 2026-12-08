@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Urna Lógica</title>
+<link rel="icon" href="/static/icones/escudo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/sistema.css">
+<link rel="stylesheet" href="/static/css/abertura.css">
+<link rel="stylesheet" href="/static/css/casca.css">
+<link rel="stylesheet" href="/static/css/fase1.css">
+<link rel="stylesheet" href="/static/css/fase2.css">
+<link rel="stylesheet" href="/static/css/fase3.css">
+<link rel="stylesheet" href="/static/css/fase4.css">
+<link rel="stylesheet" href="/static/css/fase5.css">
+<link rel="stylesheet" href="/static/css/resultados.css">
+<link rel="stylesheet" href="/static/css/resolver.css">
+<script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+<!-- A tela atual é desenhada aqui pelo JavaScript, a partir do que a API devolve. -->
+<div class="quadro" id="quadro"></div>
+<p class="so-leitor" id="anuncio" aria-live="polite"></p>
+<svg class="so-leitor" aria-hidden="true" focusable="false"></svg>
+<noscript><p>O jogo no navegador precisa de JavaScript. No terminal: python3 -m urna_logica --texto</p></noscript>
+</body>
+</html>

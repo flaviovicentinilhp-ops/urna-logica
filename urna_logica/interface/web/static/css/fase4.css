@@ -1,0 +1,675 @@
+/* Fase 4, O Cofre dos Estados (identidade §9.6): copiado das telas de referência
+   (referencia/css/g5-fase4.css) e completado com o jogo vivo: o selo, os controles de passo, a
+   árvore das chaves compridas e o destaque azul da reprodução. Azul só dentro de .algoritmo. */
+
+/* ===========================================================================
+   1. Coluna lateral: manchete no alto; progresso e últimas ações presos embaixo (nas três telas)
+   =========================================================================== */
+.f4-lateral > * + * {
+  margin-top: var(--e3);
+}
+
+.f4-lateral > .f4-depois-manchete {
+  margin-top: 20px;
+}
+
+.f4-lateral > .callout {
+  margin-top: var(--e4);
+}
+
+/* "próximo passo: ..." quebra em duas linhas se precisar (o componente comum não quebra) */
+.f4-lateral .proximo-passo {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.f4-lateral .proximo-passo .icone {
+  margin-top: 2px;
+}
+
+/* Pé da coluna: progresso e últimas ações, presos embaixo (como o pé da Fase 1); 24 px no mínimo
+   acima. No modo projetor some (.projetor-oculto), como a lede, a explicação, a Regra e o próximo
+   passo: a lateral fica com a manchete, o resultado e o "Por que foi recusado" (§10). */
+.f4-lateral > .f4-pe {
+  margin-top: auto;
+  padding-top: var(--e3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.f4-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Últimas ações: estado.historico, do topo da pilha do desfazer para a base, até 5 (L26 do plano);
+   "← topo" marca a que U desfaz primeiro. Mesmo desenho das Fases 1 a 3. Resposta recusada não
+   entra no histórico. */
+.f4-historico {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.f4-acao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.f4-acao-texto {
+  font-size: var(--t-rotulo);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.f4-acao .ponteiro {
+  margin-left: var(--e1);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.f4-historico-vazio {
+  min-height: 28px;
+}
+
+/* ===========================================================================
+   2. Parte A: topo do palco e cartões de estado
+   =========================================================================== */
+.f4-palco-a {
+  gap: var(--e2);
+}
+
+.f4-palco-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--e4);
+}
+
+.f4-cartoes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Cartão de estado: branco, fio de 2 px --linha, raio 8 (o cartão de §5 sem a faixa de zona). */
+.f4-cartao {
+  display: grid;
+  grid-template-columns: 500px 552px;
+  column-gap: var(--e3);
+  padding: 20px 24px;
+  border: var(--fio) solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--bg);
+}
+
+.f4-cartao-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* Rótulo do estado, (posição, pistas, energia): 44 px, como título de painel. */
+.f4-estado-rotulo {
+  margin-top: var(--e1);
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--track-titulo);
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.f4-rota {
+  margin-top: 6px;
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+/* Chave em grade: 11 colunas de 1ch da fonte mono a 44 px ("(", 5 dígitos, 4 vírgulas, ")"), com
+   8 px entre elas e pos, P, L, k e e embaixo dos dígitos. O componente que difere ganha uma caixa
+   de 3 px em tinta que pega o dígito e a letra e ocupa só a calha, sem encostar nas vírgulas
+   (destaque em tinta, §5: não é o algoritmo trabalhando). */
+.f4-chave {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e2);
+  margin-top: 18px;
+}
+
+.f4-chave-rotulo {
+  font-size: var(--t-nota);
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+
+.f4-chave-grade {
+  display: grid;
+  grid-template-columns: repeat(11, 1ch);
+  grid-template-rows: auto auto;
+  column-gap: var(--e1);
+  font-family: var(--fonte-mono);
+  font-size: var(--t-titulo);
+  line-height: 1.2;
+}
+
+.f4-chave-grade > .chave-estado {
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.f4-chave-oculta > .chave-estado {
+  color: var(--ink-2);
+}
+
+.f4-letra {
+  grid-row: 2;
+  justify-self: center;
+  position: relative;
+  z-index: 1;
+  padding-bottom: 6px;
+  font-family: var(--fonte);
+  font-size: var(--t-sobre);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.f4-difere {
+  grid-row: 1 / 3;
+  margin: -2px -6px 0;
+  border: var(--fio-destaque) solid var(--ink);
+  border-radius: var(--raio);
+}
+
+.f4-digito-difere {
+  font-weight: 700;
+}
+
+.f4-letra-difere {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.f4-col-1 { grid-column: 1; }
+.f4-col-2 { grid-column: 2; }
+.f4-col-3 { grid-column: 3; }
+.f4-col-4 { grid-column: 4; }
+.f4-col-5 { grid-column: 5; }
+.f4-col-6 { grid-column: 6; }
+.f4-col-7 { grid-column: 7; }
+.f4-col-8 { grid-column: 8; }
+.f4-col-9 { grid-column: 9; }
+.f4-col-10 { grid-column: 10; }
+.f4-col-11 { grid-column: 11; }
+
+/* Última linha do texto: a chave lida parte por parte; as partes que diferem em 600 e tinta.
+   Cada parte é um bloco que não quebra (.f4-parte e .f4-parte-difere, com &nbsp; antes do "·"):
+   a linha só quebra depois de um separador " · ". A largura de 470 px deixa 54 px ou mais entre o
+   fim da linha (x ≤ 1180) e a lista "movimentos válidos", que começa em x = 1234 na mesma altura. */
+.f4-leitura {
+  margin-top: 10px;
+  max-width: 470px;
+}
+
+.f4-parte {
+  white-space: nowrap;
+}
+
+.f4-parte-difere {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Mapa pequeno e movimentos válidos */
+.f4-cartao-mapa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+/* o mapa pequeno: 552 × 216 px, 1 unidade = 1 px */
+.f4-mapa {
+  display: block;
+}
+
+/* letra do local dentro da ficha: branca, 24 px (a ficha cobre o vértice, como na Fase 3) */
+.f4-ficha-letra {
+  font-size: var(--t-rotulo);
+  font-weight: var(--peso-heroi);
+  fill: var(--bg);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* movimento válido: seta de 3 px em tinta (o que o personagem pode fazer), pontas redondas */
+.f4-movimento {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.f4-movimentos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.f4-movimento-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   3. Rodapé, como nas Fases 1, 2, 3 e 5: desfazer e reiniciar sob a coluna lateral, a partir de
+      x 108; a pergunta e as respostas (ou Próximo par) sob o palco, a partir da coluna 5 (x 684).
+      Duas áreas: coluna lateral de 552 px (colunas 1 a 4), calha de 24 px e palco de 1 128 px
+      (colunas 5 a 12).
+   =========================================================================== */
+.f4-rodape {
+  display: grid;
+  grid-template-columns: 552px 1128px;
+  column-gap: var(--calha);
+  align-items: center;
+}
+
+.f4-comandos {
+  grid-column: 1;
+}
+
+.f4-acoes {
+  grid-column: 2;
+}
+
+.f4-pergunta {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   4. Parte B: sequência, árvore AVL e casos de rotação
+   =========================================================================== */
+.f4-palco-b {
+  display: grid;
+  grid-template-columns: 600px 480px;
+  grid-template-rows: auto auto;
+  column-gap: var(--e5);
+  row-gap: var(--e4);
+  align-content: start;
+}
+
+.f4-sequencia {
+  grid-column: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.f4-sequencia-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e5);
+}
+
+.f4-seq-itens {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+/* chave da sequência: cheia (fio de 2 px em tinta) quando já entrou na árvore; a última, 3 px */
+.f4-seq-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  height: 56px;
+  padding: 0 var(--e2);
+  border: var(--fio) solid var(--ink);
+  border-radius: var(--raio);
+  font-size: var(--t-corpo);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.f4-seq-item + .f4-seq-item::before {
+  content: "→";
+  position: absolute;
+  left: -36px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--t-rotulo);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.f4-seq-ultima {
+  border-width: var(--fio-destaque);
+}
+
+/* chave que ainda não entrou: fio tracejado e texto em --ink-2 (não aparece nestas três telas,
+   em que as três chaves já entraram; fica para T17) */
+.f4-seq-falta {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+
+.f4-arvore {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+
+.f4-arvore-nota {
+  margin-top: var(--e1);
+}
+
+.f4-avl {
+  display: block;
+  overflow: visible;
+}
+
+.f4-avl text {
+  font-family: var(--fonte);
+}
+
+.f4-avl-aresta {
+  fill: none;
+  stroke: var(--mut-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* subárvore vazia: aresta e círculo tracejados, como o "não descoberto" do mapa */
+.f4-avl-aresta-vazia {
+  stroke-dasharray: 6 8;
+}
+
+.f4-avl-vazio {
+  fill: var(--bg);
+  stroke: var(--mut-2);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+}
+
+.f4-avl-no {
+  fill: var(--bg);
+  stroke: var(--ink-2);
+  stroke-width: 3;
+}
+
+/* |fb| = 2: contorno carmim e o fb escrito em carmim, com o ícone recusa e "desbalanceado" (§6) */
+.f4-avl-no-desbalanceado {
+  stroke: var(--recusa);
+  stroke-width: 4;
+}
+
+.f4-avl-chave {
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-heroi);
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+
+.f4-avl-h {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.f4-avl-fb {
+  font-size: var(--t-rotulo);
+  font-weight: var(--peso-heroi);
+  fill: var(--ink);
+}
+
+.f4-avl-fb-recusa {
+  fill: var(--recusa);
+}
+
+.f4-avl-alerta {
+  font-size: var(--t-nota);
+  font-weight: 600;
+  fill: var(--recusa);
+}
+
+.f4-avl-icone-recusa {
+  color: var(--recusa);
+}
+
+/* Casos de rotação: nome, regra pelo filho (design §4.4) e se já foi identificado */
+.f4-casos {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.f4-casos-lista {
+  margin-top: var(--e1);
+  border-top: var(--fio) solid var(--linha);
+}
+
+.f4-caso {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--e2);
+  min-height: 60px;
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.f4-caso-nome {
+  font-size: var(--t-corpo);
+  font-weight: var(--peso-heroi);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.f4-caso-regra {
+  font-size: var(--t-rotulo);
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.f4-caso-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.f4-caso-falta {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.f4-casos-selo {
+  margin-top: var(--e1);
+}
+
+/* notas do painel em linhas de largura parecida, sem palavra sozinha na última */
+.f4-casos > .nota {
+  text-wrap: balance;
+}
+
+/* ===========================================================================
+   5. Jogo vivo: o selo, a legenda com o selo de execução e os controles de passo
+   =========================================================================== */
+.f4-selo-anuncio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.f4-selo-anuncio .icone {
+  width: 32px;
+  height: 32px;
+}
+
+.f4-arvore-legenda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  min-height: 24px;
+}
+
+/* durante a reprodução o rodapé é uma linha só: o passo e o selo, depois os controles */
+.f4-rodape.f4-rodape-passos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+
+.f4-progresso {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  white-space: nowrap;
+}
+
+/* chaves compridas (as da BFS de S0): menores, em linhas, sem setas entre elas */
+.f4-sequencia-miuda .f4-sequencia-linha {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e1);
+}
+
+.f4-sequencia-miuda .f4-seq-itens {
+  flex-wrap: wrap;
+  gap: var(--e1);
+}
+
+.f4-sequencia-miuda .f4-seq-item {
+  height: 36px;
+  padding: 0 var(--e1);
+  font-family: var(--fonte-mono);
+  font-size: var(--t-nota);
+}
+
+.f4-sequencia-miuda .f4-seq-item + .f4-seq-item::before {
+  content: none;
+}
+
+.f4-avl .f4-avl-chave-miuda {
+  font-family: var(--fonte-mono);
+  font-size: var(--t-sobre);
+  letter-spacing: -1px;
+}
+
+.f4-avl-miudo,
+.f4-avl-densa .f4-avl-alerta {
+  font-size: var(--t-sobre);
+}
+
+/* um halo branco para a conexão não riscar o h e o fb */
+.f4-avl-miudo {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 6px;
+}
+
+.f4-avl-miudo .f4-avl-h,
+.f4-avl-miudo .f4-avl-fb {
+  font-size: var(--t-sobre);
+}
+
+/* rótulos com muitas portas cabem na coluna do cartão */
+.f4-estado-rotulo.f4-estado-longo {
+  font-size: var(--t-nota);
+  letter-spacing: normal;
+  line-height: 2.2;
+}
+
+.f4-avl-h-vazio {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.f4-avl-no-repetida {
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+/* o algoritmo trabalhando: os nós comparados na descida e os que giram */
+.algoritmo .f4-avl-no-comparado,
+.algoritmo .f4-avl-no-girando {
+  stroke: var(--algoritmo);
+  stroke-width: 6;
+}
+
+/* o desbalanceado pulsa à espera da rotação */
+.quadro:not(.sem-movimento) .f4-avl-pulsa {
+  animation: f4-pulso 1.2s ease-in-out 8 alternate; /* finito: o último quadro para */
+}
+
+@keyframes f4-pulso {
+  from { stroke-width: 4; }
+  to { stroke-width: 9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quadro .f4-avl-pulsa {
+    animation: none;
+  }
+}
+
+/* T18: a tecla ao lado de cada aba; a legenda da árvore quebra em vez de invadir os casos. */
+.f4-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+}
+
+.f4-arvore {
+  min-width: 0;
+}
+
+.f4-arvore-legenda {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.f4-chave-grade.f4-chave-larga {
+  grid-template-columns: repeat(5, 1ch) 2ch repeat(5, 1ch);
+}

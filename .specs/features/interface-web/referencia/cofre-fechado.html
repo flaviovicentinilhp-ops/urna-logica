@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Cofre de Verificação fechado</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g6-fase5-cofre.css">
+</head>
+<body>
+<!-- Captura 25 (capturas-28.md): cofre-fechado.
+     Rota reproduzível: #/cofre?progresso=selos-1234&movimento=0
+     Estado exato: progresso selos-1234 carregado (selos [1, 2, 3, 4]); GET /api/estado com
+     cofre_aberto false e cofre_motivo "falta: selo 5" (critério 205; nucleo, critérios 414 e 415;
+     T-F5-09).
+     Números: os selos 1 a 4 do progresso e o 5 do motivo. Nenhum número calculado.
+     Desenho (regras para T17; identidade §9.8):
+     - faixa: "Cofre de Verificação", os cinco pontos de `selos`, o cadeado (fechado), "4 de 5
+       selos" e os comandos Esc, ? e P (critério 38);
+     - corpo: o cadeado grande fechado (como em fase5-travada) com o mostrador dos selos dentro do
+       corpo (y 182 a 362 da figura de 323 x 374 px): cinco pontos de 32 px com traço de 3 px e
+       24 px entre eles, cheio o ponto de cada número de `selos`, e "<n> de 5 selos" embaixo, 16 px
+       depois; a partir da coluna 5, o `cofre_motivo` como manchete de 68 px e o lede fixo "Um selo
+       por fase. O Cofre de Verificação só abre com os cinco." (o mesmo texto da abertura, g0);
+     - a tela lista os selos que faltam pelo próprio `cofre_motivo` ("falta: selo 5" ou "faltam:
+       selos 3, 4", nucleo, critério 415) e pelos pontos vazados;
+     - a região aria-live anuncia "Cofre de Verificação fechado: falta: selo 5". -->
+<main class="palco tela-trava" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Cofre de Verificação</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 4 de 5, os selos 1, 2, 3 e 4. Cofre fechado."><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">4 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="trava-corpo" aria-label="Cofre de Verificação">
+    <div class="trava-figura" role="img" aria-label="Cofre fechado, com os selos 1, 2, 3 e 4 dentro; falta o selo 5">
+      <svg class="trava-cadeado" viewBox="2.5 0.5 19 22" width="323" height="374" aria-hidden="true" focusable="false"><use class="svg-icone" href="icones/simbolos.svg#cadeado" width="24" height="24"/></svg>
+      <div class="trava-mostrador" aria-hidden="true"><span class="trava-selos"><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo"></span></span><span class="trava-contagem">4 de 5 selos</span></div>
+    </div>
+    <div class="trava-texto">
+      <h1 class="manchete" id="manchete">falta: selo 5</h1>
+      <p class="lede">Um selo por fase. O Cofre de Verificação só abre com os cinco.</p>
+    </div>
+  </section>
+
+  <p class="so-leitor" aria-live="polite">Cofre de Verificação fechado: falta: selo 5</p>
+</main>
+</body>
+</html>

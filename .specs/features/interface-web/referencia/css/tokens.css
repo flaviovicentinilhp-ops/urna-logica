@@ -1,0 +1,76 @@
+/* Tokens visuais da Urna Lógica (DEC-26).
+   Adaptados da apresentação de referência do usuário: fundo branco, tinta, cinzas frios e um único
+   azul de dado. Sem nomes, marcas ou logotipos de terceiros. Regras de uso e motivos:
+   outputs/contexto-final/identidade-visual.md. Este arquivo é a fonte dos valores: copie-o para
+   urna_logica/interface/web/static/css/ e mude os valores aqui e lá juntos.
+   Tema claro fixo: não há media query de tema escuro. */
+:root {
+  color-scheme: light;
+
+  /* moldura: tinta e cinzas sobre branco */
+  --bg: #ffffff;
+  --ink: #1d1d1f;          /* 16,8:1 · texto principal, números grandes, o jogador */
+  --ink-2: #3a3a3c;        /* 11,3:1 · texto de apoio em qualquer tamanho */
+  --mut: #5c5c61;          /*  6,6:1 · texto de apoio só com 26 px ou mais no palco de 1920 */
+  --mut-2: #8e8e93;        /*  3,3:1 · nunca texto: marcas, trilha já percorrida, "já visto" */
+  --linha: #c7c7cc;        /* fio de 2 px; aparece no projetor */
+  --linha-suave: #e8e8ed;  /* some no projetor: só grade opcional */
+  --bg-suave: #f5f5f7;     /* só textura: não separa nada no projetor */
+
+  /* significados: se há azul na tela, é o algoritmo trabalhando */
+  --algoritmo: #0066cc;        /* 5,6:1 · comparação em curso, fronteira, rota do solver, rotação */
+  --algoritmo-tinta: #004a99;  /* 8,6:1 · texto azul; nó já visitado */
+  --algoritmo-claro: #b3cdef;  /* só preenchimento com texto em tinta (10,3:1): passo atual */
+  --jogador: #1d1d1f;          /* ficha e escolhas do jogador: tinta com halo branco */
+  --halo: #ffffff;
+  --neutro: #aeaeb2;           /* barras e nós neutros (o #c7c7cc some como barra) */
+  --recusa: #bf1e49;           /* 6,0:1 · recusa, erro, DIVERGENTE: sempre com ícone e texto */
+
+  /* cores de dado: no máximo 3 por tela, sempre com rótulo direto */
+  --dado-1: #d55e00;  /* 3,9:1 · vermilhão · zona 01; pista AUT (marca, nunca texto) */
+  --dado-2: #047156;  /* 6,0:1 · verde-petróleo · zona 02; pista SEQ */
+  --dado-3: #65497f;  /* 7,5:1 · ameixa · zona 03; mecanismo PAINEL */
+
+  /* tipografia: fonte do sistema, nada baixado */
+  --fonte: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue",
+    "Segoe UI Variable Display", "Segoe UI", Arial, sans-serif;
+  --fonte-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* só chave de estado e JSON de detalhe */
+  --t-heroi: 220px;     /* um número por tela, no fecho de fase */
+  --t-placar: 128px;    /* até 3 números por tela */
+  --t-manchete: 68px;   /* manchete-conclusão, até 2 linhas */
+  --t-titulo: 44px;
+  --t-lede: 34px;
+  --t-corpo: 28px;      /* mínimo 24 */
+  --t-rotulo: 24px;     /* rótulo direto de dado */
+  --t-nota: 22px;       /* eixo e nota; piso de 20 px no palco de 1920 */
+  --t-sobre: 20px;      /* sobretítulo versal */
+  --peso-heroi: 700;
+  --peso-titulo: 650;
+  --track-heroi: -0.045em;
+  --track-manchete: -0.025em;
+  --track-titulo: -0.015em;
+  --track-sobre: 0.08em;
+
+  /* espaço: palco de 1920 x 1080 escalado para caber; área segura; 12 colunas; passos de 8 */
+  --palco-l: 1920px;
+  --palco-a: 1080px;
+  --seguro-x: 96px;
+  --seguro-y: 72px;
+  --coluna: 120px;      /* (1920 - 2 x 96 - 11 x 24) / 12 */
+  --calha: 24px;
+  --e1: 8px; --e2: 16px; --e3: 24px; --e4: 32px; --e5: 48px; --e6: 64px; --e7: 96px;
+  --raio: 8px;          /* botões e blocos; nada de pílula */
+  --fio: 2px;
+  --fio-destaque: 3px;
+  --foco-largura: 3px;  /* anel de foco em tinta, afastado 3 px */
+
+  /* movimento: nada abaixo de 0,3 s; revelações entre 0,6 e 1,4 s */
+  --dur-rapida: 0.3s;
+  --dur-base: 0.6s;
+  --dur-lenta: 1s;
+  --dur-cena: 1.4s;
+  --escalonar: 70ms;    /* atraso entre os itens de uma entrada orquestrada */
+  --curva-entra: cubic-bezier(0.22, 1, 0.36, 1);
+  --curva-sai: cubic-bezier(0.55, 0, 1, 0.45);
+  --curva-troca: cubic-bezier(0.65, 0, 0.35, 1);
+}

@@ -1,0 +1,7 @@
+{
+  "id": "custodia-fase2",
+  "nome": "A sequência de custódia",
+  "evidencias": ["E1", "E2", "E3", "E4", "E5", "E6"],
+  "alvo": ["E2", "E4", "E1", "E6"],
+  "capacidade": 3
+}

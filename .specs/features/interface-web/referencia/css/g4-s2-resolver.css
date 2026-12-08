@@ -1,0 +1,186 @@
+/* Telas do grupo g4-s2-resolver: Fase 3 no mapa S2 (fase3-s2-inicial, fase3-s2-ja-explorado,
+   fase3-s2-objetivo) e o Resolver com BFS e DFS lado a lado (resolver-s1-lado-a-lado).
+   As três telas de S2 carregam também css/g3-fase3.css: composição e componentes da Fase 3 (lateral
+   de 5 colunas, saídas, últimas ações, energia em segmentos, trilha, estado) são os mesmos em S0, S1
+   e S2. Aqui fica só o que é destas telas. Os componentes vêm de sistema.css (catálogo em
+   ../README.md); nenhuma cor, tamanho de texto ou fio fora dos tokens. */
+
+/* ===========================================================================
+   1. Fase 3 em S2: resultado com aviso, anúncio do selo e a rota da manchete
+   =========================================================================== */
+
+/* "ACEITO · JÁ EXPLORADO": dois rótulos, cada um com o seu ícone; o ponto só separa */
+.g4-separador {
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+
+/* "Selo 3 recuperado: Rota", logo abaixo do OBJETIVO: escudo de 32 px e texto de 28 px em 600 */
+.g4-selo-anuncio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.g4-selo-anuncio .icone {
+  width: 32px;
+  height: 32px;
+}
+
+/* a rota da manchete "Rota concluída: A → C → E → G → D → F" fica inteira na segunda linha */
+.g4-sem-quebra {
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   2. Resolver lado a lado (#/resolver?cenario=s1&algoritmo=bfs,dfs&politica=exata)
+      Faixa; manchete na largura toda; duas colunas de 6 colunas da grade (x de 108 a 948 e de
+      972 a 1812) com um fio de 2 px no meio da calha (x = 960); rodapé com os controles, que
+      valem para as duas reproduções. Cada coluna repete as peças do Resolver do sistema em
+      tamanho de coluna: mapa (escala 0,45), placar a 44 px, árvore e régua com o selo de execução.
+   =========================================================================== */
+.tela-lado {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  row-gap: var(--e3);
+}
+
+.lado-manchete {
+  grid-column: 1 / 13;
+}
+
+.lado-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.lado-bfs {
+  grid-column: 1 / 7;
+  padding-right: var(--e3);
+}
+
+.lado-dfs {
+  grid-column: 7 / 13;
+  position: relative;
+  padding-left: var(--e3);
+}
+
+/* fio de 2 px no meio da calha entre as duas colunas */
+.lado-dfs::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -13px;
+  width: var(--fio);
+  background: var(--linha);
+}
+
+/* cabeça da coluna: nome do algoritmo, a estrutura que ele usa (nome numa linha, regra na outra)
+   e, à direita, o número dela a 44 px */
+.lado-cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 58px;
+}
+
+.lado-estrutura {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  margin: 0;
+}
+
+.lado-estrutura b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lado-regra {
+  display: block;
+  white-space: nowrap;
+}
+
+.lado-extra {
+  margin: 0 0 0 auto;
+}
+
+/* mapa com a rota escrita embaixo; os quatro contadores à direita, número antes da legenda */
+.lado-meio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+}
+
+.lado-mapa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.lado-rota {
+  white-space: nowrap;
+}
+
+.lado-placar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: var(--e1);
+}
+
+.lado-placar .placar-menor-numero {
+  order: -1;
+  min-width: 56px;
+  text-align: right;
+}
+
+/* árvore compacta: legenda em uma linha, o SVG embaixo (uma coluna por profundidade) */
+.lado-arvore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.lado-arvore-legenda {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e2);
+}
+
+/* como ler a árvore, no canto livre de baixo à esquerda: 22 px em --ink-2 e peso 400 (o rótulo de
+   nó é 24 px em 600 e --ink), sem elo; as marcas são as da árvore (.no-marca-visitado e
+   .no-marca-fila, do sistema) */
+.g4-chave-texto {
+  font-size: var(--t-nota);
+  font-weight: 400;
+  fill: var(--ink-2);
+}
+
+/* passo e régua da coluna, com o selo de execução no fim, como no Resolver do sistema; presos
+   no pé, na mesma altura nas duas colunas */
+.lado-progresso {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.lado-progresso .regua {
+  flex: 1;
+}
+
+.lado-rodape {
+  display: flex;
+  align-items: center;
+  gap: var(--e5);
+}

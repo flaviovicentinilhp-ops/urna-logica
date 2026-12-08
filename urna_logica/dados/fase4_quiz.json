@@ -1,0 +1,11 @@
+{
+  "pares": [
+    {"id": "p1", "cenario": "s1", "rota_a": "A-B-A-C-E", "rota_b": "A-B-D-C-E", "pergunta_f": true},
+    {"id": "p2", "cenario": "s2", "rota_a": "A-H-A-H-A-H-A-H", "rota_b": "A-H-A-B-D-B-A-H", "pergunta_f": true},
+    {"id": "p3", "cenario": "s2", "rota_a": "A-B-A", "rota_b": "A-H-A", "pergunta_f": false},
+    {"id": "p4", "cenario": "s1", "rota_a": "A-B-D", "rota_b": "A-C-D", "pergunta_f": false},
+    {"id": "p5", "cenario": "s1", "rota_a": "A-B-D-C-E-C", "rota_b": "A-C-E-C-D-C", "pergunta_f": false},
+    {"id": "p6", "cenario": "s2", "rota_a": "A-B-A-C-E-C", "rota_b": "A-C-E-C", "pergunta_f": false}
+  ],
+  "sequencias": [[30, 20, 10], [10, 20, 30], [30, 10, 20], [10, 30, 20], {"busca": "bfs", "cenario": "s0"}]
+}

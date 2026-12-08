@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · abertura</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g0-sistema.css">
+</head>
+<body>
+<!-- Captura 1 (capturas-28.md): abertura.
+     Rota reproduzível: #/?movimento=0
+     Estado exato: sem progresso salvo; nenhum selo (cinco pontos vazados de 16 px), Cofre fechado
+     (ícone cadeado); menu do RF01 com Jogar 1, Resolver 2, Instruções 3, Resultados 4, Sair 0;
+     foco em Jogar; nenhum azul.
+     Textos: título e subtítulo do EP (ep.txt, linha 10); nomes dos selos de design.md §9; manchete
+     da identidade §9.1; os demais em textos/g0-sistema.md. -->
+<main class="palco tela-abertura" aria-labelledby="titulo-jogo">
+
+  <header class="faixa">
+    <p class="sobretitulo">Verídia, 2042 · Comissão Independente de Verificação</p>
+    <div class="faixa-direita">
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="abertura-corpo" aria-label="Apresentação">
+    <h1 class="t-heroi" id="titulo-jogo">Urna Lógica</h1>
+    <p class="abertura-subtitulo">O Enigma da Eleição de Verídia</p>
+
+    <ol class="selos-nomeados abertura-selos" aria-label="Selos: 0 de 5. O Cofre de Verificação está fechado.">
+      <li class="selo-nomeado"><span class="selo"></span><span class="selo-nome">Arquivo</span><span class="selo-estrutura">três ordenações</span></li>
+      <li class="selo-nomeado"><span class="selo"></span><span class="selo-nome">Custódia</span><span class="selo-estrutura">fila, pilha e lista</span></li>
+      <li class="selo-nomeado"><span class="selo"></span><span class="selo-nome">Rota</span><span class="selo-estrutura">grafo com portas</span></li>
+      <li class="selo-nomeado"><span class="selo"></span><span class="selo-nome">Estados</span><span class="selo-estrutura">árvore AVL</span></li>
+      <li class="selo-nomeado"><span class="selo"></span><span class="selo-nome">Auditoria</span><span class="selo-estrutura">as fases juntas</span></li>
+      <li class="selo-nomeado"><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selo-nome">Cofre</span><span class="selo-estrutura">0 de 5 selos</span></li>
+    </ol>
+    <p class="corpo corpo-apoio abertura-selos-frase">Um selo por fase. O Cofre de Verificação só abre com os cinco.</p>
+
+    <p class="manchete abertura-manchete">Cinco selos. Um cofre.<br>Nenhum palpite.</p>
+  </section>
+
+  <nav class="sumario" aria-labelledby="sumario-titulo">
+    <div class="sumario-cabeca">
+      <p class="sobretitulo" id="sumario-titulo">Menu</p>
+      <p class="sobretitulo" aria-hidden="true">Tecla</p>
+    </div>
+    <ul class="sumario-lista">
+      <li><button class="sumario-item botao-principal" type="button" aria-keyshortcuts="1" autofocus><span class="sumario-nome">Jogar</span><kbd class="tecla tecla-g">1</kbd><span class="sumario-apoio">As cinco fases; a quinta abre com quatro selos.</span></button></li>
+      <li><button class="sumario-item" type="button" aria-keyshortcuts="2"><span class="sumario-nome">Resolver</span><kbd class="tecla tecla-g">2</kbd><span class="sumario-apoio">BFS e DFS nos cenários do jogo, passo a passo.</span></button></li>
+      <li><button class="sumario-item" type="button" aria-keyshortcuts="3"><span class="sumario-nome">Instruções</span><kbd class="tecla tecla-g">3</kbd><span class="sumario-apoio">As regras de cada fase e os motivos de recusa.</span></button></li>
+      <li><button class="sumario-item" type="button" aria-keyshortcuts="4"><span class="sumario-nome">Resultados</span><kbd class="tecla tecla-g">4</kbd><span class="sumario-apoio">Execuções, comparações e o uso de IA.</span></button></li>
+      <li><button class="sumario-item" type="button" aria-keyshortcuts="0"><span class="sumario-nome">Sair</span><kbd class="tecla tecla-g">0</kbd><span class="sumario-apoio">Encerra o servidor local.</span></button></li>
+    </ul>
+  </nav>
+
+  <footer class="abertura-rodape">
+    <p class="nota">Verídia, seus locais, registros e candidatos são fictícios.</p>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">Urna Lógica. Nenhum selo ainda; o Cofre de Verificação está fechado.</p>
+</main>
+</body>
+</html>

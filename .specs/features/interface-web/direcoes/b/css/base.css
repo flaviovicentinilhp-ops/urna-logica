@@ -1,0 +1,388 @@
+/* Direção B, "Instrumento de prova": base reaproveitável por todas as telas.
+   Depende de tokens.css (cópia fiel de outputs/identidade/tokens.css).
+   Regras do produto: palco fixo de 1920 x 1080, área segura de 96/72 px, 12 colunas de 120 px com
+   calha de 24 px, sem <style>, sem atributo style e sem <script> embutido (CSP default-src 'self').
+   Abaixo de 26 px o texto de apoio usa --ink-2, nunca --mut (identidade §2 e §10). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  background: var(--bg);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--fonte);
+  font-size: var(--t-corpo);
+  line-height: 1.35;
+  color: var(--ink);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- palco: 1920 x 1080, centralizado e escalado para caber (identidade §4) ---------- */
+
+.palco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--palco-l);
+  height: var(--palco-a);
+  padding: var(--seguro-y) var(--seguro-x);
+  overflow: hidden;
+  background: var(--bg);
+  transform-origin: 50% 50%;
+  /* sem aritmética tipada o palco fica em escala 1 (correto a 1920 x 1080) */
+  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(min(calc(100vw / 1920px), calc(100vh / 1080px)));
+  /* 12 x 120 + 11 x 24 = 1704 px, centrados nos 1728 px da área segura */
+  display: grid;
+  grid-template-columns: repeat(12, var(--coluna));
+  column-gap: var(--calha);
+  justify-content: center;
+  align-content: start;
+}
+
+/* ---------- tipografia (identidade §3) ---------- */
+
+.sobretitulo {
+  font-size: var(--t-sobre);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--track-sobre);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.manchete {
+  font-size: var(--t-manchete);
+  font-weight: var(--peso-heroi);
+  line-height: 1.05;
+  letter-spacing: var(--track-manchete);
+  text-wrap: balance;
+}
+
+.titulo-painel {
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-titulo);
+  line-height: 1.15;
+  letter-spacing: var(--track-titulo);
+}
+
+.lede {
+  font-size: var(--t-lede);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.corpo {
+  font-size: var(--t-corpo);
+  line-height: 1.35;
+}
+
+.rotulo {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.nota {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* mono só na chave de estado (identidade §3) */
+.chave-estado {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- fio de 2 px: a única divisória entre áreas (nada de caixa cinza) ---------- */
+
+.fio {
+  grid-column: 1 / -1;
+  height: var(--fio);
+  margin: 0;
+  border: 0;
+  background: var(--linha);
+}
+
+/* fio vertical no meio da calha, à esquerda do módulo */
+.com-divisa {
+  position: relative;
+}
+
+.com-divisa::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--calha) / -2 - var(--fio) / 2);
+  width: var(--fio);
+  background: var(--linha);
+}
+
+/* ---------- ícones: arquivos de icones/ como máscara, na cor do texto ---------- */
+
+.icone {
+  display: inline-block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask: no-repeat center / contain;
+  mask: no-repeat center / contain;
+}
+
+.icone--grande {
+  width: 32px;
+  height: 32px;
+}
+
+.icone--cadeado { -webkit-mask-image: url("../icones/cadeado.svg"); mask-image: url("../icones/cadeado.svg"); }
+.icone--seta { -webkit-mask-image: url("../icones/seta.svg"); mask-image: url("../icones/seta.svg"); }
+.icone--ajuste { -webkit-mask-image: url("../icones/ajuste.svg"); mask-image: url("../icones/ajuste.svg"); }
+.icone--reproduzir { -webkit-mask-image: url("../icones/reproduzir.svg"); mask-image: url("../icones/reproduzir.svg"); }
+.icone--pausar { -webkit-mask-image: url("../icones/pausar.svg"); mask-image: url("../icones/pausar.svg"); }
+.icone--fim { -webkit-mask-image: url("../icones/fim.svg"); mask-image: url("../icones/fim.svg"); }
+.icone--escudo { -webkit-mask-image: url("../icones/escudo.svg"); mask-image: url("../icones/escudo.svg"); }
+.icone--grafico { -webkit-mask-image: url("../icones/grafico.svg"); mask-image: url("../icones/grafico.svg"); }
+.icone--documento { -webkit-mask-image: url("../icones/documento.svg"); mask-image: url("../icones/documento.svg"); }
+.icone--estorno { -webkit-mask-image: url("../icones/estorno.svg"); mask-image: url("../icones/estorno.svg"); }
+
+.icone--espelhado {
+  transform: scaleX(-1);
+}
+
+/* ícones dentro de SVG (mapa, árvore): <use> de <symbol> com o mesmo traço */
+.icone-svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- foco visível em todo controle (identidade §10) ---------- */
+
+:focus-visible {
+  outline: var(--foco-largura) solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- botões: raio 8, altura mínima 56, nada de pílula (identidade §5) ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 20px;
+  border: var(--fio) solid transparent;
+  border-radius: var(--raio);
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.botao--principal {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.botao--texto {
+  padding: 0 12px;
+}
+
+/* atalho escrito ao lado do controle, como tecla */
+.tecla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: var(--fio) solid var(--linha);
+  border-radius: var(--raio);
+  font-family: var(--fonte);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- abas sublinhadas: fio de 3 px em tinta sob a ativa (identidade §5) ---------- */
+
+.abas {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+
+.abas__rotulo {
+  font-size: var(--t-nota);
+  color: var(--ink-2);
+}
+
+.aba {
+  padding: 0 2px 4px;
+  border-bottom: var(--fio-destaque) solid transparent;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--mut);
+}
+
+.aba[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* ---------- selos: cinco pontos de 16 px e o cadeado do Cofre (identidade §5) ---------- */
+
+.selos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.selo {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: var(--fio) solid var(--ink);
+  border-radius: 50%;
+}
+
+.selo--ganho {
+  background: var(--ink);
+}
+
+.selos .icone {
+  width: 28px;
+  height: 28px;
+  margin-left: 6px;
+}
+
+/* ---------- selo de execução: ponto de 10 px e texto, sem borda (identidade §5) ---------- */
+
+.selo-execucao {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-sobre);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.selo-execucao::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.selo-execucao--final::before {
+  background: none;
+  border: var(--fio) solid var(--ink);
+}
+
+.selo-execucao--rodando::before {
+  animation: pulso var(--dur-cena) var(--curva-troca) infinite;
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- modo projetor (tecla P; identidade §10) ---------- */
+
+.palco.projetor {
+  --mut: var(--ink-2);
+  --fio: 3px;
+}
+
+.palco.projetor .so-tela {
+  display: none;
+}
+
+/* ---------- movimento reduzido: o estado troca sem deslocamento ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

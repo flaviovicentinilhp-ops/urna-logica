@@ -1,0 +1,46 @@
+/* Direção C, tela Resolver: posições no palco de 1920 x 1080.
+   Esquerda (colunas 1 a 7): manchete, abas, árvore de busca, fila e ordem de visita.
+   Direita (colunas 8 a 12): placar e mapa. Um fio azul liga a frente da fila ao nó atual
+   da árvore e ao vértice no mapa; ele mostra o caminho do estado que acabou de sair da fila. */
+
+/* faixa do topo: sobretítulo, comandos e os cinco selos na mesma linha de base */
+.rs-topo {
+  position: absolute;
+  left: var(--c1);
+  top: 72px;
+  width: calc(var(--fim-grade) - var(--c1));
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.rs-comandos { display: flex; align-items: center; gap: 32px; }
+
+.rs-manchete { position: absolute; left: var(--c1); top: 104px; white-space: nowrap; }
+.rs-abas { position: absolute; left: var(--c1); top: 196px; display: flex; align-items: center; }
+
+/* placar e selo de execução, coluna 8 em diante */
+.rs-placar { position: absolute; left: var(--c8); top: 128px; }
+.rs-placar .placar__extra { margin-top: 20px; }
+.rs-placar .execucao { margin-top: 16px; }
+
+/* títulos dos painéis */
+.rs-cab-arvore { position: absolute; left: var(--c1); top: 292px; display: flex; align-items: baseline; gap: 24px; }
+.rs-t-fila { position: absolute; left: var(--c1); top: 722px; }
+.rs-t-ordem { position: absolute; left: var(--c1); top: 826px; }
+.rs-t-mapa { position: absolute; left: var(--c8); top: 432px; }
+
+/* rodapé: o contador de passos e o fio de progresso levam aos controles; o anel de foco
+   do primeiro botão fica dentro da área segura */
+.rs-rodape {
+  position: absolute;
+  left: var(--c1);
+  top: 936px;
+  width: calc(var(--fim-grade) - var(--c1));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.rs-passo { display: flex; align-items: center; gap: 16px; min-height: 56px; }
+.rs-passo .progresso { width: 200px; }
+.aba--compacta { font-size: var(--t-rotulo); min-height: 56px; padding: 0 10px; }
+.aba--compacta[aria-selected="true"]::after { left: 10px; right: 10px; }

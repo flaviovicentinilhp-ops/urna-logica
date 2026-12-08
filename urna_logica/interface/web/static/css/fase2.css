@@ -1,0 +1,455 @@
+/* Fase 2, A Central de Triagem (identidade §9.3). Copiado das telas de referência
+   (referencia/css/g2-fase2.css) e completado com o que só existe no jogo vivo: o cartão que viaja
+   em arco por cima dos outros. Nenhum azul: quem move as evidências é o jogador. */
+
+.tela-f2 {
+  row-gap: var(--e3);
+  --f2-cartao-l: 96px;
+  --f2-cartao-a: 64px;
+  --f2-elo-l: 52px;
+  --f2-ponteiro-l: 78px;
+  --f2-pilha-l: 244px;
+  --f2-topo-l: 72px;      /* coluna do ponteiro "topo →" (71 px) na pilha */
+}
+
+/* Ícone próprio da lista de custódia (icones/lista.svg, desenho do grupo; ver o comentário do SVG). */
+.icone-lista {
+  -webkit-mask-image: url("../icones/lista.svg");
+  mask-image: url("../icones/lista.svg");
+}
+
+/* ===========================================================================
+   1. Coluna lateral: manchete, feedback e, presos embaixo, o estado e as últimas ações
+   =========================================================================== */
+.f2-lede {
+  margin-top: var(--e2);
+}
+
+/* a sequência do alvo nunca quebra no meio: "E2 → E4 → E1 → E6" fica numa linha só */
+.f2-sequencia {
+  white-space: nowrap;
+}
+
+.f2-resultado {
+  margin-top: var(--e3);
+}
+
+.f2-lateral > .callout {
+  margin-top: var(--e3);
+}
+
+.f2-resultado + .callout {
+  margin-top: var(--e2);
+}
+
+.f2-apoio {
+  margin-top: var(--e2);
+}
+
+/* Estado e histórico: sempre no pé da lateral, na mesma altura nas três telas. */
+.f2-estado {
+  margin-top: auto;
+  padding-top: var(--e3);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* a consulta da fase (frente, topo, esperada): rótulo em --ink-2, valor em 600 e tinta */
+.f2-consulta {
+  font-size: var(--t-rotulo);
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.f2-historico {
+  margin-top: var(--e3);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Últimas ações, do topo da pilha do desfazer para a base, como nas Fases 1 e 3: ícone commit,
+   a ação em 24 px e "← topo" depois da primeira (a que U desfaz). */
+.f2-historico-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.f2-historico-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.f2-historico-texto {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.f2-historico-item .ponteiro {
+  margin-left: var(--e1);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.f2-historico-vazio {
+  min-height: 28px;
+}
+
+/* ===========================================================================
+   2. Palco: fila em cima; pilha à esquerda; lista, alvo e arquivo à direita
+   =========================================================================== */
+.f2-palco {
+  display: grid;
+  grid-template-columns: var(--f2-pilha-l) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 40px;
+  row-gap: var(--e6);
+  align-content: start;
+}
+
+.f2-fila {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.f2-pilha {
+  grid-column: 1;
+  grid-row: 2 / 4;
+}
+
+.f2-lista {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.f2-arquivo {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.f2-estrutura {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Cabeça de cada estrutura: ícone de 24 px e nome em sobretítulo; embaixo, a regra numa nota. */
+.f2-cabeca {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.f2-cabeca-nome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.f2-cabeca .icone {
+  color: var(--ink);
+}
+
+.f2-cabeca .nota {
+  white-space: nowrap;
+}
+
+/* linha de itens: ponteiro, cartões, ponteiro (fila, lista e arquivo), sempre com 64 px de altura */
+.f2-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--f2-cartao-a);
+}
+
+.f2-itens {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* "vazia" / "vazio" entre os ponteiros quando a estrutura não tem item */
+.f2-vazia {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Cartão de evidência (identidade §5) na forma compacta da Fase 2: o cartão do sistema, sem a
+   faixa de zona (a evidência da Fase 2 só tem o id), com o ícone documento e o id em 28 px. */
+.tela-f2 .f2-cartao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  width: var(--f2-cartao-l);
+  height: var(--f2-cartao-a);
+  padding: 0;
+  border: var(--fio) solid var(--linha);
+  border-radius: var(--raio);
+}
+
+/* o cartão em jogo numa recusa: contorno carmim de 3 px dos quatro lados, o ícone recusa ao
+   lado (fora do cartão) e o callout com o motivo; na tela viva ele balança 0,3 s antes */
+.tela-f2 .f2-cartao.cartao-erro {
+  border: var(--fio-destaque) solid var(--recusa);
+}
+
+.f2-marca-recusa {
+  color: var(--recusa);
+}
+
+/* vaga livre da pilha: a caixa do cartão em tracejado de 2 px --mut-2 (marca), com "vaga" escrito */
+.f2-vaga {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--f2-cartao-l);
+  height: var(--f2-cartao-a);
+  border: var(--fio) dashed var(--mut-2);
+  border-radius: var(--raio);
+  font-size: var(--t-nota);
+  line-height: 1;
+  color: var(--ink-2);
+}
+
+/* --- Pilha: três vagas na vertical, topo marcado à esquerda e a base embaixo ---------------- */
+/* Cada linha tem três colunas: ponteiro (72 px, "topo →" mede 71), vaga ou cartão (96 px) e
+   marca (ícone recusa ou o rótulo "base"). A vaga de cima vem primeiro; a base fecha a coluna. */
+.f2-pilha-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.f2-pilha-linha {
+  display: grid;
+  grid-template-columns: var(--f2-topo-l) var(--f2-cartao-l) max-content;
+  column-gap: 12px;
+  align-items: center;
+}
+
+.f2-pilha-linha > .ponteiro {
+  grid-column: 1;
+  justify-self: end;
+}
+
+.f2-pilha-linha > .f2-cartao,
+.f2-pilha-linha > .f2-vaga,
+.f2-pilha-linha > .f2-base {
+  grid-column: 2;
+}
+
+.f2-pilha-linha > .f2-marca-recusa,
+.f2-pilha-linha > .f2-base-rotulo {
+  grid-column: 3;
+}
+
+/* a base: fio de 3 px em tinta sob a vaga de baixo, com "base" escrito ao lado; com a pilha
+   vazia, o ponteiro "topo →" aponta para ela */
+.f2-base {
+  height: var(--fio-destaque);
+  background: var(--ink);
+}
+
+.f2-base-rotulo {
+  font-size: var(--t-nota);
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* --- Lista de custódia: nós ligados por setas duplas (próximo em cima, anterior embaixo) ----- */
+.f2-lista-linha > .ponteiro:first-child,
+.f2-alvo-linha > .f2-alvo-rotulo {
+  flex: none;
+  width: var(--f2-ponteiro-l);
+}
+
+.f2-nos {
+  display: flex;
+  align-items: center;
+}
+
+.f2-no {
+  display: flex;
+  align-items: center;
+}
+
+.f2-elo {
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0 6px;
+  fill: none;
+  stroke: var(--mut);
+  stroke-width: var(--fio-destaque);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Alvo da custódia: a sequência que a lista tem de formar, embaixo dos nós ---------------- */
+.f2-alvo-linha {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.f2-alvo-rotulo {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.f2-alvo {
+  display: flex;
+  align-items: flex-start;
+}
+
+.f2-alvo-posicao {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* cada posição do alvo: o item e, embaixo, a linha do "esperada"; a altura é sempre a mesma
+   (40 + 4 + 27 px), então o arquivo não sobe nem desce de uma tela para a outra */
+.f2-alvo-coluna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: var(--f2-cartao-l);
+  min-height: 71px;
+}
+
+/* item do alvo: caixa de 40 px; pendente em tracejado --mut-2, já na lista com check, a esperada
+   com contorno de 3 px em tinta e "esperada" escrito embaixo (forma e texto, não só cor) */
+.f2-alvo-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: var(--f2-cartao-l);
+  height: 40px;
+  border: var(--fio) dashed var(--mut-2);
+  border-radius: var(--raio);
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-2);
+}
+
+.f2-alvo-feito {
+  border-style: solid;
+  border-color: var(--linha);
+  color: var(--ink);
+}
+
+.f2-alvo-esperada {
+  border: var(--fio-destaque) solid var(--ink);
+  color: var(--ink);
+}
+
+.f2-alvo-legenda {
+  font-size: var(--t-nota);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* seta de ordem entre dois itens do alvo, no mesmo vão de 52 px da seta dupla da lista */
+.f2-alvo-seta {
+  flex: none;
+  width: var(--f2-elo-l);
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--t-nota);
+  line-height: 1;
+  color: var(--ink-2);
+}
+
+/* ===========================================================================
+   3. Rodapé: comandos sob a lateral; as quatro ações sob o palco, com efeito e situação
+   =========================================================================== */
+.f2-rodape {
+  display: grid;
+  grid-template-columns: 696px repeat(4, 228px);
+  column-gap: var(--calha);
+  align-items: start;
+}
+
+.f2-comandos {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.f2-acao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* o texto dos botões das ações começa na vertical da coluna, a mesma das duas notas embaixo:
+   o botão recua 16 px para dentro da calha de 24 px (a caixa cheia e o anel de foco cabem nela) */
+.f2-acao .botao {
+  margin-left: -16px;
+  padding: 0 16px;
+}
+
+.f2-acao .controle {
+  margin-bottom: 4px;
+}
+
+.f2-acao-efeito,
+.f2-acao-situacao {
+  font-size: var(--t-nota);
+  line-height: 1.3;
+}
+
+.f2-acao-efeito {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* a situação ocupa sempre 2 linhas (o motivo mais longo, 432 px, quebra em 2 em 228 px): o rodapé
+   tem a mesma altura em todas as jogadas e o palco não pula quando o motivo encurta */
+.f2-acao-situacao {
+  min-height: calc(2 * 1.3em);
+  color: var(--ink-2);
+}
+
+/* ===========================================================================
+   4. Jogo vivo: o cartão em viagem passa por cima de tudo
+   =========================================================================== */
+.tela-f2 .f2-cartao {
+  position: relative;
+  background: var(--bg);
+}
+
+.tela-f2 .f2-cartao.f2-viajando {
+  z-index: 5;
+}

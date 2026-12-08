@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 5 travada, falta o selo 4</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g6-fase5-cofre.css">
+</head>
+<body>
+<!-- Captura 21 (capturas-28.md): fase5-travada.
+     Rota reproduzível: #/fase/5?progresso=selos-123&movimento=0
+     Estado exato: progresso selos-123 carregado (selos [1, 2, 3]); POST /api/fase/5/iniciar
+     responde 200 com ok false, resultado BLOQUEADO, motivo "falta: selo 4", estado null e
+     saidas [] (critério 197; nucleo, critérios 415 e 418; T-F5-14).
+     Números: os selos 1, 2 e 3 do progresso e o 4 do motivo. Nenhum número calculado.
+     Desenho (regras para T17): só a faixa, o cadeado e o motivo (critério 213); sem pipeline.
+     - faixa: "Fase 5 · A Auditoria Final", os cinco pontos de `selos` (1, 2 e 3 cheios), o
+       cadeado do Cofre, "3 de 5 selos" e os comandos Esc, ? e P;
+     - corpo: o cadeado grande (o símbolo cadeado do sprite a 17 px por unidade, traço de 8 px,
+       caixa 2,5 0,5 19 22: 323 x 374 px), centrado nas colunas 1 a 4; a partir da coluna 5, o
+       `motivo` da resposta como manchete de 68 px; os dois no meio do corpo (y 130 a 1008);
+     - sem carmim: a fase travada não é uma jogada recusada; o cadeado e o texto ficam em tinta,
+       como o "falta: selo 4" do componente de selos (identidade §5);
+     - a região aria-live anuncia "BLOQUEADO: falta: selo 4". -->
+<main class="palco tela-trava" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 5 · A Auditoria Final</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 3 de 5, os selos 1, 2 e 3. Cofre fechado."><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">3 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="trava-corpo" aria-label="Fase 5 travada">
+    <div class="trava-figura" aria-hidden="true"><svg class="trava-cadeado" viewBox="2.5 0.5 19 22" width="323" height="374" aria-hidden="true" focusable="false"><use class="svg-icone" href="icones/simbolos.svg#cadeado" width="24" height="24"/></svg></div>
+    <div class="trava-texto">
+      <h1 class="manchete" id="manchete">falta: selo 4</h1>
+    </div>
+  </section>
+
+  <p class="so-leitor" aria-live="polite">BLOQUEADO: falta: selo 4</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,441 @@
+{
+  "ambiente": {
+    "cpu": "Apple M3",
+    "so": "macOS-15.7.4-arm64-arm-64bit-Mach-O",
+    "python": "3.14.6"
+  },
+  "linhas": [
+    {
+      "algoritmo": "bubble",
+      "n": 100,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 0.030583993066102266,
+      "comparacoes": 99,
+      "movimentacoes": 0
+    },
+    {
+      "algoritmo": "quick",
+      "n": 100,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 0.06366701563820243,
+      "comparacoes": 202,
+      "movimentacoes": 303
+    },
+    {
+      "algoritmo": "quick",
+      "n": 100,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 0.23975002113729715,
+      "comparacoes": 573,
+      "movimentacoes": 809
+    },
+    {
+      "algoritmo": "merge",
+      "n": 100,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 0.24683302035555243,
+      "comparacoes": 316,
+      "movimentacoes": 1344
+    },
+    {
+      "algoritmo": "quick",
+      "n": 100,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 0.2477089874446392,
+      "comparacoes": 586,
+      "movimentacoes": 840
+    },
+    {
+      "algoritmo": "merge",
+      "n": 100,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 0.26245799381285906,
+      "comparacoes": 356,
+      "movimentacoes": 1344
+    },
+    {
+      "algoritmo": "merge",
+      "n": 100,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 0.26516697835177183,
+      "comparacoes": 515,
+      "movimentacoes": 1344
+    },
+    {
+      "algoritmo": "merge",
+      "n": 100,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 0.30695804161950946,
+      "comparacoes": 548,
+      "movimentacoes": 1344
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 1000,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 0.32349996035918593,
+      "comparacoes": 999,
+      "movimentacoes": 0
+    },
+    {
+      "algoritmo": "quick",
+      "n": 100,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 0.34445797791704535,
+      "comparacoes": 745,
+      "movimentacoes": 1588
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 2000,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 0.6705420091748238,
+      "comparacoes": 1999,
+      "movimentacoes": 0
+    },
+    {
+      "algoritmo": "quick",
+      "n": 1000,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 0.6733339978381991,
+      "comparacoes": 2011,
+      "movimentacoes": 3033
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 100,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 1.3413329725153744,
+      "comparacoes": 4355,
+      "movimentacoes": 5031
+    },
+    {
+      "algoritmo": "quick",
+      "n": 2000,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 1.4154160162433982,
+      "comparacoes": 3976,
+      "movimentacoes": 5922
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 5000,
+      "entrada": "ordenada",
+      "repeticoes": 1,
+      "tempo_ms": 1.821375044528395,
+      "comparacoes": 4999,
+      "movimentacoes": 0
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 100,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 1.9941669888794422,
+      "comparacoes": 4895,
+      "movimentacoes": 7500
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 100,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 2.446875034365803,
+      "comparacoes": 4950,
+      "movimentacoes": 14850
+    },
+    {
+      "algoritmo": "quick",
+      "n": 5000,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 3.4684999845921993,
+      "comparacoes": 10057,
+      "movimentacoes": 15171
+    },
+    {
+      "algoritmo": "merge",
+      "n": 1000,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 3.9450410404242575,
+      "comparacoes": 5044,
+      "movimentacoes": 19952
+    },
+    {
+      "algoritmo": "merge",
+      "n": 1000,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 3.9873329806141555,
+      "comparacoes": 4932,
+      "movimentacoes": 19952
+    },
+    {
+      "algoritmo": "quick",
+      "n": 1000,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 4.091916955076158,
+      "comparacoes": 9279,
+      "movimentacoes": 13744
+    },
+    {
+      "algoritmo": "merge",
+      "n": 1000,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 4.155000031460077,
+      "comparacoes": 7746,
+      "movimentacoes": 19952
+    },
+    {
+      "algoritmo": "quick",
+      "n": 1000,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 4.166459024418145,
+      "comparacoes": 9375,
+      "movimentacoes": 13927
+    },
+    {
+      "algoritmo": "merge",
+      "n": 1000,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 5.002500023692846,
+      "comparacoes": 8716,
+      "movimentacoes": 19952
+    },
+    {
+      "algoritmo": "quick",
+      "n": 1000,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 5.690750025678426,
+      "comparacoes": 12026,
+      "movimentacoes": 22827
+    },
+    {
+      "algoritmo": "merge",
+      "n": 2000,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 9.02166700689122,
+      "comparacoes": 10864,
+      "movimentacoes": 43904
+    },
+    {
+      "algoritmo": "merge",
+      "n": 2000,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 9.351624990813434,
+      "comparacoes": 17007,
+      "movimentacoes": 43904
+    },
+    {
+      "algoritmo": "merge",
+      "n": 2000,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 9.405666030943394,
+      "comparacoes": 11088,
+      "movimentacoes": 43904
+    },
+    {
+      "algoritmo": "quick",
+      "n": 2000,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 9.856707998551428,
+      "comparacoes": 20741,
+      "movimentacoes": 30843
+    },
+    {
+      "algoritmo": "quick",
+      "n": 2000,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 10.09408402023837,
+      "comparacoes": 20902,
+      "movimentacoes": 31121
+    },
+    {
+      "algoritmo": "merge",
+      "n": 2000,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 11.832207965198904,
+      "comparacoes": 19407,
+      "movimentacoes": 43904
+    },
+    {
+      "algoritmo": "quick",
+      "n": 2000,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 13.124041957780719,
+      "comparacoes": 26412,
+      "movimentacoes": 48099
+    },
+    {
+      "algoritmo": "merge",
+      "n": 5000,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 25.203790981322527,
+      "comparacoes": 29804,
+      "movimentacoes": 123616
+    },
+    {
+      "algoritmo": "merge",
+      "n": 5000,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 25.973415991757065,
+      "comparacoes": 48469,
+      "movimentacoes": 123616
+    },
+    {
+      "algoritmo": "merge",
+      "n": 5000,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 26.08841599430889,
+      "comparacoes": 32004,
+      "movimentacoes": 123616
+    },
+    {
+      "algoritmo": "quick",
+      "n": 5000,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 27.72495901444927,
+      "comparacoes": 58788,
+      "movimentacoes": 87265
+    },
+    {
+      "algoritmo": "quick",
+      "n": 5000,
+      "entrada": "ordenada",
+      "repeticoes": 5,
+      "tempo_ms": 28.189832984935492,
+      "comparacoes": 59188,
+      "movimentacoes": 87936
+    },
+    {
+      "algoritmo": "merge",
+      "n": 5000,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 33.217291987966746,
+      "comparacoes": 55216,
+      "movimentacoes": 123616
+    },
+    {
+      "algoritmo": "quick",
+      "n": 5000,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 37.10499999579042,
+      "comparacoes": 72206,
+      "movimentacoes": 143042
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 1000,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 143.86612497037277,
+      "comparacoes": 444885,
+      "movimentacoes": 498804
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 1000,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 212.20966603141278,
+      "comparacoes": 498797,
+      "movimentacoes": 747507
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 1000,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 259.5165829989128,
+      "comparacoes": 499500,
+      "movimentacoes": 1498500
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 2000,
+      "entrada": "poucos_valores",
+      "repeticoes": 5,
+      "tempo_ms": 603.2034170348197,
+      "comparacoes": 1780209,
+      "movimentacoes": 2084178
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 2000,
+      "entrada": "aleatoria",
+      "repeticoes": 5,
+      "tempo_ms": 908.6755419848487,
+      "comparacoes": 1994905,
+      "movimentacoes": 3066654
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 2000,
+      "entrada": "inversa",
+      "repeticoes": 5,
+      "tempo_ms": 1061.8914579972625,
+      "comparacoes": 1999000,
+      "movimentacoes": 5997000
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 5000,
+      "entrada": "poucos_valores",
+      "repeticoes": 1,
+      "tempo_ms": 3740.196875005495,
+      "comparacoes": 11150239,
+      "movimentacoes": 12233079
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 5000,
+      "entrada": "aleatoria",
+      "repeticoes": 1,
+      "tempo_ms": 5695.906957960688,
+      "comparacoes": 12496797,
+      "movimentacoes": 18518121
+    },
+    {
+      "algoritmo": "bubble",
+      "n": 5000,
+      "entrada": "inversa",
+      "repeticoes": 1,
+      "tempo_ms": 6691.680166986771,
+      "comparacoes": 12497500,
+      "movimentacoes": 37492500
+    }
+  ]
+}

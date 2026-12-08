@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Resultados</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g7-resultados-instrucoes.css">
+</head>
+<body>
+<!-- Captura 27 (capturas-28.md): resultados.
+     Rota reproduzível: #/resultados?movimento=0 (servidor novo, sem progresso: 0 de 5 selos).
+     Estado exato: GET /api/resultados (critérios 236, 237, 239 e 244 do plano interface-web) no fim
+     da animação; a aba "aleatória" das contagens está ativa (a primeira entrada de benchmarks).
+     Números:
+     - bfs_dfs, na ordem da API (Merge Sort do domínio por expandidos; T-F5-10, critérios 236 e 248):
+       S2 BFS dominância 16, S2 DFS dominância 16, S2 BFS exata 35, S2 DFS exata 36,
+       S3 BFS dominância 241, S3 DFS dominância 330, S3 DFS exata 984, S3 BFS exata 1 145
+       (design.md §7.9 e §10.4; tasks.md T-F5-04). Rota de 11 movimentos da BFS em S3, a mesma nas
+       duas políticas: design.md §10.4.
+     - benchmarks (C e M da entrada aleatória para n = 100, 1 000, 2 000 e 5 000): não estão em
+       documento. Calculados no rascunho do grupo com as regras do plano nucleo (critério 238:
+       aleatória = embaralhar(gerar_registros(n, 3), 3) pela chave total zona, seção, timestamp e
+       id), do design §5.1, §5.2 e §5.4 e da contagem de Ziviani (DEC-19), e conferidos com o
+       oráculo: as 48 linhas (3 algoritmos × 4 entradas × 4 tamanhos) iguais. Batem com o que os
+       documentos dão: Merge M = 1 344, 19 952, 43 904 e 123 616 (plano nucleo, critério 238).
+       Os tempos (tempo_ms) ficam fora da tela e da comparação (capturas-28.md).
+     - uso_iag.linhas: as 3 linhas de docs/uso_iag.md em 06/12/2026, sem os acentos graves do
+       Markdown (o código entre crases vira texto comum: mono só na chave de estado).
+     Desenho:
+     - Grade 5 + 7 (a manchete não cabe em 2 linhas de 552 px; ver o CSS do grupo); a mesma divisão
+       continua na faixa de baixo, presa no pé da área segura.
+     - Barras ordenadas (identidade §5): 48 px de altura e 8 px entre elas; rótulo direto à
+       esquerda em três colunas (cenário, busca, política); valor na ponta em 700; escala linear com
+       640 px para 1 145. Dominância em tinta e exata em --mut-2: a política está escrita em cada
+       linha. Nenhum azul: nenhum algoritmo trabalha nesta tela. Ao abrir, as barras crescem com FLIP
+       na ordem de bfs_dfs, que a tela nunca muda (critério 244); com movimento=0 ou End, este é o
+       quadro final.
+     - Contagens: uma aba por entrada (aleatória, ordenada, inversa, poucos valores); a tabela tem
+       as colunas de largura fixa, para os números não pularem ao trocar de aba. Separador de
+       milhar: espaço, como nos documentos.
+     - Uso de IA: 4 das 6 colunas (#, ferramenta e data, objetivo, como foi validado), cada célula
+       em até 2 linhas com reticências; o texto inteiro e as colunas "Trecho/ideia aproveitada" e
+       "Alterações feitas por você" ficam no arquivo, como a nota diz. Cabem 3 linhas de 2 linhas
+       de texto. Com 4 ou 5 linhas no arquivo, cada célula fica em 1 linha (5 × 42,6 px); com mais,
+       a tabela mostra as 5 últimas e a nota diz quantas ficaram só no arquivo. Esta captura vale
+       para o arquivo com as 3 linhas de 06/12/2026: quando ele mudar, a captura muda junto.
+     - Esta captura pressupõe docs/relatorio/benchmark.json gerado (AD-016); sem ele, a tela mostra
+       o aviso "benchmark ainda não rodado: use python3 -m urna_logica benchmark" (critério 237).
+     - Modo projetor (P): as definições das políticas somem (.projetor-oculto). -->
+<main class="palco tela-fase tela-g7" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Resultados</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 0 de 5. Cofre fechado."><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">0 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lateral lateral-5" aria-label="Conclusão e políticas de visitados">
+    <h1 class="manchete" id="manchete">A dominância poda sem perder a rota.</h1>
+    <p class="lede g7-lede">Na S3, a BFS com dominância expande 241 estados, não 1 145, e acha a mesma rota de 11 movimentos.</p>
+    <section class="g7-politicas projetor-oculto" aria-labelledby="g7-titulo-politicas">
+      <h2 class="sobretitulo" id="g7-titulo-politicas">Políticas de visitados</h2>
+      <dl class="g7-politicas-lista">
+        <dt>exata</dt>
+        <dd>descarta o estado cuja chave já está na AVL</dd>
+        <dt>dominância</dt>
+        <dd>descarta o estado se posição, pistas, portas e cadeia já foram vistas com energia igual ou maior</dd>
+      </dl>
+    </section>
+  </section>
+
+  <section class="palco-principal palco-7 g7-barras-bloco" aria-labelledby="g7-titulo-barras">
+    <div class="g7-topo">
+      <h2 class="sobretitulo" id="g7-titulo-barras">BFS × DFS em S2 e S3</h2>
+      <p class="nota">estados expandidos, na ordem do Merge Sort do domínio</p>
+    </div>
+    <ol class="g7-barras">
+      <li class="g7-barra-linha"><span class="g7-barra-cenario">S2</span><span class="g7-barra-busca">BFS</span><span class="g7-barra-politica">dominância</span><span class="g7-barra-trilho"><span class="g7-barra g7-barra-dominancia g7-barra-16" aria-hidden="true"></span><span class="g7-barra-valor">16</span></span></li>
+      <li class="g7-barra-linha"><span class="g7-barra-cenario">S2</span><span class="g7-barra-busca">DFS</span><span class="g7-barra-politica">dominância</span><span class="g7-barra-trilho"><span class="g7-barra g7-barra-dominancia g7-barra-16" aria-hidden="true"></span><span class="g7-barra-valor">16</span></span></li>
+      <li class="g7-barra-linha"><span class="g7-barra-cenario">S2</span><span class="g7-barra-busca">BFS</span><span class="g7-barra-politica">exata</span><span class="g7-barra-trilho"><span class="g7-barra g7-barra-exata g7-barra-35" aria-hidden="true"></span><span class="g7-barra-valor">35</span></span></li>
+      <li class="g7-barra-linha"><span class="g7-barra-cenario">S2</span><span class="g7-barra-busca">DFS</span><span class="g7-barra-politica">exata</span><span class="g7-barra-trilho"><span class="g7-barra g7-barra-exata g7-barra-36" aria-hidden="true"></span><span class="g7-barra-valor">36</span></span></li>
+      <li class="g7-barra-linha"><span class="g7-barra-cenario">S3</span><span class="g7-barra-busca">BFS</span><span class="g7-barra-politica">dominância</span><span class="g7-barra-trilho"><span class="g7-barra g7-barra-dominancia g7-barra-241" aria-hidden="true"></span><span class="g7-barra-valor">241</span></span></li>
+      <li class="g7-barra-linha"><span class="g7-barra-cenario">S3</span><span class="g7-barra-busca">DFS</span><span class="g7-barra-politica">dominância</span><span class="g7-barra-trilho"><span class="g7-barra g7-barra-dominancia g7-barra-330" aria-hidden="true"></span><span class="g7-barra-valor">330</span></span></li>
+      <li class="g7-barra-linha"><span class="g7-barra-cenario">S3</span><span class="g7-barra-busca">DFS</span><span class="g7-barra-politica">exata</span><span class="g7-barra-trilho"><span class="g7-barra g7-barra-exata g7-barra-984" aria-hidden="true"></span><span class="g7-barra-valor">984</span></span></li>
+      <li class="g7-barra-linha"><span class="g7-barra-cenario">S3</span><span class="g7-barra-busca">BFS</span><span class="g7-barra-politica">exata</span><span class="g7-barra-trilho"><span class="g7-barra g7-barra-exata g7-barra-1145" aria-hidden="true"></span><span class="g7-barra-valor">1 145</span></span></li>
+    </ol>
+  </section>
+
+  <section class="c-1-5 g7-painel" aria-labelledby="g7-titulo-ordenacao">
+    <div class="g7-topo">
+      <h2 class="sobretitulo" id="g7-titulo-ordenacao">Ordenação</h2>
+      <p class="nota">C comparações · M movimentações</p>
+    </div>
+    <div class="abas abas-fio" role="tablist" aria-label="Entrada">
+      <button class="aba" type="button" role="tab" aria-selected="true">aleatória</button>
+      <button class="aba" type="button" role="tab" aria-selected="false">ordenada</button>
+      <button class="aba" type="button" role="tab" aria-selected="false">inversa</button>
+      <button class="aba" type="button" role="tab" aria-selected="false">poucos valores</button>
+    </div>
+    <table class="g7-tabela g7-tabela-cm">
+      <caption class="so-leitor">Comparações (C) e movimentações (M) de Bubble Sort, Merge Sort e Quick Sort com a entrada aleatória, por número de registros</caption>
+      <colgroup><col class="g7-col-algoritmo"><col class="g7-col-medida"><col class="g7-col-n100"><col class="g7-col-n1000"><col class="g7-col-n2000"><col class="g7-col-n5000"></colgroup>
+      <thead>
+        <tr><td colspan="2"></td><th scope="col">n = 100</th><th scope="col">n = 1 000</th><th scope="col">n = 2 000</th><th scope="col">n = 5 000</th></tr>
+      </thead>
+      <tbody>
+        <tr><th class="g7-algoritmo" scope="rowgroup" rowspan="2">Bubble</th><th class="g7-medida" scope="row">C</th><td>4 895</td><td>498 797</td><td>1 994 905</td><td>12 496 797</td></tr>
+        <tr><th class="g7-medida" scope="row">M</th><td>7 500</td><td>747 507</td><td>3 066 654</td><td>18 518 121</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th class="g7-algoritmo" scope="rowgroup" rowspan="2">Merge</th><th class="g7-medida" scope="row">C</th><td>548</td><td>8 716</td><td>19 407</td><td>55 216</td></tr>
+        <tr><th class="g7-medida" scope="row">M</th><td>1 344</td><td>19 952</td><td>43 904</td><td>123 616</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th class="g7-algoritmo" scope="rowgroup" rowspan="2">Quick</th><th class="g7-medida" scope="row">C</th><td>745</td><td>12 026</td><td>26 412</td><td>72 206</td></tr>
+        <tr><th class="g7-medida" scope="row">M</th><td>1 588</td><td>22 827</td><td>48 099</td><td>143 042</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="c-6-12 g7-painel" aria-labelledby="g7-titulo-iag">
+    <div class="g7-topo">
+      <h2 class="sobretitulo" id="g7-titulo-iag">Uso de IA generativa</h2>
+      <p class="nota">docs/uso_iag.md · trecho aproveitado e alterações estão no arquivo</p>
+    </div>
+    <table class="g7-tabela g7-tabela-iag">
+      <colgroup><col class="g7-col-numero"><col class="g7-col-ferramenta"><col class="g7-col-objetivo"><col class="g7-col-validado"></colgroup>
+      <thead>
+        <tr><th scope="col">#</th><th scope="col">Ferramenta e data</th><th scope="col">Objetivo do prompt</th><th scope="col">Como foi validado</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="g7-numero">1</td><td><span class="g7-recorte">Codex, 06/12/2026</span></td><td><span class="g7-recorte">Analisar o enunciado e propor requisitos, projeto lógico e tarefas (contexto-urna/).</span></td><td><span class="g7-recorte">As afirmações da análise foram reproduzidas num oráculo com as regras dela (outputs/oraculo/previa.py) e conferidas por enumeração (outputs/contexto-final/comparacao.md, §6).</span></td></tr>
+        <tr><td class="g7-numero">2</td><td><span class="g7-recorte">Claude Code, 06/12/2026</span></td><td><span class="g7-recorte">Fazer uma análise independente às cegas, confrontá-la com a anterior e escrever a síntese final (outputs/contexto-final/).</span></td><td><span class="g7-recorte">outputs/oraculo/conferencia_final.py: 255 verificações, 255 ok; xref_final.py, tabelas_md.py e paginas.py sem divergência.</span></td></tr>
+        <tr><td class="g7-numero">3</td><td><span class="g7-recorte">Claude Code (Opus 5.5), 06/12/2026</span></td><td><span class="g7-recorte">Preparar o repositório para a implementação: conferir a síntese, criar o histórico git, o registro de decisões e este registro; calibrar a orquestração com vários agentes.</span></td><td><span class="g7-recorte">Conferência final com 255 ok antes de começar; cada commit conferido por check_commit.py.</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+</body>
+</html>

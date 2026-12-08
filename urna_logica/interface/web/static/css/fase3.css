@@ -1,0 +1,348 @@
+/* Fase 3, O Mapa das Seções, jogada à mão (identidade §9.4). Copiado das telas de referência
+   (referencia/css/g3-fase3.css e g4-s2-resolver.css) e completado com o que só existe no jogo vivo:
+   o clique no mapa, a animação, a confirmação e o aviso de selo. Nenhum azul: aqui quem move a ficha
+   é o jogador, não um algoritmo (identidade §1 e §6). Carmim só na recusa, com ícone e texto. */
+
+/* Respiro de 24 px entre faixa, corpo e rodapé, como .tela-resolver (g0-sistema.css), .tela-f1 e
+   .tela-f2: a manchete começa na mesma altura em todas as telas de fase e não pula ao passar de
+   uma fase para a outra. */
+.tela-f3 {
+  row-gap: var(--e3);
+}
+
+/* S2 respira 8 px a mais, como nas capturas aprovadas dele */
+.tela-f3[data-mapa='s2'] {
+  row-gap: var(--e4);
+}
+
+/* ===========================================================================
+   1. Coluna lateral: manchete e o momento no alto (lede e regra; resultado e narração; numa
+      recusa, resultado, motivo e narração); últimas ações e saídas presas no pé. As saídas ficam
+      por último: o histórico aparece e cresce acima delas sem mudá-las de lugar (sem histórico,
+      o bloco não aparece).
+   =========================================================================== */
+.f3-lede {
+  margin-top: var(--e2);
+}
+
+.f3-regra {
+  margin-top: var(--e4);
+}
+
+.f3-resultado {
+  margin-top: var(--e3);
+}
+
+.f3-narracao {
+  margin-top: 12px;
+}
+
+/* Recusa: BLOQUEADO fica sozinho na linha; 16 px abaixo, o callout "Por que foi recusado" com o
+   motivo literal de validar (AD-008), como em fase1-erro-zona e fase2-armadilha; a narração vem
+   16 px depois do callout. */
+.f3-motivo {
+  margin-top: var(--e2);
+}
+
+.f3-motivo + .f3-narracao {
+  margin-top: var(--e2);
+}
+
+.f3-escolhas {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+
+.f3-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ===========================================================================
+   2. Saídas (design §11.2; identidade §9.4): uma linha por ação candidata, na ordem da API, com a
+      tecla do local, o nome e a situação. A situação recusada é o motivo de validar, sem mudança
+      (AD-008), junto do ícone cadeado; o texto fica em tinta, nunca só na cor.
+   =========================================================================== */
+.f3-saidas {
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.f3-saidas > li {
+  border-top: var(--fio) solid var(--linha);
+}
+
+/* o botão guarda 4 px em cima e embaixo para o anel de foco do sistema não cobrir o fio */
+.f3-saida {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  width: 100%;
+  min-height: 56px;
+  margin: 4px 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  font-family: var(--fonte);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.f3-saida-nome {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.f3-saida-situacao {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  font-size: var(--t-nota);
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* saída recusada (ok false): nome e tecla recuam; o motivo continua em tinta, com o cadeado */
+.f3-saida[aria-disabled="true"] {
+  cursor: default;
+}
+
+.f3-saida[aria-disabled="true"] .f3-saida-nome {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.f3-saida[aria-disabled="true"] .tecla {
+  border-color: var(--linha);
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.f3-saida[aria-disabled="true"] .f3-saida-situacao {
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   3. Últimas ações: o histórico de estado.historico, do topo da pilha de desfazer para a base
+      (até 5; L26 do plano). O ponteiro "← topo" marca a ação que U desfaz primeiro.
+   =========================================================================== */
+.f3-historico {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.f3-acao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.f3-acao-texto {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.f3-acao .ponteiro {
+  margin-left: var(--e1);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* ===========================================================================
+   4. Palco: o mapa no alto (SVG de 984 × 400, 1 unidade = 1 px); no pé, energia e trilha lado a
+      lado e o estado decodificado, que termina na mesma linha das saídas
+   =========================================================================== */
+.f3-figura {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+
+.f3-mapa-legenda {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e2);
+}
+
+/* Porta da jogada recusada (identidade §6: carmim = recusa, nunca só pela cor): no lugar do halo
+   de raio 18, um disco branco de raio 22 com contorno --recusa de 3 px em volta do cadeado (que
+   continua em tinta); embaixo, o ícone recusa e, 8 px depois, o id em --recusa (22 px, 600;
+   6,0:1). Mesmo contorno carmim com o ícone recusa do cartão de fase2-armadilha e do nó de
+   fase4-b-rl. */
+.f3-porta-recusada {
+  fill: var(--bg);
+  stroke: var(--recusa);
+  stroke-width: 3;
+}
+
+.f3-recusa-icone {
+  color: var(--recusa);
+}
+
+.f3-recusa-id {
+  fill: var(--recusa);
+}
+
+/* letra do local dentro da ficha: branca, 24 px */
+.f3-ficha-letra {
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  fill: var(--bg);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* energia nas colunas 1 a 4 do palco (552 px: cabem os 8 segmentos de S2) e trilha nas colunas
+   5 a 7 (408 px), na grade da página: a trilha começa em x = 1404 em todos os mapas */
+.f3-painel {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(7, var(--coluna));
+  column-gap: var(--calha);
+  align-items: start;
+}
+
+.f3-energia {
+  grid-column: 1 / 5;
+}
+
+.f3-trilha {
+  grid-column: 5 / 8;
+}
+
+.f3-estado {
+  margin-top: var(--e4);
+}
+
+/* Energia: o número (44 px) e um segmento por unidade de E0; cheio em tinta = ainda há; vazado em
+   cinza = já gasto. A frase "4 de 6" carrega a informação; os segmentos só a repetem em forma. */
+.f3-energia,
+.f3-trilha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.f3-energia-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 52px;
+}
+
+.f3-segmentos {
+  display: flex;
+  gap: 6px;
+}
+
+.f3-segmento {
+  width: 40px;
+  height: 24px;
+  border: var(--fio) solid var(--mut-2);
+}
+
+.f3-segmento-cheio {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+/* Trilha: cenario.inicio seguido de estado.trilha, com setas; uma trilha longa quebra de linha */
+.f3-trilha-texto {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* ===========================================================================
+   5. Rodapé: desfazer e reiniciar à esquerda; como mover, à direita
+   =========================================================================== */
+.f3-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e5);
+}
+
+/* Modo projetor (tecla P, identidade §10): o HTML marca com .projetor-oculto, do sistema, o lede, a
+   regra, a narração e as últimas ações; a lateral fica com a manchete, o resultado, o motivo da
+   recusa (quando há) e as saídas (as saídas ficam: são o controle da fase). */
+
+/* ===========================================================================
+   6. Jogo vivo: o clique no mapa, o aviso JÁ EXPLORADO, o selo e a confirmação
+   =========================================================================== */
+.f3-vertice {
+  cursor: pointer;
+}
+
+.f3-vertice:hover .vertice-disco {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+.f3-mapa .ficha,
+.f3-marcas,
+.f3-ficha-pista {
+  pointer-events: none;
+}
+
+.f3-segmento {
+  position: relative;
+}
+
+/* a tinta do segmento que esvazia ou volta a encher: some por opacidade */
+.f3-segmento-tinta {
+  position: absolute;
+  inset: calc(-1 * var(--fio));
+  background: var(--ink);
+}
+
+.f3-separador {
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+
+.f3-selo-anuncio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+  font-size: var(--t-corpo);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.f3-selo-anuncio .icone {
+  width: 32px;
+  height: 32px;
+}
+
+/* a rota da manchete fica inteira numa linha */
+.f3-sem-quebra {
+  white-space: nowrap;
+}
+
+.f3-confirmacao {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+}

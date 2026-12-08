@@ -1,0 +1,305 @@
+/* Telas do grupo do sistema (g0): abertura e Resolver (S1, BFS, passo 19 e fim).
+   Só o que é destas telas: composição da abertura com o menu como sumário e as posições do Resolver.
+   Os componentes vêm de sistema.css (catálogo em ../README.md); aqui não há cor, tamanho de texto ou
+   fio novo: tudo sai dos tokens. Serve de exemplo de CSS de grupo. */
+
+/* ===========================================================================
+   Abertura (#/?movimento=0): título à esquerda (colunas 1 a 8), menu do RF01 à direita como
+   sumário (colunas 9 a 12). Direção A, com os enxertos da B: "Jogar" cheio em tinta e selos com o
+   nome da estrutura de cada fase.
+   =========================================================================== */
+.tela-abertura {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+
+/* Na abertura a faixa não tem fio: a página inteira já é o sumário. */
+.tela-abertura .faixa {
+  border-bottom: 0;
+}
+
+.abertura-corpo {
+  grid-column: 1 / 9;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: var(--e5);
+}
+
+.abertura-subtitulo {
+  margin: var(--e3) 0 0;
+  font-size: var(--t-titulo);
+  font-weight: 400;
+  letter-spacing: var(--track-titulo);
+  line-height: 1.15;
+  color: var(--ink-2);
+}
+
+/* Os cinco pontos e o cadeado a passo fixo de 184 px (x = 108, 292, 476, 660, 844 e 1028): o
+   ritmo não depende da largura de cada rótulo. O maior, "grafo com portas", tem 162 px. */
+.abertura-selos {
+  display: grid;
+  grid-template-columns: repeat(6, 184px);
+  gap: 0;
+  margin-top: 72px;
+}
+
+.abertura-selos-frase {
+  margin-top: var(--e3);
+}
+
+.abertura-manchete {
+  margin-top: var(--e6);
+}
+
+.abertura-rodape {
+  grid-column: 1 / 9;
+  grid-row: 3;
+}
+
+/* Menu do RF01 como sumário: nome em 44 px, linha de apoio em 24 px, tecla de 56 px na margem.
+   O fio fica no item da lista; o botão guarda 8 px em cima e embaixo para o anel de foco. */
+.sumario {
+  grid-column: 9 / 13;
+  grid-row: 2 / 4;
+  padding-top: var(--e5);
+}
+
+.sumario-cabeca {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 16px 14px;
+}
+
+.sumario-lista {
+  border-bottom: var(--fio) solid var(--linha);
+}
+
+.sumario-lista > li {
+  border-top: var(--fio) solid var(--linha);
+}
+
+.sumario-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--e3);
+  row-gap: 6px;
+  width: 100%;
+  min-height: 56px;
+  margin: var(--e1) 0;
+  padding: var(--e2) 16px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  font-family: var(--fonte);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sumario-nome {
+  font-size: var(--t-titulo);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--track-titulo);
+  line-height: 1.1;
+}
+
+.sumario-apoio {
+  grid-column: 1 / -1;
+  font-size: var(--t-rotulo);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* "Jogar", a ação principal: cheio em tinta (enxerto da B); nome, apoio e tecla em branco. */
+.sumario-item.botao-principal {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.sumario-item.botao-principal .sumario-apoio {
+  color: var(--bg);
+}
+
+/* ===========================================================================
+   Resolver (#/resolver?cenario=s1&algoritmo=bfs&politica=exata[&passo=19]&movimento=0).
+   Faixa de uma linha; lateral de 5 colunas e palco de 7 (AD-020: "A BFS achou A-B-D-F" mede
+   638,2 px a 68 px e a manchete iria para 3 linhas em 552 px) com o mapa, o passo decodificado e a
+   árvore; embaixo, a ordem de visita e a fila em toda a largura, a régua de passos e os controles.
+   Nada muda de lugar entre os quadros da reprodução: placar, passo decodificado, árvore, régua e
+   controles têm a mesma caixa no passo 19 e no fim (medido no DOM).
+   =========================================================================== */
+.tela-resolver {
+  row-gap: var(--e3);
+}
+
+/* Lateral: manchete (2 linhas nos dois quadros) e lede de uma linha no alto; placar e grade de
+   pontos presos embaixo, na mesma altura em todos os passos (placar em y = 367,5). A manchete, a
+   lede e o respiro somam 199 px e cabem nos 213,3 px acima do placar. */
+.resolver-lede {
+  margin-top: 12px;
+}
+
+.resolver-placar {
+  margin-top: auto;
+}
+
+/* O placar não muda de largura: cada número ocupa a de "17" a 128 px (156,7 px medidos no DOM), o
+   maior valor que a BFS de S1 conta; com algarismos tabulares, todo número de dois algarismos tem
+   essa largura, e os de um algarismo ficam na mesma caixa. Os fios ficam em x = 284 e 481 e as
+   legendas começam em x = 108, 305 e 502 em todos os quadros, do evento 1 ao 46. */
+.resolver-placar .placar-numero {
+  min-width: 157px;
+}
+
+/* altura de duas linhas de pontos e da frase (até 20 estados): o placar não pula quando a grade
+   cresce, e a frase fica logo embaixo dos pontos; 16 px abaixo das legendas do placar, que os
+   pontos repetem (cheio = visitado, vazado = na fila) */
+.resolver-grade {
+  min-height: 83px;
+  margin-top: var(--e2);
+}
+
+/* Palco: mapa e passo decodificado lado a lado; a árvore embaixo, na largura do palco.
+   Altura: a linha do corpo tem 485,9 px (24 px entre faixa, corpo e rodapé); o alto (216) + 16 +
+   a árvore (252) = 484 px cabem nela. */
+.resolver-palco {
+  gap: var(--e2);
+}
+
+/* altura fixa, a do passo decodificado com a chave em três linhas (215,1 px): a árvore fica em
+   y = 386,2 em todos os quadros, mesmo quando o passo tem menos linhas */
+.resolver-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e4);
+  min-height: 216px;
+}
+
+.resolver-passo {
+  flex: 1;
+  min-width: 0;
+}
+
+/* entrelinha de nota (1,3), como .nota: as sete linhas do passo cabem ao lado do mapa sem empurrar
+   a árvore para o rodapé */
+.resolver-passo .decodificado-linha {
+  line-height: 1.3;
+}
+
+/* A chave lida parte por parte só quebra entre as partes: "portas AUT@DF e AUT@EF liberadas" fica
+   inteira numa linha, e o "·" fica no fim da linha (no HTML ele vem colado à parte anterior por
+   um espaço inseparável). Em 400 px são três linhas. */
+.resolver-passo .parte {
+  white-space: nowrap;
+}
+
+.resolver-arvore {
+  position: relative;
+}
+
+/* legenda da árvore no canto vazio de baixo, à esquerda (profundidades 0 e 1 têm 1 e 2 nós) */
+.resolver-arvore-legenda {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* a tupla "(posição, pistas, energia)" não se parte: a linha quebra depois de "estado:" */
+.resolver-arvore-legenda .tupla {
+  white-space: nowrap;
+}
+
+/* Rodapé: as duas sequências, a régua com o contador e o selo de execução, os controles. Respiro
+   de 10 px entre as linhas (343,9 px de rodapé): sobra altura para o corpo. */
+.resolver-rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resolver-rodape > .sequencia-grupo {
+  align-self: flex-start; /* o colchete abraça só os itens */
+}
+
+.resolver-fila-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--e5);
+}
+
+.resolver-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+}
+
+/* largura fixa, a da nota mais longa ("(A,∅,e4) e (D,{AUT},e4) já estavam na AVL", 413 px): o
+   número de duplicados fica em x = 1399 em todos os quadros, como o placar, que não pula */
+.resolver-duplicados {
+  flex: none;
+  width: 413px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resolver-progresso {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+  margin-top: 2px;
+}
+
+.resolver-progresso .regua {
+  flex: 1;
+}
+
+/* largura fixa (cabe "eventos da API · resultado final"): a régua não muda de tamanho entre os
+   quadros */
+.resolver-progresso .execucao {
+  min-width: 300px;
+  justify-content: flex-end;
+}
+
+/* largura fixa, a de "passo 46 de 46" (199,1 px): de 1 a 9 o contador tem um algarismo a menos e a
+   régua não pode crescer */
+.resolver-progresso .passo-contador {
+  min-width: 200px;
+}
+
+/* Os controles não mudam de lugar: cada botão e cada tecla têm a largura do rótulo mais longo que
+   ganham na reprodução, arredondada para cima. Medido no DOM: "Reproduzir do início" 299,3 px (cabe
+   "Reproduzir" e "Pausar"); Avançar 149,1 px e Pular para o fim 228,7 px ativos, em peso 600 (o
+   botão inativo cai para 400 e estreita); as teclas → e End 44,2 e 62,4 px em 600. Em todos os
+   quadros Avançar começa em x = 547,4, Pular para o fim em x = 784,4 e a velocidade em x = 1118,4;
+   o rótulo fica centrado na caixa, como em todo botão do sistema. */
+.resolver-rodape .controles .botao-principal {
+  min-width: 300px;
+}
+
+.resolver-rodape .resolver-avancar {
+  min-width: 150px;
+}
+
+.resolver-rodape .resolver-avancar + .tecla {
+  min-width: 45px;
+}
+
+.resolver-rodape .resolver-fim {
+  min-width: 229px;
+}
+
+.resolver-rodape .resolver-fim + .tecla {
+  min-width: 63px;
+}

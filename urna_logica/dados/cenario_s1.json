@@ -1,0 +1,21 @@
+{
+  "id": "s1",
+  "nome": "S1 — protótipo do mapa",
+  "vertices": [
+    {"id": "A", "nome": "Central de Auditoria", "descricao": "Ponto inicial.", "x": 100, "y": 300},
+    {"id": "B", "nome": "Arquivo Norte", "descricao": "Guarda registros recebidos.", "x": 433, "y": 300},
+    {"id": "C", "nome": "Arquivo Sul", "descricao": "Guarda cópias de conferência.", "x": 267, "y": 500},
+    {"id": "D", "nome": "Unidade Leste", "descricao": "Possui uma pista de autenticação.", "pista": "AUT", "x": 767, "y": 300},
+    {"id": "E", "nome": "Unidade Oeste", "descricao": "Possui uma pista de sequência.", "pista": "SEQ", "x": 600, "y": 500},
+    {"id": "F", "nome": "Centro de Validação", "descricao": "Destino da trilha.", "x": 1100, "y": 300}
+  ],
+  "arestas": [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["C", "E"], ["D", "F"], ["E", "F"]],
+  "portas": [],
+  "requisitos_entrada": {"F": "AUT"},
+  "inicio": "A",
+  "destino": "F",
+  "energia_inicial": 6,
+  "requisitos_objetivo": [],
+  "cadeia": [],
+  "locais_cadeia": {}
+}

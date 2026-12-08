@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<title>Urna Lógica · abertura (direção B, instrumento de prova)</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/abertura.css">
+</head>
+<body>
+<main class="palco abertura" aria-labelledby="titulo-jogo">
+
+  <p class="sobretitulo abertura__sobre">Jogo educacional · estruturas de dados e algoritmos</p>
+  <h1 class="abertura__titulo" id="titulo-jogo">Urna Lógica</h1>
+  <p class="abertura__subtitulo">O Enigma da Eleição de Verídia</p>
+
+  <hr class="fio">
+
+  <section class="abertura__selos" aria-labelledby="manchete-abertura">
+    <h2 class="manchete" id="manchete-abertura">Cinco selos. Um cofre. Nenhum palpite.</h2>
+
+    <div>
+      <ol class="medidor" aria-label="Selos: nenhum dos cinco ganho; o Cofre está fechado">
+        <li class="medidor__posto"><span class="selo selo--grande" aria-hidden="true"></span><span class="medidor__texto"><span class="medidor__rotulo">Arquivo</span><span class="medidor__conteudo">três ordenações</span></span></li>
+        <li class="medidor__posto"><span class="selo selo--grande" aria-hidden="true"></span><span class="medidor__texto"><span class="medidor__rotulo">Custódia</span><span class="medidor__conteudo">fila, pilha e lista</span></span></li>
+        <li class="medidor__posto"><span class="selo selo--grande" aria-hidden="true"></span><span class="medidor__texto"><span class="medidor__rotulo">Rota</span><span class="medidor__conteudo">grafo com portas</span></span></li>
+        <li class="medidor__posto"><span class="selo selo--grande" aria-hidden="true"></span><span class="medidor__texto"><span class="medidor__rotulo">Estados</span><span class="medidor__conteudo">árvore AVL</span></span></li>
+        <li class="medidor__posto"><span class="selo selo--grande" aria-hidden="true"></span><span class="medidor__texto"><span class="medidor__rotulo">Auditoria</span><span class="medidor__conteudo">as fases juntas</span></span></li>
+        <li class="medidor__posto medidor__posto--cofre"><span class="medidor__cofre" aria-hidden="true"><span class="icone icone--cadeado"></span></span><span class="medidor__texto"><span class="medidor__rotulo">Cofre</span><span class="medidor__conteudo">pede os cinco</span></span></li>
+      </ol>
+      <p class="medidor__leitura"><strong class="num">0 de 5</strong> selos: cada fase vencida enche o seu ponto.</p>
+    </div>
+
+    <p class="abertura__atalhos">
+      <span><kbd class="tecla">P</kbd> modo projetor</span>
+      <span><kbd class="tecla">?</kbd> ajuda</span>
+    </p>
+  </section>
+
+  <nav class="menu" aria-labelledby="titulo-menu">
+    <h2 class="sobretitulo menu__titulo" id="titulo-menu">Menu · tecle o número</h2>
+    <ol class="menu__lista">
+      <li class="menu__item">
+        <kbd class="tecla" aria-hidden="true">1</kbd>
+        <button class="menu__botao menu__botao--principal" type="button" aria-keyshortcuts="1" autofocus>
+          <span class="menu__nome">Jogar</span>
+          <span class="menu__desc">as cinco fases, um selo por fase</span>
+        </button>
+      </li>
+      <li class="menu__item">
+        <kbd class="tecla" aria-hidden="true">2</kbd>
+        <button class="menu__botao" type="button" aria-keyshortcuts="2">
+          <span class="menu__nome">Resolver</span>
+          <span class="menu__desc">BFS e DFS nos mapas, passo a passo</span>
+        </button>
+      </li>
+      <li class="menu__item">
+        <kbd class="tecla" aria-hidden="true">3</kbd>
+        <button class="menu__botao" type="button" aria-keyshortcuts="3">
+          <span class="menu__nome">Instruções</span>
+          <span class="menu__desc">as regras de cada fase</span>
+        </button>
+      </li>
+      <li class="menu__item">
+        <kbd class="tecla" aria-hidden="true">4</kbd>
+        <button class="menu__botao" type="button" aria-keyshortcuts="4">
+          <span class="menu__nome">Resultados</span>
+          <span class="menu__desc">contagens, BFS × DFS e uso de IA</span>
+        </button>
+      </li>
+      <li class="menu__item">
+        <kbd class="tecla" aria-hidden="true">0</kbd>
+        <button class="menu__botao" type="button" aria-keyshortcuts="0">
+          <span class="menu__nome">Sair</span>
+          <span class="menu__desc">encerra o jogo neste computador</span>
+        </button>
+      </li>
+    </ol>
+  </nav>
+
+
+</main>
+</body>
+</html>

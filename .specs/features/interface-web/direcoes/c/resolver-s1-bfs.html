@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Resolver S1 com BFS, passo 19 de 46 · direção C, Fio condutor</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/fio.css">
+<link rel="stylesheet" href="css/fio-diagrama.css">
+<link rel="stylesheet" href="css/resolver.css">
+</head>
+<body>
+<!-- Quadro congelado logo depois do evento 19 ("visitar" do nó 4) da BFS em S1, política exata.
+     Todos os estados, pais e contadores vêm de dados/traco_s1.json (eventos 1 a 19); nada foi calculado à mão.
+     Ícones: traçados de icones/cadeado.svg, seta.svg, ajuste.svg, casa.svg e alvo.svg (derivados do Lucide, ISC;
+     ver icones/LICENSE-lucide.txt). "reproduzir" e "fim" são desenhos próprios na mesma grade de 24 px. -->
+<main id="movimento" class="palco" aria-labelledby="rs-manchete">
+  <header class="rs-topo surge">
+    <p class="sobretitulo">Resolver · cenário S1 · protótipo do enunciado</p>
+    <div class="rs-comandos">
+      <p class="nota"><kbd class="tecla">Esc</kbd> menu</p>
+      <p class="nota"><kbd class="tecla">P</kbd> projetor</p>
+      <p class="nota"><kbd class="tecla">?</kbd> ajuda</p>
+      <p class="selos" role="img" aria-label="Selos: nenhum dos cinco foi ganho; Cofre fechado"><span class="selos__rotulo" aria-hidden="true">selos</span><span class="selo" aria-hidden="true"></span><span class="selo" aria-hidden="true"></span><span class="selo" aria-hidden="true"></span><span class="selo" aria-hidden="true"></span><span class="selo" aria-hidden="true"></span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></p>
+    </div>
+  </header>
+
+  <p id="rs-manchete" class="rs-manchete manchete surge atraso-1" aria-live="polite">D sai da fila já com a pista AUT.</p>
+
+  <div class="rs-abas surge atraso-2">
+    <div class="abas" role="tablist" aria-label="Algoritmo de busca">
+      <span class="abas__rotulo">busca</span>
+      <button class="aba" type="button" role="tab" aria-selected="true">BFS</button>
+      <button class="aba" type="button" role="tab" aria-selected="false" tabindex="-1">DFS</button>
+    </div>
+    <div class="abas" role="tablist" aria-label="Política de visitados">
+      <span class="abas__rotulo">política</span>
+      <button class="aba" type="button" role="tab" aria-selected="true">exata</button>
+      <button class="aba" type="button" role="tab" aria-selected="false" tabindex="-1">dominância</button>
+    </div>
+  </div>
+
+  <section class="rs-placar" aria-label="Contadores da busca no passo 19">
+    <div class="placar">
+      <p class="placar__item surge atraso-12"><span class="placar__numero">8</span><span class="placar__legenda">descobertos</span></p>
+      <p class="placar__item surge atraso-12"><span class="placar__numero">5</span><span class="placar__legenda">visitados</span></p>
+      <p class="placar__item surge atraso-13"><span class="placar__numero">4</span><span class="placar__legenda">expandidos</span></p>
+    </div>
+    <p class="placar__extra surge atraso-13"><span class="placar__numero">2</span><span class="placar__legenda">duplicados descartados</span></p>
+    <p class="execucao execucao--pausado surge atraso-14"><span class="execucao__ponto" aria-hidden="true"></span>reprodução pausada · eventos devolvidos pela API</p>
+  </section>
+
+  <div class="rs-cab-arvore surge atraso-3">
+    <h2 class="titulo-painel">Árvore de busca</h2>
+    <p class="nota">cada nó é um estado: (posição, pistas, energia)</p>
+  </div>
+  <h2 class="rs-t-fila titulo-painel surge atraso-3">Fila</h2>
+  <h2 class="rs-t-ordem titulo-painel surge atraso-3">Ordem de visita</h2>
+  <h2 class="rs-t-mapa titulo-painel surge atraso-3">Mapa S1</h2>
+
+  <svg class="diagrama" viewBox="0 0 1920 1080" role="img" aria-labelledby="dg-titulo dg-desc">
+    <title id="dg-titulo">BFS no cenário S1, passo 19 de 46</title>
+    <desc id="dg-desc">Árvore de busca com 8 estados descobertos. Visitados, na ordem: (A,∅,e6), (B,∅,e5), (C,∅,e5), (A,∅,e4) e (D,{AUT},e4), que é o nó atual, filho de (B,∅,e5). Na fila, da frente para o fim: (E,{SEQ},e4), (B,∅,e3) e (C,∅,e3). Um fio azul leva o estado que saiu da frente da fila até o nó atual na árvore e até o vértice D no mapa. No mapa, A, B e C já foram visitados, D é o atual, E está na fronteira e F ainda não foi descoberto; as portas AUT@DF e AUT@EF estão fechadas; a pista AUT fica em D e a pista SEQ em E.</desc>
+<g class="secundario">
+<text class="t-cabeca" x="96" y="390">profundidade 0</text>
+<text class="t-cabeca" x="316" y="390">profundidade 1</text>
+<text class="t-cabeca" x="536" y="390">profundidade 2</text>
+<text class="t-cabeca" x="804" y="390">profundidade 3</text>
+</g>
+<path class="fio desenha desenha--rapido atraso-3" pathLength="1" d="M158 460 V636 Q158 652 174 652 H316"/>
+<path class="fio desenha desenha--rapido atraso-4" pathLength="1" d="M440 436 H536"/>
+<path class="fio desenha desenha--rapido atraso-6" pathLength="1" d="M440 652 H536"/>
+<path class="fio desenha desenha--rapido atraso-7" pathLength="1" d="M660 436 H804"/>
+<path class="fio desenha desenha--rapido atraso-8" pathLength="1" d="M598 460 V492 Q598 508 614 508 H804"/>
+<path class="fio fio--algoritmo desenha desenha--rapido atraso-2" pathLength="1" d="M220 436 H316"/>
+<path class="fio fio--algoritmo desenha desenha--rapido atraso-5" pathLength="1" d="M378 460 V564 Q378 580 394 580 H536"/>
+<path class="fio" d="M188 748 H668"/>
+<path class="fio fio--algoritmo desenha atraso-10" pathLength="1" d="M668 748 H1354"/>
+<path class="fio fio--algoritmo desenha atraso-11" pathLength="1" d="M1010 748 V596 Q1010 580 994 580 H708"/>
+<circle class="juncao acende atraso-11" cx="1010" cy="748" r="6"/>
+<text class="t-nota acende atraso-10" x="692" y="734">evento <tspan class="t-evento">visitar</tspan></text>
+<text class="t-nota acende atraso-11" x="732" y="566"><tspan class="t-nota-forte">nó atual</tspan> · filho de (B,∅,e5)</text>
+<text class="t-nota secundario acende atraso-11" x="732" y="606">chave <tspan class="t-chave">(3,1,3,0,4)</tspan></text>
+<g class="no no--visitado acende atraso-1"><rect x="97.5" y="413.5" width="121" height="45" rx="7"/><text x="158" y="436">(A,∅,e6)</text></g>
+<g class="no no--visitado acende atraso-2"><rect x="317.5" y="413.5" width="121" height="45" rx="7"/><text x="378" y="436">(B,∅,e5)</text></g>
+<g class="no no--visitado acende atraso-3"><rect x="317.5" y="629.5" width="121" height="45" rx="7"/><text x="378" y="652">(C,∅,e5)</text></g>
+<g class="no no--visitado acende atraso-4"><rect x="537.5" y="413.5" width="121" height="45" rx="7"/><text x="598" y="436">(A,∅,e4)</text></g>
+<rect class="vertice__brilho acende atraso-12" x="530" y="550" width="184" height="60" rx="13"/>
+<g class="no no--atual acende atraso-5"><rect x="537.5" y="557.5" width="169" height="45" rx="7"/><text x="622" y="580">(D,{AUT},e4)</text></g>
+<g class="no no--fronteira acende atraso-6"><rect x="537.5" y="629.5" width="169" height="45" rx="7"/><text x="622" y="652">(E,{SEQ},e4)</text></g>
+<g class="no no--fronteira acende atraso-7"><rect x="805.5" y="413.5" width="121" height="45" rx="7"/><text x="866" y="436">(B,∅,e3)</text></g>
+<g class="no no--fronteira acende atraso-8"><rect x="805.5" y="485.5" width="121" height="45" rx="7"/><text x="866" y="508">(C,∅,e3)</text></g>
+<g class="no no--fronteira acende atraso-9"><rect x="201.5" y="725.5" width="121" height="45" rx="7"/><text x="262" y="748">(C,∅,e3)</text></g>
+<g class="no no--fronteira acende atraso-9"><rect x="349.5" y="725.5" width="121" height="45" rx="7"/><text x="410" y="748">(B,∅,e3)</text></g>
+<g class="no no--fronteira acende atraso-9"><rect x="497.5" y="725.5" width="169" height="45" rx="7"/><text x="582" y="748">(E,{SEQ},e4)</text></g>
+<text class="t-nota" x="200" y="710">entra pelo <tspan class="t-nota-forte">fim</tspan></text>
+<text class="t-nota ancora-fim" x="668" y="710">sai pela <tspan class="t-nota-forte">frente</tspan></text>
+<g class="secundario acende atraso-9"><rect class="amostra-visitado" x="968" y="411" width="28" height="20" rx="5"/><text class="t-nota" x="1006" y="428">visitado</text><rect class="amostra-fila" x="969.5" y="448.5" width="25" height="17" rx="4"/><text class="t-nota" x="1006" y="464">na fila</text></g>
+<circle class="conta--visitada" cx="438" cy="852" r="7"/>
+<text class="t-rotulo" x="453" y="860">(A,∅,e6)</text>
+<path class="fio" d="M557 852 H581"/>
+<circle class="conta--visitada" cx="600" cy="852" r="7"/>
+<text class="t-rotulo" x="615" y="860">(B,∅,e5)</text>
+<path class="fio" d="M719 852 H743"/>
+<circle class="conta--visitada" cx="762" cy="852" r="7"/>
+<text class="t-rotulo" x="777" y="860">(C,∅,e5)</text>
+<path class="fio" d="M881 852 H905"/>
+<circle class="conta--visitada" cx="924" cy="852" r="7"/>
+<text class="t-rotulo" x="939" y="860">(A,∅,e4)</text>
+<path class="fio" d="M1043 852 H1067"/>
+<circle class="conta--atual" cx="1087" cy="852" r="8"/>
+<text class="t-rotulo-forte" x="1103" y="860">(D,{AUT},e4)</text>
+<!-- mapa S1 -->
+<path class="fio desenha desenha--rapido atraso-4" pathLength="1" d="M1380 508 L1240 628"/>
+<path class="fio desenha desenha--rapido atraso-4" pathLength="1" d="M1380 508 L1520 628"/>
+<path class="fio desenha desenha--rapido atraso-4" pathLength="1" d="M1240 628 L1380 748"/>
+<path class="fio desenha desenha--rapido atraso-4" pathLength="1" d="M1520 628 L1380 748"/>
+<path class="fio desenha desenha--rapido atraso-4" pathLength="1" d="M1520 628 L1660 748"/>
+<path class="fio desenha desenha--rapido atraso-4" pathLength="1" d="M1380 748 L1520 868"/>
+<path class="fio desenha desenha--rapido atraso-4" pathLength="1" d="M1660 748 L1520 868"/>
+<g class="icone-svg--aut acende atraso-5"><circle class="porta__fundo" cx="1450" cy="808" r="22"/><g transform="translate(1434 792) scale(1.3333)"><path class="icone-svg" d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><path class="icone-svg" d="M7 11V7a5 5 0 0 1 10 0v4"/></g></g>
+<text class="t-nota-forte ancora-fim acende atraso-5" x="1466" y="852">AUT@DF</text>
+<g class="icone-svg--aut acende atraso-5"><circle class="porta__fundo" cx="1590" cy="808" r="22"/><g transform="translate(1574 792) scale(1.3333)"><path class="icone-svg" d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><path class="icone-svg" d="M7 11V7a5 5 0 0 1 10 0v4"/></g></g>
+<text class="t-nota-forte acende atraso-5" x="1574" y="852">AUT@EF</text>
+<circle class="vertice__brilho acende atraso-12" cx="1380" cy="748" r="37"/>
+<g class="vertice vertice--visitado acende atraso-6"><circle cx="1380" cy="508" r="26"/><text x="1380" y="508">A</text></g>
+<g class="vertice vertice--visitado acende atraso-6"><circle cx="1240" cy="628" r="26"/><text x="1240" y="628">B</text></g>
+<g class="vertice vertice--visitado acende atraso-6"><circle cx="1520" cy="628" r="26"/><text x="1520" y="628">C</text></g>
+<g class="vertice vertice--atual acende atraso-6"><circle cx="1380" cy="748" r="26"/><text x="1380" y="748">D</text></g>
+<g class="vertice vertice--fronteira acende atraso-6"><circle cx="1660" cy="748" r="26"/><text x="1660" y="748">E</text></g>
+<g class="vertice vertice--neutro acende atraso-6"><circle cx="1520" cy="868" r="26"/><text x="1520" y="868">F</text></g>
+<g class="acende atraso-7"><g class="icone-svg--tinta" transform="translate(1418 496)"><path class="icone-svg icone-svg--fino" d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path class="icone-svg icone-svg--fino" d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g><text class="t-rotulo" x="1452" y="516">Central de Auditoria<tspan class="t-nota"> · início</tspan></text><text class="t-rotulo ancora-fim" x="1202" y="622">Arquivo</text><text class="t-rotulo ancora-fim" x="1202" y="650">Norte</text><text class="t-rotulo" x="1558" y="636">Arquivo Sul</text><text class="t-rotulo ancora-fim" x="1350" y="800">Unidade Leste</text><path class="pista--aut" d="M1241 814 L1249 822 L1241 830 L1233 822 Z"/><text class="t-nota-forte ancora-fim" x="1350" y="830">pista AUT</text><text class="t-rotulo" x="1696" y="742">Unidade</text><text class="t-rotulo" x="1696" y="770">Oeste</text><path class="pista--seq" d="M1704 786 L1712 794 L1704 802 L1696 794 Z"/><text class="t-nota-forte" x="1718" y="802">pista SEQ</text><g class="icone-svg--tinta" transform="translate(1350 904)"><path class="icone-svg icone-svg--fino" d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"/><path class="icone-svg icone-svg--fino" d="M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/><path class="icone-svg icone-svg--fino" d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></g><text class="t-rotulo" x="1382" y="922">Centro de Validação<tspan class="t-nota"> · destino</tspan></text></g>
+  </svg>
+
+  <footer class="rs-rodape surge atraso-4" aria-label="Controles da animação">
+    <p class="rs-passo"><span class="passo">passo 19 de 46</span><svg class="progresso" viewBox="0 0 200 8" aria-hidden="true"><line class="progresso__trilho" x1="2" y1="4" x2="198" y2="4"/><line class="progresso__feito" x1="2" y1="4" x2="198" y2="4" pathLength="46" stroke-dasharray="19 46"/></svg></p>
+    <div class="controles">
+    <p class="controles__grupo"><button class="botao botao--principal botao--compacto" type="button" autofocus aria-keyshortcuts="Space"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Reproduzir</button><span class="atalho"><kbd>Espaço</kbd></span></p>
+    <p class="controles__grupo"><button class="botao botao--texto botao--compacto" type="button" aria-keyshortcuts="ArrowRight"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>Avançar</button><span class="atalho"><kbd>→</kbd></span></p>
+    <div class="controles__grupo abas" role="radiogroup" aria-label="Velocidade"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg><span class="abas__rotulo">velocidade</span>
+      <button class="aba aba--compacta" type="button" role="radio" aria-checked="false" aria-selected="false">0,5×</button>
+      <button class="aba aba--compacta" type="button" role="radio" aria-checked="true" aria-selected="true">1×</button>
+      <button class="aba aba--compacta" type="button" role="radio" aria-checked="false" aria-selected="false">2×</button>
+      <button class="aba aba--compacta" type="button" role="radio" aria-checked="false" aria-selected="false">4×</button>
+    </div>
+    <p class="controles__grupo"><button class="botao botao--texto botao--compacto" type="button" aria-keyshortcuts="End"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5v13l9.5-6.5z"/><path d="M19 5v14"/></svg>Pular para o fim</button><span class="atalho"><kbd>End</kbd></span></p>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

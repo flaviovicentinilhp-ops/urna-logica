@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "motivo": "",
+  "selos": [],
+  "nomes_selos": ["Arquivo", "Custódia", "Rota", "Estados", "Auditoria"],
+  "fase5_liberada": false,
+  "fase5_motivo": "faltam: selos 1, 2, 3, 4",
+  "cofre_aberto": false,
+  "cofre_motivo": "faltam: selos 1, 2, 3, 4, 5",
+  "fases": {"1": null, "2": null, "3": null, "4": null, "5": null}
+}

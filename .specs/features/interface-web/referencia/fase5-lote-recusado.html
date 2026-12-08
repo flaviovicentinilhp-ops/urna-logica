@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urna Lógica · Fase 5, lote Verídia-Norte recusado</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/g6-fase5-cofre.css">
+</head>
+<body>
+<!-- Captura 23 (capturas-28.md): fase5-lote-recusado.
+     Rota reproduzível: #/fase/5?progresso=selos-1234&jogadas=lote:Ver%C3%ADdia-Norte&movimento=0
+     Estado exato: depois de iniciar (como em fase5-inicial), SELECIONAR "Verídia-Norte". Última
+     resposta: ok false, resultado BLOQUEADO, motivo "id VR-0107 repetido" (nucleo, critério 372;
+     T-F5-01; design §10.2), aviso "", eventos []; estado igual ao de antes da recusa: etapa LOTE,
+     lote null, historico [] (a recusa não entra no histórico); saídas iguais às da abertura;
+     selos [1, 2, 3, 4].
+     Números: os mesmos de fase5-inicial. Nenhum número calculado.
+     Diferenças para fase5-inicial: a manchete, o resultado, o callout e a narração no momento; o
+     ícone recusa em carmim na situação de Verídia-Norte. O pipeline não muda: a recusa não muda o
+     estado.
+     Desenho da Fase 5 (regras para T17; composição no cabeçalho de css/g6-fase5-cofre.css):
+     - faixa: sobretítulo da fase, os cinco pontos de `selos`, o cadeado do Cofre e "<n> de 5
+       selos" (critério 38), e os comandos Esc, ? e P;
+     - cabeça: a manchete nas colunas 1 a 7; o momento nas colunas 8 a 12. Ao iniciar, a 1ª frase do
+       `aviso` vai para a manchete e o resto para o lede (como na Fase 2). Numa recusa, a manchete
+       da regra (textos/g6-fase5-cofre.md), BLOQUEADO, o callout "Por que foi recusado" com o
+       `motivo` literal e a narração. No fecho, "Selo 5 recuperado: <nome de nomes_selos>"
+       (critério 39), OBJETIVO, o anúncio do evento `cofre` e a narração;
+     - pipeline: as cinco etapas em linha, na ordem lote, ordenação, custódia, rota e relatório,
+       com setas de 36 px entre elas. A etapa de `estado.etapa` (relatório em ENCERRADA) tem
+       contorno de 3 px em tinta, `aria-current="step"`, a situação "etapa atual" ("fase
+       concluída" em ENCERRADA) e fica com a largura que sobra; as anteriores são feitas (ícone
+       check e o que produziram); as seguintes são pendentes (ícone e nome em --ink-2,
+       "aguardando <etapa anterior>" e o que a etapa faz, textos fixos);
+     - etapa de lote ativa: "Escolha o lote a auditar." e um botão por saída SELECIONAR, na ordem
+       de `estado.lotes`, com as teclas 1, 2…: cheio em tinta quando a saída tem `ok` e só texto
+       com `aria-disabled="true"` quando não; embaixo, "livre" ou o `motivo` da saída. A saída
+       igual à ação recusada na última resposta ganha o ícone recusa em carmim antes do motivo;
+     - etapa de rota (prévia, enquanto pendente): o mapa de GET /api/cenario/s3 com as
+       coordenadas de coordenadas/s3.json (x' = −13 + 0,32 x; y' = −13 + 0,32 y; caixa de 374 x
+       228 px), arestas de 2 px, locais de raio 15 com a letra em 20 px, sem trilha e sem ficha;
+     - rodapé: Desfazer (U) e Reiniciar (R), sempre ativos (sem histórico, a API responde "nada a
+       desfazer"; em ENCERRADA, "fase concluída"); à direita, o estado: a etapa e o lote;
+     - modo projetor (P): a cabeça fica só com a manchete e o resultado; lede e narração levam
+       .projetor-oculto;
+     - nenhum azul e nenhuma cor de dado: só a etapa ativa poderia ter cor (identidade §6), e a
+       escolha do lote e o relatório não usam; zonas e pistas das etapas feitas ficam em texto.
+     A região aria-live anuncia a abertura, cada resultado e o selo. -->
+<main class="palco tela-fase tela-f5" aria-labelledby="manchete">
+
+  <header class="faixa">
+    <p class="sobretitulo">Fase 5 · A Auditoria Final</p>
+    <div class="faixa-direita">
+      <div class="selos" role="img" aria-label="Selos: 4 de 5, os selos 1, 2, 3 e 4. Cofre fechado."><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo selo-ganho"></span><span class="selo"></span><span class="icone icone-cadeado" aria-hidden="true"></span><span class="selos-texto">4 de 5 selos</span></div>
+      <div class="faixa-comandos">
+        <button class="comando" type="button" aria-keyshortcuts="Escape"><kbd class="tecla">Esc</kbd>menu</button>
+        <button class="comando" type="button" aria-keyshortcuts="?"><kbd class="tecla">?</kbd>ajuda</button>
+        <button class="comando" type="button" aria-keyshortcuts="P"><kbd class="tecla">P</kbd>projetor</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="f5-cabeca" aria-label="Manchete">
+    <h1 class="manchete" id="manchete">Um id repetido barra o lote.</h1>
+  </section>
+
+  <section class="f5-momento" aria-label="Resultado da jogada">
+    <p class="resultado resultado-bloqueado"><span class="icone icone-recusa" aria-hidden="true"></span><span class="resultado-rotulo">BLOQUEADO</span></p>
+    <div class="callout">
+      <p class="sobretitulo">Por que foi recusado</p>
+      <p class="callout-texto">id VR-0107 repetido</p>
+    </div>
+    <p class="corpo corpo-apoio projetor-oculto">A etapa continua no lote, sem lote escolhido.</p>
+  </section>
+
+  <ol class="f5-pipeline" aria-label="Pipeline da auditoria: lote, ordenação, custódia, rota e relatório">
+    <li class="f5-etapa f5-etapa-lote f5-etapa-ativa" aria-current="step">
+      <div class="f5-etapa-cabeca"><span class="icone icone-documento" aria-hidden="true"></span><h2 class="sobretitulo">Lote</h2><span class="f5-etapa-situacao">etapa atual</span></div>
+      <p class="corpo">Escolha o lote a auditar.</p>
+      <ul class="f5-lotes" aria-label="Lotes, na ordem do arquivo">
+        <li class="f5-lote">
+          <span class="controle"><button class="botao botao-principal" type="button" aria-keyshortcuts="1" aria-describedby="situacao-lote-1">Verídia-Centro</button><kbd class="tecla">1</kbd></span>
+          <p class="f5-lote-situacao" id="situacao-lote-1">livre</p>
+        </li>
+        <li class="f5-lote f5-lote-recusado">
+          <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="2" aria-disabled="true" aria-describedby="situacao-lote-2">Verídia-Norte</button><kbd class="tecla">2</kbd></span>
+          <p class="f5-lote-situacao" id="situacao-lote-2"><span class="icone icone-recusa" aria-hidden="true"></span>id VR-0107 repetido</p>
+        </li>
+      </ul>
+    </li>
+    <li class="f5-seta" aria-hidden="true"><span class="icone icone-seta"></span></li>
+    <li class="f5-etapa f5-etapa-ordenacao f5-etapa-pendente">
+      <div class="f5-etapa-cabeca"><span class="icone icone-grafico" aria-hidden="true"></span><h2 class="sobretitulo">Ordenação</h2></div>
+      <div class="f5-bloco">
+        <p class="f5-aguardando">aguardando o lote</p>
+        <p class="nota">ordena o lote por zona, seção e horário</p>
+      </div>
+    </li>
+    <li class="f5-seta" aria-hidden="true"><span class="icone icone-seta"></span></li>
+    <li class="f5-etapa f5-etapa-custodia f5-etapa-pendente">
+      <div class="f5-etapa-cabeca"><span class="icone icone-lista" aria-hidden="true"></span><h2 class="sobretitulo">Custódia</h2></div>
+      <div class="f5-bloco">
+        <p class="f5-aguardando">aguardando a ordenação</p>
+        <p class="nota">leva as evidências pela fila, pela pilha e pela lista dupla</p>
+      </div>
+    </li>
+    <li class="f5-seta" aria-hidden="true"><span class="icone icone-seta"></span></li>
+    <li class="f5-etapa f5-etapa-rota f5-etapa-pendente">
+      <div class="f5-etapa-cabeca"><span class="icone icone-pessoa" aria-hidden="true"></span><h2 class="sobretitulo">Rota</h2></div>
+      <div class="f5-bloco">
+        <p class="f5-aguardando">aguardando a custódia</p>
+        <p class="nota">mapa S3: 12 locais, 19 conexões e energia 14</p>
+      </div>
+      <svg class="mapa f5-mapa f5-mapa-previa" viewBox="0 0 374 228" width="374" height="228" role="img" aria-label="Prévia do mapa S3: 12 locais e 19 conexões, ainda sem trilha.">
+        <!-- conexões: uma linha por aresta, na ordem do cenário (coordenadas/s3.json; s = 0,32, ox = −13, oy = −13) -->
+        <line class="mapa-aresta" x1="19" y1="83" x2="163" y2="83"/>
+        <line class="mapa-aresta" x1="19" y1="83" x2="19" y2="211"/>
+        <line class="mapa-aresta" x1="19" y1="83" x2="163" y2="19"/>
+        <line class="mapa-aresta" x1="163" y1="83" x2="339" y2="211"/>
+        <line class="mapa-aresta" x1="19" y1="211" x2="115" y2="179"/>
+        <line class="mapa-aresta" x1="19" y1="211" x2="195" y2="211"/>
+        <line class="mapa-aresta" x1="339" y1="211" x2="195" y2="211"/>
+        <line class="mapa-aresta" x1="115" y1="179" x2="195" y2="211"/>
+        <line class="mapa-aresta" x1="339" y1="211" x2="339" y2="83"/>
+        <line class="mapa-aresta" x1="339" y1="83" x2="163" y2="19"/>
+        <line class="mapa-aresta" x1="19" y1="83" x2="115" y2="115"/>
+        <line class="mapa-aresta" x1="163" y1="83" x2="115" y2="115"/>
+        <line class="mapa-aresta" x1="115" y1="115" x2="67" y2="147"/>
+        <line class="mapa-aresta" x1="19" y1="211" x2="67" y2="147"/>
+        <line class="mapa-aresta" x1="67" y1="147" x2="195" y2="147"/>
+        <line class="mapa-aresta" x1="115" y1="179" x2="195" y2="147"/>
+        <line class="mapa-aresta" x1="195" y1="147" x2="243" y2="179"/>
+        <line class="mapa-aresta" x1="195" y1="211" x2="243" y2="179"/>
+        <line class="mapa-aresta" x1="163" y1="19" x2="243" y2="179"/>
+        <!-- locais: disco branco com a letra -->
+        <g class="vertice"><circle class="vertice-disco" cx="19" cy="83" r="15"/><text class="vertice-letra" x="19" y="83">A</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="163" cy="83" r="15"/><text class="vertice-letra" x="163" y="83">B</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="19" cy="211" r="15"/><text class="vertice-letra" x="19" y="211">C</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="339" cy="211" r="15"/><text class="vertice-letra" x="339" y="211">D</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="115" cy="179" r="15"/><text class="vertice-letra" x="115" y="179">E</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="339" cy="83" r="15"/><text class="vertice-letra" x="339" y="83">F</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="195" cy="211" r="15"/><text class="vertice-letra" x="195" y="211">G</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="163" cy="19" r="15"/><text class="vertice-letra" x="163" y="19">H</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="115" cy="115" r="15"/><text class="vertice-letra" x="115" y="115">I</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="67" cy="147" r="15"/><text class="vertice-letra" x="67" y="147">J</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="195" cy="147" r="15"/><text class="vertice-letra" x="195" y="147">K</text></g>
+        <g class="vertice"><circle class="vertice-disco" cx="243" cy="179" r="15"/><text class="vertice-letra" x="243" y="179">L</text></g>
+      </svg>
+    </li>
+    <li class="f5-seta" aria-hidden="true"><span class="icone icone-seta"></span></li>
+    <li class="f5-etapa f5-etapa-relatorio f5-etapa-pendente">
+      <div class="f5-etapa-cabeca"><span class="icone icone-escudo" aria-hidden="true"></span><h2 class="sobretitulo">Relatório</h2></div>
+      <div class="f5-bloco">
+        <p class="f5-aguardando">aguardando a rota</p>
+        <p class="nota">confere lote, ordenação, custódia e rota, item a item</p>
+      </div>
+    </li>
+  </ol>
+
+  <footer class="rodape f5-rodape" aria-label="Ações e estado da fase">
+    <div class="controles">
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="U"><span class="icone icone-estorno" aria-hidden="true"></span>Desfazer</button><kbd class="tecla">U</kbd></span>
+      <span class="controle"><button class="botao botao-texto" type="button" aria-keyshortcuts="R">Reiniciar</button><kbd class="tecla">R</kbd></span>
+    </div>
+    <dl class="f5-estado">
+      <dt class="sobretitulo">Estado</dt>
+      <dd class="decodificado-linha">etapa lote · nenhum lote escolhido</dd>
+    </dl>
+  </footer>
+
+  <p class="so-leitor" aria-live="polite">BLOQUEADO: id VR-0107 repetido</p>
+</main>
+</body>
+</html>
